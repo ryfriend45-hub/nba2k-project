@@ -214,6 +214,22 @@ Sigil reads it, export to check), **transactions** (Transactions tab), **league
 history**, the cap and tax figures, and a check of one game against 2K's own
 box-score screen.
 
+## 2f. Transactions (December 2026, the owner's league)
+
+Sigil's Transactions tab ("N transactions, newest first"): Date, Type, and a
+sentence. Seen so far:
+
+| Type | Sentence |
+|---|---|
+| Signing | `Boston Celtics signed Jaden Ivey to a 1-year contract worth $11,636,000.` |
+| Call Up | `Houston Rockets call up Oscar Tshiebwe from G League.` |
+| Firing | `Philadelphia 76ers fired Tyler Jameson.` (staff) |
+
+Trades, waivers, releases, extensions and hires are still to be seen. No
+export button seen yet; asked the owner about an export or copying the table.
+Until then, roster moves come from the diff between syncs (team changes), which
+can't tell a trade from a release-and-signing or give the terms.
+
 ## Permission (December 2026)
 
 Sigil's author (Daex) gave the owner permission to create a reader from Sigil:
