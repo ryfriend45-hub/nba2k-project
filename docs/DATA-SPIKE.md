@@ -214,6 +214,16 @@ Sigil reads it, export to check), **transactions** (Transactions tab), **league
 history**, the cap and tax figures, and a check of one game against 2K's own
 box-score screen.
 
+## Permission (December 2026)
+
+Sigil's author (Daex) gave the owner permission to create a reader from Sigil:
+"this tool is a sandbox for fans to continue their ideation from it" (as the
+owner relayed it). The project is private and free, which also fits Sigil's
+licence (nothing sold, paid or ad-gated). Where we borrow Sigil's approach or
+data (its memory map, field names, checks), say so in a comment. Keep a copy
+of his words in the owner's records; ask the owner for the exact wording if a
+question ever comes up.
+
 ## Verdict: GO
 
 Data comes in through Sigil 2K27's exports, about a minute a week for the

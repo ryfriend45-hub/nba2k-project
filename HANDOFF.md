@@ -23,6 +23,8 @@ This is the starting brief for a **new project in a new repo**: PressBox's livin
 | Paper cadence | **A paper a week**, a full postgame press conference only for marquee games (rivals, national TV, playoffs, a big night), a short postgame item for the rest. |
 | Platform | NBA 2K27 on PC (Steam). No community tools. Plays his own games and sims stretches; autosave on. |
 
+| Data (Step 0 result) | The MyNBA save is encrypted. Data comes from **Sigil 2K27** (Daex's free tool) reading the running game with EAC off: its player JSON and box-score CSVs. Daex gave permission to build a reader from Sigil. See `docs/DATA-SPIKE.md`. |
+
 Still open: the franchise, the paper's name and the cast (item 3 below).
 
 ### Decisions still open (ask the owner before building the writers)
