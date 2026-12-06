@@ -132,6 +132,36 @@ Next: the owner exports from his own league (box scores, players, staff,
 draft class, and screenshots of League history, Transactions and the
 schedule), so we can check the files against what 2K shows.
 
+## 2d. The owner's first Sigil exports (December 2026, preseason)
+
+Sigil 1.7.x attached to the owner's league before opening night (5,633
+records, 71 teams, EAC off, read-only). Files read in-session and deleted.
+
+**Players (CSV, every team and the free agents): 546 players x 659 columns.**
+- Identity: `player_id` (stable), name, `team` (abbreviation; blank = free
+  agent, 123 of them), position, birth year, years pro, draft year, round, pick,
+  `Is Generated` (real vs created).
+- Contracts: salary years 1-6 (`$40.77M`), years left, option (`none`,
+  `player`, `team 2`), type, Bird years, no-trade, two-way games left. Enough
+  for payroll, the cap and the tax, with the league's cap figures still to find.
+- Injuries: type and days out, for two injuries (`Healthy`, `0 days`).
+- Ratings: overall, every attribute, tendencies, badges, potential.
+- Season and career highs (points, rebounds, assists, ...), PER ranks.
+- Personality traits and loyalty, play-for-winner, financial security.
+- No season stats in the CSV: those are only in the JSON (`career.seasons`).
+
+**Draft class (JSON, 150 prospects).** Format `sigil-2k27/players` v2:
+`subject` (player id, name, season 2027), `blocks` (528 fields as key, raw
+value and shown text), `pointers` (team references: roster team, draft team,
+previous team, from), `career` (`seasons`, empty for prospects). All 150 are
+`Is Generated: yes`, but names include real prospects (Luigi Suigo), so the
+real-people rule applies to names it recognizes.
+
+Size: the full league JSON is over 30 MB; it zips to about an eighth.
+
+Still to check: season stats in the full JSON, box scores (after games are
+played), transactions, league history, standings, awards.
+
 ## 3. Fallbacks, ranked (to be costed after the PC check)
 
 1. **The save file itself**, if it turns out to be readable (a known
