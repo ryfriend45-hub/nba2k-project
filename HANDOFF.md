@@ -31,7 +31,7 @@ This is the starting brief for a **new project in a new repo**: PressBox's livin
 
 | National cast (December 2026) | **Approved** as proposed in `docs/MEDIA-RESEARCH.md` section 6: Dorian Fairbanks, Nadia Brightwater, Wes Calloway, Ingrid Solberg; *The Rebuttal*, *The Night Shift*, *The Ten-Day*. |
 
-Franchise: **Charlotte Hornets (CHA)**. Still open: the paper's name, the local voices' names, and the first export with Ryan Friend in it.
+Franchise: **Charlotte Hornets (CHA)**. Head coach in the save: **Charles Lee** (a real coach, so the in-universe rule applies to his press conferences: basketball and the job only; 2K rates him about 4.5 stars on offense). Sigil's coach data is not yet checked. Still open: the paper's name, the local voices' names, and the first export with Ryan Friend in it.
 
 ### Decisions still open (ask the owner before building the writers)
 
