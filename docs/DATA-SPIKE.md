@@ -157,9 +157,25 @@ previous team, from), `career` (`seasons`, empty for prospects). All 150 are
 `Is Generated: yes`, but names include real prospects (Luigi Suigo), so the
 real-people rule applies to names it recognizes.
 
-Size: the full league JSON is over 30 MB; it zips to about an eighth.
+Size: the full league JSON is 57 MB; zipped it uploads fine.
 
-Still to check: season stats in the full JSON, box scores (after games are
+**Players (JSON, every team and the free agents): season stats and awards.**
+476 of 546 players have `career.seasons`, one row per season with `label`
+(`2025-26`), `team` (`PHI Philadelphia 76ers`), `team_id` and `values`: GP, GS,
+MIN, PTS, FGM/FGA, 3PM/3PA, FTM/FTA, OREB, DREB, AST, STL, BLK, TOV, PF, PM
+(plus-minus), DD, TD, 40PT/50PT/60PT, OVR that season, and **awards per season**:
+MVP, ALL_NBA (1st/2nd/3rd team as 1/2/3), ALL_STAR_START, ALL_STAR_RES,
+ALL_DEFENSE, ALL_ROOKIE, ROY, SIXMOY, DPOY, MIP, CLUTCH, FINALS_MVP, CHAMPION,
+NBA_CUP. Real history goes back to 2020-21 (464 rows for 2025-26).
+- No player has two rows for one season, so a season traded mid-year is one
+  line (to check after a trade in the owner's league: which team it names).
+- **Sigil checks the lines itself**: one 2019-20 row came back without values
+  and with `problem: "this season line contradicts itself (PTS 8 != 2*FGM 33 +
+  3PM 15 + FTM 6 = 87)"`. Our archive keeps that flag and never uses the row.
+- That gives the awards history, the Hall of Fame and records from day one.
+- No game-by-game lines here: those come from the box scores.
+
+Still to check: box scores (after games are
 played), transactions, league history, standings, awards.
 
 ## 3. Fallbacks, ranked (to be costed after the PC check)
