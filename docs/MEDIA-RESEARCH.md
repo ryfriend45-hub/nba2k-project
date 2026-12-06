@@ -159,6 +159,28 @@ Host **Jace Rudd**, who lasted one ten-day contract in the league and turned it 
 show: loud, joyful, a crew of fans on set, nicknames for everyone, loses his mind over
 dunks and upsets. Your coach or a player comes on as a guest; the poke, rapid fire, a bet.
 
+## 7. The team, the rival, and the local voices (owner, December 2026)
+
+Franchise: **Charlotte Hornets (CHA)**. Rival: **Atlanta Hawks (ATL)** — settled by the
+owner's choice of rival-rookie storyline, **Kingston Flemings** (a real player already in
+the save, round 1 pick 8 of the 2026 draft), to follow alongside Ryan Friend.
+
+The paper and the local voices, proposed and **approved as proposed** (checked against
+every player in the league, the draft class and NBA award history: no match, no shared
+surname):
+
+| Voice | Name |
+|---|---|
+| The paper | ***The Box Score*** |
+| Lead beat writer | **Priya Sandoval** |
+| Notebook beat writer | **Theo Whitfield** |
+| Local (Charlotte) radio host | **Gus Pemberton** |
+| Rival (Atlanta) radio host | **Dex Honeycutt** |
+
+Also decided: the real-people rule is **removed**. Real NBA players and coaches (Kingston
+Flemings included) get the same creative freedom as the invented cast — fully invented
+quotes, personalities and storylines, on-court and off.
+
 ## Sources (formats only)
 
 - [The life of an NBA beat writer (Yahoo)](https://ca.sports.yahoo.com/news/life-nba-beat-writer-100448462.html)

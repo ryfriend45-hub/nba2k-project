@@ -18,7 +18,7 @@ This is the starting brief for a **new project in a new repo**: PressBox's livin
 
 | Decision | Choice |
 |---|---|
-| Real people | **The recommended default below**: real players and coaches quoted in-universe only (basketball, the team, the city, the season as the game presents it); nothing about real off-court lives; no invented scandals, legal trouble, health or family; nothing demeaning; the invented media cast, never real media people. Draft-class and created players get fuller voices. |
+| Real people | **Removed (decided December 2026, full removal).** Real NBA players and coaches get the same creative freedom as the invented cast: fully invented quotes, personalities and storylines, on-court and off. The invented media cast still replaces real media people (that part wasn't changed). |
 | Whose press room | **Both, by occasion**: the head coach after games and at the weekly availability; the GM at the trade deadline, draft night, free agency and coaching changes. |
 | Paper cadence | **A paper a week**, a full postgame press conference only for marquee games (rivals, national TV, playoffs, a big night), a short postgame item for the rest. |
 | Platform | NBA 2K27 on PC (Steam). No community tools. Plays his own games and sims stretches; autosave on. |
@@ -31,13 +31,17 @@ This is the starting brief for a **new project in a new repo**: PressBox's livin
 
 | National cast (December 2026) | **Approved** as proposed in `docs/MEDIA-RESEARCH.md` section 6: Dorian Fairbanks, Nadia Brightwater, Wes Calloway, Ingrid Solberg; *The Rebuttal*, *The Night Shift*, *The Ten-Day*. |
 
-Franchise: **Charlotte Hornets (CHA)**. Head coach in the save: **Charles Lee** (a real coach, so the in-universe rule applies to his press conferences: basketball and the job only; 2K rates him about 4.5 stars on offense). Sigil's coach data is not yet checked. Still open: the paper's name, the local voices' names, and the first export with Ryan Friend in it.
+| Rival rookie (owner, December 2026) | **Kingston Flemings**, Atlanta Hawks (real player, player_id 10612, round 1 pick 8, 2026 draft, PG/SG) — a rookie rival storyline alongside Ryan Friend, already in the save. Settles the rival team as **Atlanta (ATL)**. |
+
+| The paper's name and local voices (owner, December 2026) | **Approved** as proposed in chat: the paper is **The Box Score**; lead beat writer **Priya Sandoval**; notebook beat writer **Theo Whitfield**; local (Charlotte) radio host **Gus Pemberton**; rival (Atlanta) radio host **Dex Honeycutt**. All checked against the league, draft class and NBA history: no name matches. |
+
+Franchise: **Charlotte Hornets (CHA)**; head coach in the save **Charles Lee** (2K rates him about 4.5 stars on offense; Sigil's coach data not yet checked). Rival: **Atlanta Hawks (ATL)**. Paper: **The Box Score**. Nothing left open from section 1 — newsroom and names are fully decided; building the writers can start.
 
 ### Decisions still open (ask the owner before building the writers)
 
-1. **Real people.** Every NBA player, coach and executive in 2K is a real person. The owner did not carry over PressBox's real-people rule as-is. PressBox's rule, for reference: licensed coaches in the game may be quoted in-universe about games and the job, never about their real lives (family, health, money, politics, controversies), never demeaning; real media personalities (Stephen A. Smith, Pat McAfee and the like) are never used, and an invented cast replaces them. **Recommended default until the owner decides:** the same in-universe rule for players and coaches (basketball, the team, the city, the season, as the game presents it), nothing about real off-court lives, no invented scandals, legal trouble, health or family, nothing demeaning, and the invented media cast instead of real media people. Draft-class and created players are invented and can have fuller voices.
-2. **Whose quotes are the owner's.** In PressBox the user's head coach is quoted only from his own press-conference answers. In MyNBA the owner is the GM (and maybe the coach): decide whether the press room is the GM's, the head coach's, or both.
-3. **Name, cast and city.** The newspaper's name, the beat writer, the columnist, the debate show, the analytics voice, and which franchise the owner runs.
+1. ~~Real people~~ — decided (see table above: removed, full creative freedom for real players and coaches).
+2. **Whose quotes are the owner's.** Resolved above (both, by occasion), kept here as the one place PressBox's equivalent question lived.
+3. ~~Name, cast and city~~ — decided (see table above: The Box Score, Priya Sandoval, Theo Whitfield, Gus Pemberton, Dex Honeycutt).
 
 ## 2. What PressBox is, in one paragraph
 
@@ -151,7 +155,7 @@ Deliverable: `docs/DATA-SPIKE.md` and a tiny reader that prints one game's box s
 1. Never modify the save; read a copy. A test hashes the file before and after a read.
 2. Facts come from data: writers may invent color and invented people's quotes, never scores, stats, streaks, standings, ranks, injuries or transactions.
 3. The owner's quotes come only from his own answers, verbatim (shortening allowed).
-4. Real people: the open decision in section 1 (use the recommended default until he decides).
+4. Real people: no restriction (decided December 2026) — real players and coaches get the same creative freedom as invented characters.
 5. Contracts, the cap and trades may be read and covered, as facts from the data.
 6. Canon carries a season; nothing written sees canon from its own future.
 7. Every published sentence passes the fact gate or is cut.
@@ -171,5 +175,8 @@ Deliverable: `docs/DATA-SPIKE.md` and a tiny reader that prints one game's box s
 - History before the league: `seeds/nba-history.json`, real NBA champions (80 seasons) and awards (MVP, Finals MVP, ROY, DPOY, Sixth Man, MIP, Coach of the Year, All-NBA) from Wikipedia (CC BY-SA), rebuilt with `tools/build-history-seed.py`; all 254 awards the owner's game records for active players match it. Loaded into the archive once (`champions`, `history_awards`).
 - The direct memory reader's real use (owner asked): what Sigil shows but can't export, transactions and the schedule. History doesn't need it.
 - The schedule: MyNBA plays the **real** regular-season schedule (all 56 of the owner's played games are on it, same dates and home teams). `seeds/schedule-2026-27.json` (1,230 games, from ESPN's schedule pages, schedule only: no real-world results ever) is rebuilt with `tools/build-schedule-seed.py`. **Dynamic in the league (owner):** the playoffs (never from the seed, only from the league's box scores) and the NBA Cup knockout rounds (Dec 7-11, 2026 marked tentative). Each sync checks the season's games against it (played games off the schedule; firm games whose date passed without a final). `node src/cli.js next PHI` lists a team's next games.
-- Next: transactions from Sigil (exports or screens), the league identity and the owner's team once he picks it, then step 2 (the paper's skeleton).
+- The sync caught a real conflict (December 2026): the owner's first post-draft box-score export turned out to be a different league/save (same game ids, different finals). The sync correctly wrote nothing and reported the conflict; the owner confirmed it was a different save, so the prior archive (pre-Ryan-Friend, 56 games) was set aside rather than mixed in, and a fresh archive was started for the current Hornets league. First real sync on that league: 14 games, then 28 after a second export, 545 players, no conflicts, every game on the real schedule.
+- Ryan Friend's first game line (October 23, 2026): 40 pts, 7 reb, 8 ast, 17-31 FG, 37 min, starting, in a 118-113 OT win over Atlanta.
+- Rival rookie confirmed: Kingston Flemings (Atlanta, real player) played in that same game (7 pts, 8 reb off the bench) — the rivalry's first head-to-head data point.
+- Next: transactions from Sigil (exports or screens), then step 2 (the paper's skeleton) — the game story and fact gate, likely starting with Ryan Friend's debut as the first real test case. The paper's name and the local voices (two beat writers, local and rival radio hosts) are still unpicked.
 
