@@ -27,7 +27,11 @@ This is the starting brief for a **new project in a new repo**: PressBox's livin
 
 | Newsroom (owner, December 2026) | Two beat writers on his team; a national columnist (power rankings); an analytics writer (MVP and Rookie ladders); an insider, a draft analyst, local and rival radio hosts; **three shows**: a morning debate show, a late-night studio show with former players, and a streaming guest show like Tanner Voss's. Research and the proposed names: `docs/MEDIA-RESEARCH.md`. |
 
-Still open: the franchise, the paper's name, the local voices' names, and the owner's sign-off on the proposed national names.
+| Owner's player (December 2026) | The owner is adding **a created player of himself**, and the paper gives him a special focus: his own tracker (line, season averages, minutes, role, milestones), a running storyline across the papers, and a place on every show and ladder his numbers earn. He is quoted only from words the owner gives him (his answers in a presser or a show interview), never invented quotes, and nothing about the owner's real life. Found in the export by name once he exists; his team need not be the franchise. |
+
+| National cast (December 2026) | **Approved** as proposed in `docs/MEDIA-RESEARCH.md` section 6: Dorian Fairbanks, Nadia Brightwater, Wes Calloway, Ingrid Solberg; *The Rebuttal*, *The Night Shift*, *The Ten-Day*. |
+
+Still open: the franchise, the paper's name, the local voices' names, and the owner's player's name and team.
 
 ### Decisions still open (ask the owner before building the writers)
 

@@ -135,6 +135,14 @@ NBA award history: no match, no shared surname). For the owner to approve or ren
 | Insider | **Wes Calloway** | Breaks every real move first ("Sources: ..."), only once the data shows it; the deadline big board |
 | Draft analyst | **Ingrid Solberg** | Scouted Europe for years; big board, mock drafts, lottery night |
 
+The owner approved the shows and the national cast as proposed (December 2026).
+
+**The owner's player.** The owner is adding a created player of himself, and every voice
+gives him a focus: the beat writers track him nightly, Nadia puts him on a ladder only when
+his numbers earn it, *The Rebuttal* argues about him, *The Night Shift* shows his best (and
+worst) nights, and he is the natural first guest on *The Ten-Day*. His quotes come only from
+the owner's own answers.
+
 **Show 1: *The Rebuttal*** (morning debate). Moderator **Dana Whitlock** (traffic cop,
 sets the yes-or-no question); **Rodney Albrecht** (loud contrarian: "I don't trust
 any team that can't rebound"); **Simone Batiste** (the believer, all-in on young teams
