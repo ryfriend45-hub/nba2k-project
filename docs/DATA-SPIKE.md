@@ -4,7 +4,7 @@ Owner's setup (December 2026): **NBA 2K27 on PC (Steam, app 4356430)**, MyNBA,
 no community tools installed, plays his own team's games and sims stretches,
 autosave on. Started from the current season (not Eras).
 
-Status: **the save file is encrypted (section 1b). Choosing between the memory route and screenshots.**
+Status: **the save file is encrypted (section 1b). Next: test the memory route (section 2b); screenshots stay the fallback.**
 Everything below marked *unverified* needs his real files.
 
 ## 1. Where the save lives and what it is
@@ -68,6 +68,29 @@ What this means:
 
 The NLSC forum (`forums.nba-live.com`) is blocked from this cloud session, so the
 tools' own pages were not read; findings come from search summaries.
+
+## 2b. The memory route (owner, December 2026)
+
+The owner can run the game with Easy Anti-Cheat off. So the next test is a
+**read-only memory reader**: with MyNBA loaded, what can be read from the
+running game?
+
+Plan:
+1. The owner installs Sigil 2K27 (the tool closest to a league reader), attaches
+   it to his loaded league, and sends screenshots of what it shows: league
+   history, season and game stats, box scores, standings, schedule and results,
+   contracts, transactions, awards, draft class. **No edits, ever.** We only look.
+2. Check Sigil's license and ask its author before we use its offsets or code
+   (as PressBox did with DynastyOS).
+3. Decide: use the tool's export (if it has one), or write our own small
+   read-only reader (Windows `ReadProcessMemory`, run by the desktop app) from
+   the offsets, with the author's OK.
+4. Write down what it gives per feature (section 4), and what breaks on a 2K
+   patch.
+
+Rules for this route: the app only reads memory, never writes it; it reads
+only while MyNBA is loaded offline; it stops on a game version it doesn't
+know, with a message, instead of guessing.
 
 ## 3. Fallbacks, ranked (to be costed after the PC check)
 
