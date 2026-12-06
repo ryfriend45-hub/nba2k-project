@@ -4,7 +4,7 @@ Owner's setup (December 2026): **NBA 2K27 on PC (Steam, app 4356430)**, MyNBA,
 no community tools installed, plays his own team's games and sims stretches,
 autosave on. Started from the current season (not Eras).
 
-Status: **the save file is encrypted (section 1b). Next: test the memory route (section 2b); screenshots stay the fallback.**
+Status: **the save file is encrypted (section 1b). GO through Sigil 2K27's exports (section 2c); to confirm with the owner's own export.**
 Everything below marked *unverified* needs his real files.
 
 ## 1. Where the save lives and what it is
@@ -91,6 +91,46 @@ Plan:
 Rules for this route: the app only reads memory, never writes it; it reads
 only while MyNBA is loaded offline; it stops on a game version it doesn't
 know, with a message, instead of guessing.
+
+## 2c. Verdict from the research: GO, through Sigil 2K27's exports
+
+Read December 2026: Sigil's README (from the owner's download) and its NLSC
+thread, release notes 1.0 to 1.7.3
+(https://forums.nba-live.com/viewtopic.php?t=117607).
+
+What Sigil reads from a running MyNBA league (offline, EAC off):
+| Feature | Sigil | Evidence |
+|---|---|---|
+| Box scores, every league game this season | **Export** | Thread, v1.6.x: "export box scores"; it refuses to export when player lines don't add up to the final (fixed for the game's Normalize sim option in 1.6.2) |
+| Player season stats, career rows | Read | First post: Season stats |
+| Players: ratings, contract, vitals, game highs | **Export** JSON/CSV | First post: Import and export |
+| Staff (coaches) | **Export** | 1.7.1: Export staff |
+| Draft class | **Export** | 1.7.1: Export players can export draft classes |
+| Transactions (releases, trades) | Read | Uses the game's Transaction Report |
+| League history, retirements | Read | 1.7.2: Retirements tab next to League history |
+| Morale, relationships | Read | 1.7.2 (one reported bug in 1.7.2, fix promised) |
+| Schedule, the league clock, league settings | Read | 1.7.0: Game mode tab; Career page reads the schedule and follows every game |
+| Standings, awards | not seen | Standings can be built from the box scores; awards to check on the owner's PC |
+
+Licence (README): free to use and to make mods with, nothing sold or paid.
+PressBox-for-NBA is private and free, so **reading Sigil's export files** is
+fine. Using Sigil's code or memory map in our own reader needs the author's
+(Daex's) permission first.
+
+Risks:
+- **Every 2K patch can break it** until Sigil updates (1.7.2 came out right
+  after a 2K patch that added new encryption). The app must say "no new data"
+  rather than guess.
+- It's a desktop tool: the owner clicks the exports before each paper (a
+  minute or two a week), unless Daex adds an automatic or command-line export.
+- Writes: keep "Arm writes" off and "Arm writes when Sigil attaches" off. Our
+  rule is read-only. The Asset Loader (version.dll in the game folder) is not
+  needed for this.
+- Offline only, EAC off; take mods out before going online (Sigil's own advice).
+
+Next: the owner exports from his own league (box scores, players, staff,
+draft class, and screenshots of League history, Transactions and the
+schedule), so we can check the files against what 2K shows.
 
 ## 3. Fallbacks, ranked (to be costed after the PC check)
 
