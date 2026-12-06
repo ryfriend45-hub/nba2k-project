@@ -4,7 +4,7 @@ Owner's setup (December 2026): **NBA 2K27 on PC (Steam, app 4356430)**, MyNBA,
 no community tools installed, plays his own team's games and sims stretches,
 autosave on. Started from the current season (not Eras).
 
-Status: **research done from the web; nothing checked on the owner's PC yet.**
+Status: **the save file is encrypted (section 1b). Choosing between the memory route and screenshots.**
 Everything below marked *unverified* needs his real files.
 
 ## 1. Where the save lives and what it is
@@ -12,13 +12,35 @@ Everything below marked *unverified* needs his real files.
 | Question | What we know | Status |
 |---|---|---|
 | Path | Guides point at Steam cloud storage (`Steam\userdata\<account id>\4356430\remote\`) or `%APPDATA%\2K Sports\NBA 2K27\`. Neither is official. | unverified |
-| File names | Unknown. MyNBA, roster and profile files share the folder. | unverified |
-| Compressed / encrypted | Unknown for 2K27. No public format notes turned up, unlike CFB/Madden (the `madden-franchise` library and its schema files). | unverified |
+| File names | The league is `MyLEAGUE0001` (no extension). | verified |
+| Compressed / encrypted | **Encrypted** (8-byte block cipher in ECB mode, magic `EBNH`). See 1b. | verified on the owner's file |
 | Size, when written | Unknown. Autosave is on, so probably after each game or sim stretch. | unverified |
 
 To find out on the PC: list both folders with sizes and times, play or sim one
 game, list again, and look at the changed file's first bytes (zlib, a known
 header, or noise).
+
+## 1b. The owner's real file (December 2026)
+
+`MyLEAGUE0001` (the MyNBA league), 6,577,472 bytes (a multiple of 16), uploaded
+by the owner. Read in-session and deleted; never committed.
+
+- Starts with the ASCII magic `EBNH`; everything after it looks random
+  (about 7.997 bits per byte in every 64 KB window). No zlib, zstd or LZ4
+  stream anywhere.
+- **It's encrypted, with an 8-byte block cipher in ECB mode.** ECB encrypts each
+  8-byte block on its own with the same key, so identical plaintext blocks come
+  out identical. 10,921 of the 822k blocks repeat (random data would have
+  none), they repeat only on 8-byte boundaries, and one block
+  (`822adb62867731d0`) appears 1,052 times, in long runs. That's what runs of
+  zero bytes look like after encryption. XORing with that block shows zero runs
+  but leaves everything else random, so it's a real cipher, not an XOR mask.
+- So the layout can be seen (padding, the size and spacing of records) but none
+  of the content can be read without the key, which lives in the game.
+
+**Verdict on reading the save file: no-go**, unless someone extracts the key
+from the game, which we are not doing (it means breaking the game's
+encryption; and the PC build runs Easy Anti-Cheat). No public tool reads it.
 
 ## 2. Can it be read?
 
