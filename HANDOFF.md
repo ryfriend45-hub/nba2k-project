@@ -137,7 +137,7 @@ Deliverable: `docs/DATA-SPIKE.md` and a tiny reader that prints one game's box s
 - He asks for features in plain words and expects to be **asked about requirements** with a short multiple-choice question set before building ("You should be asking me about the requirements").
 - **Commit and push after each change**, with the session trailers; give him the **installer link** every time; tell him the build number to check in Settings; **message him when the build is ready**.
 - He tests on his PC and sends screenshots. When something's wrong, ask for the exact message and screenshot rather than guessing, and when guessing fails, ask for the files (PressBox's editions folder settled a bug that three guesses didn't).
-- Personal files (saves, exports, screenshots, his data folder) are read in-session, deleted after use, and never committed. API keys are never committed.
+- Personal files (saves, exports, screenshots, his data folder) are never committed. **Owner, December 2026: "use this real data, don't delete it".** Keep his Sigil exports for the whole session in `exports/` (gitignored) and run the real-data tests on them (`COURTSIDE_TEST_EXPORTS=exports`); don't delete them after one look. Cloud sessions don't keep files between sessions, so ask for a fresh upload in a new one. API keys are never committed.
 - No pull requests unless he asks. No model identifiers in commits.
 
 ## 8. Rules for the new project (starting set)
