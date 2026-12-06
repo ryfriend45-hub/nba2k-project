@@ -1,0 +1,131 @@
+# The newsroom: research and proposal (December 2026)
+
+The owner asked for two debate shows, a columnist, beat writers and power rankings,
+and for research on what else NBA coverage needs. This compares PressBox's cast with
+how the NBA is actually covered and proposes a lineup. **Every person and show is
+invented.** Real media people and real show names are never used (the real-people
+rule); real coverage is studied for **format and style only**, as PressBox did.
+
+Nothing here is final: names are placeholders for the owner to approve or rename,
+and the paper's name and the owner's team are still open.
+
+## 1. What PressBox has (CFB)
+
+| PressBox voice | Role | Writes |
+|---|---|---|
+| Tessa Kowalczyk | the team's beat writer | front page game story, the bylines |
+| Reggie Vance | national columnist | The Wire (national roundup), power rankings |
+| Cedric Holloway | debate host | *The Take* (three-person debate show) |
+| Lena Park | analytics | The Take's fact-checker, Cedric's foil |
+| Tanner Voss | streaming host | a loud guest show (the coach appears) |
+| "Big Jim" Pruitt | rival-city radio host | needles the team all season |
+| Hal Brennan, Deb Castellano | AD, booster | the program's front office (CFB only) |
+
+Plus *The Feed* (social), *The Board* (recruiting podcast), the Hall of Fame panel and
+awards night, Rival Watch, and the press room. The machinery carries over: the cast's
+takes are logged and settled later as receipts, and every line passes the fact gate.
+
+## 2. How the NBA is covered (formats, not people)
+
+- **The rhythm is different.** 82 games, 3-4 a week. Coverage runs daily, but the big
+  pieces are **weekly**: power rankings on Monday, award ladders on Friday, a column, a
+  podcast episode. A weekly paper fits the sport.
+- **Beat writers** live with one team: shootaround and practice, the game-night story,
+  the next day's "advance" story built on the quotes, injury and rotation notes, and
+  features. National insiders have taken over breaking transactions; beats explain them.
+- **National columnists** write the week's big story and often rank the league: one
+  author's opinion, every Monday, 1-30, a blurb per team with the record and the numbers
+  behind it, the movers named in the headline.
+- **Award ladders**: a weekly top-10 race for MVP, a separate rookie ladder, starting a
+  few weeks into the season, paused at the All-Star break.
+- **Debate TV** (morning shows): a moderator sets a yes-or-no question; two or three
+  personalities commit at once and clash; receipts from last week; a lightning round.
+- **Studio shows** (around the games): a host and former players; looser and funnier,
+  told from the players' point of view: what it's like in that moment, nicknames, bets,
+  a segment roasting the week's worst plays. The chemistry is the product.
+- **Podcasts**: the long-form layer: film and strategy (an analyst and a former coach),
+  the insider roundtable, the cap expert explaining what a trade does to a team's books.
+- **Specialists the NBA has that CFB didn't**: the **insider** (breaks trades and
+  signings), the **cap expert** (contracts, the tax, trade rules), the **draft analyst**
+  (big boards, mock drafts, the lottery). Money is in scope here (handoff, section 1),
+  so the cap expert has real work.
+
+## 3. Proposed newsroom
+
+Grouped by what they produce. The cadence is the owner's: a paper a week, with a
+postgame package only for marquee games.
+
+### The paper
+
+| Voice (placeholder) | Role | Every week | Big moments |
+|---|---|---|---|
+| **Beat writer** (lead) | covers the owner's team | front page: the week's games, the press conference, the storylines | marquee postgame story, playoff series, draft night |
+| **Second beat writer** | the same team, notes and features | *Notebook*: rotation, minutes, injuries (as the data gives them), a player feature | the deadline from inside the building |
+| **National columnist** | the league's big picture | the column, and **Power Rankings** (1-30, movement, record, net rating from the box scores, last week, next week) | All-Star, deadline, season in review |
+| **Analytics writer** | numbers | the **MVP Ladder** and **Rookie Ladder** (top 10, weekly, from week 3) | awards picks with the case for each |
+
+### Two debate shows
+
+They have to sound different, or the owner gets the same argument twice.
+
+**Show 1, the morning debate show** (PressBox's *The Take*, rebuilt for the NBA). A
+moderator and two loud personalities plus the analytics writer as the fact-checker.
+Yes-or-no questions about the league ("Is [team] a real contender?"), commit in the
+first line, the clash, the number that changes the argument, receipts from last week,
+a lightning round, the winner gets the final word. National in scope; the owner's team
+when it's the story.
+
+**Show 2, the late-night studio show.** A host and three former players (invented),
+recorded after the week's biggest night. Lighter, funnier, players' point of view:
+the week's best performances (from the box scores), a segment on the week's ugliest
+lines (a 1-for-12 night, 8 turnovers: only what the box score says, never mean about
+the person), nicknames, a bet with stakes, an ex-player who swears he'd have guarded
+that guy. The owner's coach or a player can come on as a guest (PressBox's guest show).
+
+### Specialists (proposed; owner to choose which)
+
+| Voice | What they'd do | Guardrail |
+|---|---|---|
+| **The insider** | "breaks" trades, signings and firings in the Feed, right after the data shows them; a trade-deadline big board built from contracts and standings | Never a rumor the data doesn't show. "Sources" theater only around real moves; anything else is labeled speculation from public facts (an expiring contract, a losing streak) |
+| **The cap expert** | what a contract or trade does to the books: payroll, the tax, years left, options | Only the contract fields in the export; the league's cap and tax figures still to find |
+| **The draft analyst** | lottery odds, the big board and mock drafts from the draft-class export, draft night | Prospects in 2K's class are generated, but some carry real prospects' names: those follow the real-people rule |
+| **Local radio host** | the owner's city's sports talk: callers, overreaction, the mood of the fan base | Invented callers only |
+| **Rival-city radio host** | needles the owner's team all season (PressBox's Big Jim) | Rival chosen once the team is |
+
+### Also carried over
+
+*The Feed* (fans, the cast, stat accounts, a highlights account), Rival Watch,
+storylines, receipts and promises, the Hall of Fame show and awards night, the season
+in review, and a **Finals edition** and **draft-lottery edition** (handoff, section 3).
+
+### Not carried over
+
+The AD and booster (CFB roles). Their NBA equivalents are the team's governor and
+front office, who are real people in 2K; under the real-people rule they aren't
+quoted. "Ownership" can appear as facts only (e.g. a coach was fired).
+
+## 4. The paper's name
+
+To decide once the team is chosen; a city-specific name may fit better. Neutral
+options: *The Shootaround*, *Full Court*, *The Backboard*, *Halfcourt*, *The Box Score*,
+*Courtside* (the working name). Avoid real outlets' names.
+
+## 5. Decisions for the owner
+
+1. Which specialists to include (insider, cap expert, draft analyst, local radio, rival radio).
+2. Show 2's format: the studio show above, or a different second show.
+3. Two beat writers on the owner's team (lead plus notebook), or one beat writer plus a rival team's beat.
+4. Names: proposals now, or after the team is chosen.
+
+## Sources (formats only)
+
+- [The life of an NBA beat writer (Yahoo)](https://ca.sports.yahoo.com/news/life-nba-beat-writer-100448462.html)
+- [Pelicans beat writers in the playoffs (The Ringer)](https://www.theringer.com/nba/2018/4/27/17289922/new-orleans-pelicans-playoffs-beat-writers)
+- [Why local beats no longer break transactions (Awful Announcing)](https://awfulannouncing.com/podcasts/brian-windhorst-nba-news-shams-woj.html)
+- [NBA.com power rankings](https://www.nba.com/powerrankings) and [ESPN's panel power rankings](https://africa.espn.com/nba/story/_/id/46749209/nba-power-rankings-where-all-30-teams-rank-one-week-2025-26-regular-season-play)
+- [NBA.com MVP Ladder updates](https://www.nba.com/news/kia-mvp-ladder-updates-2025-26)
+- [NBA Finals Podcast Row 2026](https://www.nba.com/news/nba-finals-podcast-row-2026)
+- [NBA Showtime (Wikipedia)](https://en.wikipedia.org/wiki/NBA_Showtime)
+
+nba.com pages were not readable from the session (not on the allowed hosts); their
+formats come from search summaries.
