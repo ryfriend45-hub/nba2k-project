@@ -35,7 +35,7 @@ This is the starting brief for a **new project in a new repo**: PressBox's livin
 
 | The paper's name and local voices (owner, December 2026) | **Approved** as proposed in chat: the paper is **The Box Score**; lead beat writer **Priya Sandoval**; notebook beat writer **Theo Whitfield**; local (Charlotte) radio host **Gus Pemberton**; rival (Atlanta) radio host **Dex Honeycutt**. All checked against the league, draft class and NBA history: no name matches. |
 
-Franchise: **Charlotte Hornets (CHA)**. Rival: **Atlanta Hawks (ATL)**. Paper: **The Box Score**. Nothing left open from section 1 — newsroom and names are fully decided; building the writers can start.
+Franchise: **Charlotte Hornets (CHA)**; head coach in the save **Charles Lee** (2K rates him about 4.5 stars on offense; Sigil's coach data not yet checked). Rival: **Atlanta Hawks (ATL)**. Paper: **The Box Score**. Nothing left open from section 1 — newsroom and names are fully decided; building the writers can start.
 
 ### Decisions still open (ask the owner before building the writers)
 
