@@ -25,7 +25,9 @@ This is the starting brief for a **new project in a new repo**: PressBox's livin
 
 | Data (Step 0 result) | The MyNBA save is encrypted. Data comes from **Sigil 2K27** (Daex's free tool) reading the running game with EAC off: its player JSON and box-score CSVs. Daex gave permission to build a reader from Sigil. See `docs/DATA-SPIKE.md`. |
 
-Still open: the franchise, the paper's name and the cast (item 3 below).
+| Newsroom (owner, December 2026) | Two beat writers on his team; a national columnist (power rankings); an analytics writer (MVP and Rookie ladders); an insider, a draft analyst, local and rival radio hosts; **three shows**: a morning debate show, a late-night studio show with former players, and a streaming guest show like Tanner Voss's. Research and the proposed names: `docs/MEDIA-RESEARCH.md`. |
+
+Still open: the franchise, the paper's name, the local voices' names, and the owner's sign-off on the proposed national names.
 
 ### Decisions still open (ask the owner before building the writers)
 

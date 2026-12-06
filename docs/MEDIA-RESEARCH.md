@@ -6,7 +6,7 @@ how the NBA is actually covered and proposes a lineup. **Every person and show i
 invented.** Real media people and real show names are never used (the real-people
 rule); real coverage is studied for **format and style only**, as PressBox did.
 
-Nothing here is final: names are placeholders for the owner to approve or rename,
+Nothing here is final (see section 6 for the owner's choices): names are placeholders for the owner to approve or rename,
 and the paper's name and the owner's team are still open.
 
 ## 1. What PressBox has (CFB)
@@ -116,6 +116,40 @@ options: *The Shootaround*, *Full Court*, *The Backboard*, *Halfcourt*, *The Box
 2. Show 2's format: the studio show above, or a different second show.
 3. Two beat writers on the owner's team (lead plus notebook), or one beat writer plus a rival team's beat.
 4. Names: proposals now, or after the team is chosen.
+
+## 6. Owner's choices and proposed names (December 2026)
+
+Owner chose: **two beat writers on his team**; specialists **insider, draft analyst,
+local and rival radio hosts** (no cap expert: contracts and the cap are covered as facts
+by the insider and the columnist); **three shows**: the morning debate show, the studio
+show, and a loud streaming guest show like PressBox's Tanner Voss show. National names
+now, local ones (the beat writers, the radio hosts, the paper) after the team is picked.
+
+Proposed (all invented; checked against every player in the league, the draft class and
+NBA award history: no match, no shared surname). For the owner to approve or rename.
+
+| Voice | Name | Voice and lens |
+|---|---|---|
+| National columnist | **Dorian Fairbanks** | Measured, a little old-school; trusts defense and the playoffs, distrusts November. Writes the column and **The Fairbanks 30** (power rankings) |
+| Analytics writer | **Nadia Brightwater** | Dry, exact, unbothered; the **MVP Ladder** and **Rookie Ladder**; the debate show's fact-checker |
+| Insider | **Wes Calloway** | Breaks every real move first ("Sources: ..."), only once the data shows it; the deadline big board |
+| Draft analyst | **Ingrid Solberg** | Scouted Europe for years; big board, mock drafts, lottery night |
+
+**Show 1: *The Rebuttal*** (morning debate). Moderator **Dana Whitlock** (traffic cop,
+sets the yes-or-no question); **Rodney Albrecht** (loud contrarian: "I don't trust
+any team that can't rebound"); **Simone Batiste** (the believer, all-in on young teams
+and stars); Nadia Brightwater brings the number. Receipts, lightning round, final take.
+
+**Show 2: *The Night Shift*** (late-night studio show). Host **Gil Ferraro** keeps it
+moving; three invented former players: **Terrance "T-Mab" Mabry** (a big man from the
+physical era; nothing modern impresses him), **Benny Okonkwo** (a 3-and-D wing,
+plays it straight, the straight man to Mabry), **Lukas Sorensen** (a stretch big from
+Europe, dry humor, loves passing). Best nights, the ugly-lines segment, bets.
+
+**Show 3: *The Ten-Day*** (streaming guest show, the Tanner Voss show for the NBA).
+Host **Jace Rudd**, who lasted one ten-day contract in the league and turned it into a
+show: loud, joyful, a crew of fans on set, nicknames for everyone, loses his mind over
+dunks and upsets. Your coach or a player comes on as a guest; the poke, rapid fire, a bet.
 
 ## Sources (formats only)
 
