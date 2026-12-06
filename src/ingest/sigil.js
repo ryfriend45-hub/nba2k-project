@@ -128,3 +128,70 @@ export const CONFERENCE = Object.fromEntries([
   ...['ATL', 'BOS', 'BKN', 'CHA', 'CHI', 'CLE', 'DET', 'IND', 'MIA', 'MIL', 'NY', 'ORL', 'PHI', 'TOR', 'WAS'].map(a => [a, 'East']),
   ...['DAL', 'DEN', 'GS', 'HOU', 'LAC', 'LAL', 'MEM', 'MIN', 'NO', 'OKC', 'PHX', 'POR', 'SAC', 'SA', 'UTA'].map(a => [a, 'West']),
 ]);
+
+// ---- Players (Sigil's "Export players..." JSON, format sigil-2k27/players) ----
+// Each player: subject (player_id, name), blocks.Player.fields [{ key, value, shown }],
+// pointers [{ label, names }] (team references), career.seasons [{ label, team, values }].
+
+const money = (s) => {
+  const m = /^\$?(-?[\d.]+)\s*([MK]?)$/i.exec(String(s ?? '').trim());
+  if (!m) return null;
+  return Math.round(Number(m[1]) * (m[2].toUpperCase() === 'M' ? 1e6 : m[2].toUpperCase() === 'K' ? 1e3 : 1));
+};
+const num = (s) => (s === '' || s == null || Number.isNaN(Number(s)) ? null : Number(s));
+const yes = (s) => (s === 'yes' || s === true ? true : s === 'no' || s === false ? false : null);
+const days = (s) => num(/^(-?\d+)/.exec(String(s ?? ''))?.[1]);
+// "PHI Philadelphia 76ers" -> { abbr: 'PHI', name: 'Philadelphia 76ers' }
+export const splitTeam = (s) => {
+  const m = /^([A-Z]{2,4}) (.+)$/.exec(String(s ?? '').trim());
+  return m ? { abbr: m[1], name: m[2] } : s ? { abbr: null, name: String(s) } : null;
+};
+
+const AWARDS = ['MVP', 'ALL_NBA', 'ALL_STAR_START', 'ALL_STAR_RES', 'ALL_DEFENSE', 'ALL_ROOKIE', 'ROY', 'SIXMOY',
+  'DPOY', 'MIP', 'CLUTCH', 'FINALS_MVP', 'CHAMPION', 'NBA_CUP'];
+const SEASON_STATS = ['GP', 'GS', 'MIN', 'PTS', 'FGM', 'FGA', '3PM', '3PA', 'FTM', 'FTA', 'OREB', 'DREB', 'AST', 'STL',
+  'BLK', 'TOV', 'PF', 'PM', 'DD', 'TD', '40PT', '50PT', '60PT', 'OVR'];
+
+/** The team a player is on. The CSV export has it as `team`; in the JSON it's the subject's
+ *  team or the "Roster team" pointer. Free agents and prospects have none (null). */
+function rosterTeam(p) {
+  if (p.subject.team != null) return p.subject.team || null;
+  const ptr = (p.pointers ?? []).find((x) => x.label === 'Roster team');
+  if (!ptr || ptr.null || !ptr.names) return null;
+  return splitTeam(ptr.names)?.abbr ?? ptr.names;
+}
+
+export function readPlayers(text) {
+  const doc = typeof text === 'string' ? JSON.parse(text) : text;
+  if (doc?.format !== 'sigil-2k27/players') throw new Error(`not a Sigil players export (format ${doc?.format ?? 'missing'})`);
+  const players = doc.players.map((p) => {
+    const f = Object.fromEntries((p.blocks?.Player?.fields ?? []).map((x) => [x.key.replace(/^Player\//, ''), x.shown ?? x.value]));
+    const a = Object.fromEntries((p.blocks?.Appearance?.fields ?? []).map((x) => [x.key.replace(/^Appearance\//, ''), x.shown ?? x.value]));
+    const salaries = [1, 2, 3, 4, 5, 6].map((y) => money(f[`Contract/Salary year ${y}`])).filter((v) => v != null && v > 0);
+    const seasons = (p.career?.seasons ?? []).map((s) => ({
+      label: s.label, team: splitTeam(s.team), teamId: s.team_id ?? null,
+      problem: s.problem ?? null,
+      stats: s.values ? Object.fromEntries(SEASON_STATS.map((k) => [k, s.values[k] ?? null])) : null,
+      awards: s.values ? Object.fromEntries(AWARDS.filter((k) => s.values[k]).map((k) => [k, s.values[k]])) : {},
+    }));
+    return {
+      id: p.subject.player_id, name: p.subject.name,
+      team: rosterTeam(p),
+      position: f['Vitals/Position'] ?? null, position2: f['Vitals/Secondary Position'] ?? null,
+      jersey: num(f['Vitals/Jersey Number']),
+      birthYear: num(f['Vitals/Birth Year']), yearsPro: num(f['Vitals/Years Pro']),
+      height: a['Body/Height'] ?? null, weight: f['Vitals/Weight'] ?? null,
+      draft: { year: num(f['Vitals/Draft Year']), round: num(f['Vitals/Round Drafted']), pick: num(f['Vitals/Draft Pick']) },
+      generated: yes(f['Vitals/Is Generated']),
+      overall: num(f['Derived/Overall']), potential: num(f['Attributes/Potential']),
+      contract: {
+        salaries, yearsLeft: num(f['Contract/Years Left']), option: f['Contract/Option'] ?? null,
+        type: f['Contract/Type'] ?? null, birdYears: num(f['Contract/Bird Years']), noTrade: yes(f['Contract/No Trade']),
+      },
+      injuries: [1, 2].map((i) => ({ type: f[`Vitals/Injury ${i} Type`] ?? null, days: days(f[`Vitals/Injury ${i} Duration`]) }))
+        .filter((x) => x.type && x.type !== 'Healthy'),
+      seasons,
+    };
+  });
+  return { written: doc.written ?? null, source: doc.source ?? null, players };
+}

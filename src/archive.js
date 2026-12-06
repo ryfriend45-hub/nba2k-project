@@ -1,0 +1,147 @@
+// The league archive: one SQLite file per league that keeps everything the exports
+// ever showed, so nothing is lost if 2K or Sigil later drops it. Games are never
+// deleted or overwritten with a different final. Layout follows PressBox's archive
+// (ryfriend45-hub/CFB-project src/archive.js), rebuilt for basketball.
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import initSqlJs from 'sql.js';
+import { replaceFile } from './fsutil.js';
+
+let SQL = null;
+const engine = async () => (SQL ??= await initSqlJs());
+
+const SCHEMA = `
+CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE IF NOT EXISTS syncs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, synced_at TEXT, season TEXT, as_of TEXT, export_hash TEXT,
+  games INTEGER, new_games INTEGER, players INTEGER, problems TEXT
+);
+CREATE TABLE IF NOT EXISTS games (
+  game_id TEXT PRIMARY KEY, season TEXT, date TEXT, tipoff TEXT, stage TEXT, nba_cup TEXT,
+  away TEXT, home TEXT, away_name TEXT, home_name TEXT, away_pts INTEGER, home_pts INTEGER, overtimes INTEGER,
+  away_quarters TEXT, home_quarters TEXT, away_ot INTEGER, home_ot INTEGER,
+  attendance INTEGER, national_tv INTEGER, team_stats TEXT, first_sync INTEGER
+);
+CREATE TABLE IF NOT EXISTS player_game_lines (
+  game_id TEXT, player_id INTEGER, name TEXT, team TEXT, opp TEXT, home INTEGER, starter INTEGER,
+  min INTEGER, pts INTEGER, reb INTEGER, ast INTEGER, stl INTEGER, blk INTEGER, tov INTEGER,
+  fgm INTEGER, fga INTEGER, tpm INTEGER, tpa INTEGER, ftm INTEGER, fta INTEGER, orb INTEGER, drb INTEGER,
+  pf INTEGER, pm INTEGER, PRIMARY KEY (game_id, player_id)
+);
+CREATE TABLE IF NOT EXISTS players (
+  player_id INTEGER PRIMARY KEY, name TEXT, birth_year INTEGER, draft_year INTEGER, draft_round INTEGER,
+  draft_pick INTEGER, generated INTEGER, team TEXT, first_sync INTEGER, last_sync INTEGER
+);
+CREATE TABLE IF NOT EXISTS roster_moves (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, sync_id INTEGER, player_id INTEGER, name TEXT,
+  from_team TEXT, to_team TEXT, kind TEXT, after_date TEXT, by_date TEXT
+);
+CREATE TABLE IF NOT EXISTS player_seasons (
+  player_id INTEGER, season TEXT, team TEXT, team_name TEXT, stats TEXT, problem TEXT,
+  PRIMARY KEY (player_id, season, team)
+);
+CREATE TABLE IF NOT EXISTS awards (
+  season TEXT, award TEXT, value INTEGER, player_id INTEGER, name TEXT, team TEXT,
+  PRIMARY KEY (season, award, player_id)
+);
+CREATE TABLE IF NOT EXISTS team_seasons (
+  season TEXT, team TEXT, name TEXT, conf TEXT, w INTEGER, l INTEGER, hw INTEGER, hl INTEGER, aw INTEGER, al INTEGER,
+  PRIMARY KEY (season, team)
+);
+CREATE INDEX IF NOT EXISTS idx_games_season ON games(season, date);
+CREATE INDEX IF NOT EXISTS idx_lines_player ON player_game_lines(player_id);
+`;
+
+export async function openArchive(dir) {
+  const SQL = await engine();
+  const file = path.join(dir, 'archive.sqlite');
+  let bytes = null;
+  try { bytes = await fs.readFile(file); } catch { /* new archive */ }
+  const db = bytes ? new SQL.Database(bytes) : new SQL.Database();
+  db.exec(SCHEMA);
+  const all = (sql, params = []) => {
+    const st = db.prepare(sql); st.bind(params);
+    const rows = []; while (st.step()) rows.push(st.getAsObject());
+    st.free(); return rows;
+  };
+  const one = (sql, params) => all(sql, params)[0] ?? null;
+  const run = (sql, params = []) => db.run(sql, params);
+  const j = (v) => (v == null ? null : JSON.stringify(v));
+  const b = (v) => (v == null ? null : v ? 1 : 0);
+
+  return {
+    all, one,
+    /** Games already archived whose final differs from the export's: a different league or a changed result. */
+    conflicts(games) {
+      return games.flatMap((g) => {
+        const o = one('SELECT away, home, away_pts, home_pts FROM games WHERE game_id = ?', [g.id]);
+        return o && (o.away_pts !== g.away.pts || o.home_pts !== g.home.pts || o.home !== g.home.abbr)
+          ? [{ id: g.id, was: `${o.away} ${o.away_pts} @ ${o.home} ${o.home_pts}`, now: `${g.away.abbr} ${g.away.pts} @ ${g.home.abbr} ${g.home.pts}` }] : [];
+      });
+    },
+    /** Writes one sync: snapshot (buildSnapshot), lines (readLines) and diff (diffSnapshots). */
+    record(snap, lines, diff) {
+      run('BEGIN');
+      try {
+        run('INSERT INTO syncs (synced_at, season, as_of, export_hash, games, new_games, players, problems) VALUES (?,?,?,?,?,?,?,?)',
+          [snap.syncedAt, snap.season, snap.asOf, snap.exportHash, snap.games.length, diff.newGames.length, snap.players.length, j(snap.problems)]);
+        const sync = one('SELECT last_insert_rowid() AS id').id;
+        for (const g of snap.games) {
+          run(`INSERT OR IGNORE INTO games (game_id, season, date, tipoff, stage, nba_cup, away, home, away_name, home_name,
+               away_pts, home_pts, overtimes, away_quarters, home_quarters, away_ot, home_ot, attendance, national_tv, team_stats, first_sync)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+          [g.id, g.season, g.date, g.tipoff, g.stage, g.nbaCup, g.away.abbr, g.home.abbr, g.away.name, g.home.name,
+            g.away.pts, g.home.pts, g.overtimes, j(g.away.quarters), j(g.home.quarters), g.away.ot, g.home.ot,
+            g.attendance, b(g.nationalTv), j(g.teamStats), sync]);
+        }
+        for (const l of lines) {
+          run(`INSERT OR IGNORE INTO player_game_lines VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+            [l.game, l.playerId, l.player, l.team, l.opp, b(l.home), b(l.starter), l.min, l.pts, l.reb, l.ast, l.stl, l.blk,
+              l.tov, l.fgm, l.fga, l.tpm, l.tpa, l.ftm, l.fta, l.orb, l.drb, l.pf, l.pm]);
+        }
+        for (const p of snap.players) {
+          run(`INSERT INTO players (player_id, name, birth_year, draft_year, draft_round, draft_pick, generated, team, first_sync, last_sync)
+               VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(player_id) DO UPDATE SET name = excluded.name, team = excluded.team, last_sync = excluded.last_sync`,
+          [p.id, p.name, p.birthYear, p.draft.year, p.draft.round, p.draft.pick, b(p.generated), p.team, sync, sync]);
+          for (const s of p.seasons) {
+            // A season still being played is replaced each sync; finished seasons stay as first archived.
+            const live = s.label === snap.season;
+            run(`INSERT ${live ? 'OR REPLACE' : 'OR IGNORE'} INTO player_seasons VALUES (?,?,?,?,?,?)`,
+              [p.id, s.label, s.team?.abbr ?? s.team?.name ?? '', s.team?.name ?? null, j(s.stats), s.problem]);
+            for (const [award, value] of Object.entries(s.awards)) {
+              run('INSERT OR IGNORE INTO awards VALUES (?,?,?,?,?,?)', [s.label, award, value, p.id, p.name, s.team?.abbr ?? null]);
+            }
+          }
+        }
+        for (const m of diff.rosterMoves) {
+          if (m.kind === 'new' && diff.first) continue;
+          run('INSERT INTO roster_moves (sync_id, player_id, name, from_team, to_team, kind, after_date, by_date) VALUES (?,?,?,?,?,?,?,?)',
+            [sync, m.id, m.name, m.from, m.to, m.kind, diff.from, diff.to]);
+        }
+        // Team records are rebuilt from every archived game of the season, not just this export's.
+        run('DELETE FROM team_seasons WHERE season = ?', [snap.season]);
+        for (const [conf, list] of Object.entries(snap.standingsFromArchive ?? snap.standings)) {
+          for (const t of list) run('INSERT INTO team_seasons VALUES (?,?,?,?,?,?,?,?,?,?)', [snap.season, t.abbr, t.name, conf, t.w, t.l, t.hw, t.hl, t.aw, t.al]);
+        }
+        run('COMMIT');
+        return sync;
+      } catch (err) { run('ROLLBACK'); throw err; }
+    },
+    /** Every archived game of a season, in the shape readGames gives. */
+    seasonGames(season) {
+      return all('SELECT * FROM games WHERE season = ? ORDER BY date, game_id', [season]).map((r) => ({
+        id: r.game_id, season: r.season, date: r.date, tipoff: r.tipoff, stage: r.stage, nbaCup: r.nba_cup,
+        away: { abbr: r.away, name: r.away_name, pts: r.away_pts, quarters: JSON.parse(r.away_quarters), ot: r.away_ot },
+        home: { abbr: r.home, name: r.home_name, pts: r.home_pts, quarters: JSON.parse(r.home_quarters), ot: r.home_ot },
+        overtimes: r.overtimes, attendance: r.attendance, nationalTv: !!r.national_tv, teamStats: JSON.parse(r.team_stats ?? '{}'),
+      }));
+    },
+    async save() {
+      await fs.mkdir(dir, { recursive: true });
+      const tmp = file + '.tmp';
+      await fs.writeFile(tmp, Buffer.from(db.export()));
+      await replaceFile(tmp, file);
+    },
+    close() { db.close(); },
+  };
+}

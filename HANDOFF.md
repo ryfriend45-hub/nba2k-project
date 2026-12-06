@@ -149,3 +149,17 @@ Deliverable: `docs/DATA-SPIKE.md` and a tiny reader that prints one game's box s
 5. Contracts, the cap and trades may be read and covered, as facts from the data.
 6. Canon carries a season; nothing written sees canon from its own future.
 7. Every published sentence passes the fact gate or is cut.
+
+## 9. Build status (December 2026)
+
+- **Step 0, the data spike: done, go.** `docs/DATA-SPIKE.md`. The save is encrypted; Sigil 2K27's exports carry everything so far checked (box scores for every league game, players with contracts, injuries, season stats and awards, the draft class).
+- **Step 1, reader and archive: first cut built** on the exports (owner's choice: exports first, a direct memory reader later that hands over the same data).
+  - `src/ingest/sigil.js`: reads the box-score CSVs and the players JSON; checks every game (quarters, player points and shooting add up to the final; rebounds; result margin); standings.
+  - `src/ingest/exportdir.js`: finds the newest export set in the folder (read-only).
+  - `src/ingest/snapshot.js`: the snapshot and the diff between syncs (new finals, roster moves, injuries, new contracts, conflicting finals).
+  - `src/archive.js`: SQLite (sql.js) per league: syncs, games, player game lines, players, roster moves, player seasons, awards, team seasons. Games are never deleted or overwritten; standings count every archived game.
+  - `src/sync.js`, `src/cli.js`: one sync; `unchanged` when the files haven't changed; `conflict` (nothing written) when a game id already has a different final, which is how another league (a TEST copy) gets caught.
+  - Tests on invented data; `COURTSIDE_TEST_EXPORTS` runs them on the owner's real exports.
+  - To confirm on the next real export: the players JSON's team field (the reader takes the subject's team or the "Roster team" pointer), which team a traded player's season line names, and the cap and tax figures.
+- Next: the schedule, transactions and league history from Sigil (exports or screens), the league identity and the owner's team once he picks it, then step 2 (the paper's skeleton).
+
