@@ -5,10 +5,12 @@ import os from 'node:os';
 
 export const tmpDir = (name) => fs.mkdtemp(path.join(os.tmpdir(), `courtside-${name}-`));
 
+const TEAM_NAMES = { AAA: 'Alpha Owls', BBB: 'Beta Bears' };
 const field = (key, shown, value = shown) => ({ key, mark: '00000000', value, shown });
 export function player({ id, name, team = null, salary = '$10.00M', injury = 'Healthy', injuryDays = '0 days', seasons = [] }) {
   return {
-    subject: { index: id, name, first_name: name.split(' ')[0], last_name: name.split(' ')[1], player_id: id, season: 2027, age_from: 2026 },
+    subject: { index: id, name, first_name: name.split(' ')[0], last_name: name.split(' ')[1], player_id: id,
+      ...(team ? { team: { abbrev: team, name: TEAM_NAMES[team] } } : {}), season: 2027, age_from: 2026 },
     blocks: {
       Player: { fields: [
         field('Player/Vitals/Position', 'PG'), field('Player/Vitals/Birth Year', '1999'), field('Player/Vitals/Years Pro', '5'),
@@ -22,7 +24,7 @@ export function player({ id, name, team = null, salary = '$10.00M', injury = 'He
       ], excluded: [] },
       Appearance: { fields: [field('Appearance/Body/Height', '6\'3"')], excluded: [] },
     },
-    pointers: [{ label: 'Roster team', names: team ? `${team} ${team === 'AAA' ? 'Alpha Owls' : 'Beta Bears'}` : null, null: !team }],
+    pointers: [team ? { label: 'Roster team', names: `${TEAM_NAMES[team]} (${team})` } : { label: 'Roster team', names: null, null: true }],
     career: { slots: [], seasons, pool: { capacity: 10, in_use: 1, verified: false } },
   };
 }

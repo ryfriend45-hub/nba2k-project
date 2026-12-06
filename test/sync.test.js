@@ -126,3 +126,9 @@ test('real exports: sync, no problems, players on teams', { skip: !real }, async
     assert.ok(rostered.every((p) => /^[A-Z]{2,4}$/.test(p.team)), 'teams should be abbreviations like PHI');
   }
 });
+
+test('players JSON: team from the Roster team pointer when the subject has none', () => {
+  const doc = playersDoc([player({ id: 1, name: 'Ann Invented', team: 'AAA' })]);
+  delete doc.players[0].subject.team;
+  assert.equal(readPlayers(doc).players[0].team, 'AAA');
+});

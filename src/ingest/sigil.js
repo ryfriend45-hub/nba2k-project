@@ -152,13 +152,21 @@ const AWARDS = ['MVP', 'ALL_NBA', 'ALL_STAR_START', 'ALL_STAR_RES', 'ALL_DEFENSE
 const SEASON_STATS = ['GP', 'GS', 'MIN', 'PTS', 'FGM', 'FGA', '3PM', '3PA', 'FTM', 'FTA', 'OREB', 'DREB', 'AST', 'STL',
   'BLK', 'TOV', 'PF', 'PM', 'DD', 'TD', '40PT', '50PT', '60PT', 'OVR'];
 
-/** The team a player is on. The CSV export has it as `team`; in the JSON it's the subject's
- *  team or the "Roster team" pointer. Free agents and prospects have none (null). */
-function rosterTeam(p) {
-  if (p.subject.team != null) return p.subject.team || null;
-  const ptr = (p.pointers ?? []).find((x) => x.label === 'Roster team');
+// "Philadelphia 76ers (PHI)" (how pointers name a team) -> 'PHI'
+const pointerTeam = (p, label) => {
+  const ptr = (p.pointers ?? []).find((x) => x.label === label);
   if (!ptr || ptr.null || !ptr.names) return null;
-  return splitTeam(ptr.names)?.abbr ?? ptr.names;
+  return /\(([A-Z]{2,4})\)\s*$/.exec(ptr.names)?.[1] ?? null;
+};
+
+/** The team a player is on, as an abbreviation (PHI); null for free agents and prospects.
+ *  Real export (December 2026): subject.team = { abbrev: 'PHI', name: 'Philadelphia 76ers' },
+ *  and the "Roster team" pointer reads "Philadelphia 76ers (PHI)". */
+function rosterTeam(p) {
+  const t = p.subject.team;
+  if (t && typeof t === 'object') return t.abbrev ?? null;
+  if (typeof t === 'string') return t || null;
+  return pointerTeam(p, 'Roster team');
 }
 
 export function readPlayers(text) {
@@ -181,7 +189,8 @@ export function readPlayers(text) {
       jersey: num(f['Vitals/Jersey Number']),
       birthYear: num(f['Vitals/Birth Year']), yearsPro: num(f['Vitals/Years Pro']),
       height: a['Body/Height'] ?? null, weight: f['Vitals/Weight'] ?? null,
-      draft: { year: num(f['Vitals/Draft Year']), round: num(f['Vitals/Round Drafted']), pick: num(f['Vitals/Draft Pick']) },
+      draft: { year: num(f['Vitals/Draft Year']), round: num(f['Vitals/Round Drafted']), pick: num(f['Vitals/Draft Pick']), team: pointerTeam(p, 'Draft team') },
+      previousTeam: pointerTeam(p, 'Previous team'),
       generated: yes(f['Vitals/Is Generated']),
       overall: num(f['Derived/Overall']), potential: num(f['Attributes/Potential']),
       contract: {

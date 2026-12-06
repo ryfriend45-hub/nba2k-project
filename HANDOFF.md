@@ -160,6 +160,7 @@ Deliverable: `docs/DATA-SPIKE.md` and a tiny reader that prints one game's box s
   - `src/archive.js`: SQLite (sql.js) per league: syncs, games, player game lines, players, roster moves, player seasons, awards, team seasons. Games are never deleted or overwritten; standings count every archived game.
   - `src/sync.js`, `src/cli.js`: one sync; `unchanged` when the files haven't changed; `conflict` (nothing written) when a game id already has a different final, which is how another league (a TEST copy) gets caught.
   - Tests on invented data; `COURTSIDE_TEST_EXPORTS` runs them on the owner's real exports.
-  - To confirm on the next real export: the players JSON's team field (the reader takes the subject's team or the "Roster team" pointer), which team a traded player's season line names, and the cap and tax figures.
+  - Checked on the owner's real exports (December 2026, `exports/`, gitignored): all tests pass, a full sync archives 56 games, 1,142 lines, 546 players (423 on rosters), 2,825 player seasons and 928 awards; 2025-26's awards come out right (SGA MVP, Flagg ROY, Wembanyama DPOY, Brunson Finals MVP). The real file corrected one guess: the team is `subject.team = { abbrev, name }` and pointers read `Philadelphia 76ers (PHI)`.
+  - Still to confirm: which team a traded player's season line names (after a trade in the league), and the cap and tax figures.
 - Next: the schedule, transactions and league history from Sigil (exports or screens), the league identity and the owner's team once he picks it, then step 2 (the paper's skeleton).
 
