@@ -48,6 +48,13 @@ CREATE TABLE IF NOT EXISTS team_seasons (
   season TEXT, team TEXT, name TEXT, conf TEXT, w INTEGER, l INTEGER, hw INTEGER, hl INTEGER, aw INTEGER, al INTEGER,
   PRIMARY KEY (season, team)
 );
+CREATE TABLE IF NOT EXISTS champions (
+  season TEXT PRIMARY KEY, champion TEXT, runner_up TEXT, series TEXT, finals_mvp TEXT, source TEXT
+);
+CREATE TABLE IF NOT EXISTS history_awards (
+  season TEXT, award TEXT, value INTEGER, name TEXT, team TEXT, source TEXT,
+  PRIMARY KEY (season, award, value, name)
+);
 CREATE INDEX IF NOT EXISTS idx_games_season ON games(season, date);
 CREATE INDEX IF NOT EXISTS idx_lines_player ON player_game_lines(player_id);
 `;
@@ -126,6 +133,15 @@ export async function openArchive(dir) {
         run('COMMIT');
         return sync;
       } catch (err) { run('ROLLBACK'); throw err; }
+    },
+    /** Real NBA history before the league (seeds/nba-history.json). Rows the league itself
+     *  records later (source 'league') are never overwritten by the seed. */
+    seedHistory(seed) {
+      run('BEGIN');
+      for (const c of seed.champions) run('INSERT OR IGNORE INTO champions VALUES (?,?,?,?,?,?)', [c.season, c.champion, c.runnerUp, c.series, c.finalsMvp, 'seed']);
+      for (const a of seed.awards) run('INSERT OR IGNORE INTO history_awards VALUES (?,?,?,?,?,?)', [a.season, a.award, a.value ?? 0, a.name, a.team, 'seed']);
+      run("INSERT OR REPLACE INTO meta VALUES ('history_seed', ?)", [String(seed.awards.length + seed.champions.length)]);
+      run('COMMIT');
     },
     /** Every archived game of a season, in the shape readGames gives. */
     seasonGames(season) {

@@ -162,5 +162,7 @@ Deliverable: `docs/DATA-SPIKE.md` and a tiny reader that prints one game's box s
   - Tests on invented data; `COURTSIDE_TEST_EXPORTS` runs them on the owner's real exports.
   - Checked on the owner's real exports (December 2026, `exports/`, gitignored): all tests pass, a full sync archives 56 games, 1,142 lines, 546 players (423 on rosters), 2,825 player seasons and 928 awards; 2025-26's awards come out right (SGA MVP, Flagg ROY, Wembanyama DPOY, Brunson Finals MVP). The real file corrected one guess: the team is `subject.team = { abbrev, name }` and pointers read `Philadelphia 76ers (PHI)`.
   - Still to confirm: which team a traded player's season line names (after a trade in the league), and the cap and tax figures.
-- Next: the schedule, transactions and league history from Sigil (exports or screens), the league identity and the owner's team once he picks it, then step 2 (the paper's skeleton).
+- History before the league: `seeds/nba-history.json`, real NBA champions (80 seasons) and awards (MVP, Finals MVP, ROY, DPOY, Sixth Man, MIP, Coach of the Year, All-NBA) from Wikipedia (CC BY-SA), rebuilt with `tools/build-history-seed.py`; all 254 awards the owner's game records for active players match it. Loaded into the archive once (`champions`, `history_awards`).
+- The direct memory reader's real use (owner asked): what Sigil shows but can't export, transactions and the schedule. History doesn't need it.
+- Next: the schedule and transactions from Sigil (exports or screens), the league identity and the owner's team once he picks it, then step 2 (the paper's skeleton).
 

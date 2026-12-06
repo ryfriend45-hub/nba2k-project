@@ -8,6 +8,8 @@ import { standings, CONFERENCE } from './ingest/sigil.js';
 import { openArchive } from './archive.js';
 import { replaceFile } from './fsutil.js';
 
+const HISTORY_SEED = new URL('../seeds/nba-history.json', import.meta.url);
+
 async function readJson(file) {
   try { return JSON.parse(await fs.readFile(file, 'utf8')); } catch { return null; }
 }
@@ -40,6 +42,9 @@ export async function syncLeague({ exportsDir, dataDir, userTeam = null, force =
     for (const g of snap.games) byId.set(g.id, g);
     snap.standings = standings([...byId.values()], (a) => CONFERENCE[a] ?? 'Other');
     const diff = diffSnapshots(prev, snap);
+    if (!archive.one("SELECT value FROM meta WHERE key = 'history_seed'")) {
+      archive.seedHistory(JSON.parse(await fs.readFile(HISTORY_SEED, 'utf8')));
+    }
     const sync = archive.record(snap, ex.lines, diff);
     await archive.save();
 

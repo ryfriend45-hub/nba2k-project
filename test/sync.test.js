@@ -132,3 +132,14 @@ test('players JSON: team from the Roster team pointer when the subject has none'
   delete doc.players[0].subject.team;
   assert.equal(readPlayers(doc).players[0].team, 'AAA');
 });
+
+test('the history seed goes into a new archive once', async () => {
+  const ex = await tmpDir('ex'), data = await tmpDir('data');
+  await week1(ex);
+  await syncLeague({ exportsDir: ex, dataDir: data });
+  const a = await openArchive(data);
+  assert.deepEqual(a.one("SELECT champion, runner_up, series, finals_mvp FROM champions WHERE season = '2025-26'"),
+    { champion: 'New York Knicks', runner_up: 'San Antonio Spurs', series: '4-1', finals_mvp: 'Jalen Brunson' });
+  assert.equal(a.one("SELECT name FROM history_awards WHERE season = '1990-91' AND award = 'MVP'").name, 'Michael Jordan');
+  a.close();
+});

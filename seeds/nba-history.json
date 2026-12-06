@@ -1,0 +1,9898 @@
+{
+ "source": "Wikipedia (CC BY-SA 4.0), fetched December 2026; checked against the owner's league where they overlap",
+ "champions": [
+  {
+   "season": "1946-47",
+   "champion": "Philadelphia Warriors",
+   "runnerUp": "Chicago Stags",
+   "series": "4-1",
+   "finalsMvp": null
+  },
+  {
+   "season": "1947-48",
+   "champion": "Baltimore Bullets",
+   "runnerUp": "Philadelphia Warriors",
+   "series": "4-2",
+   "finalsMvp": null
+  },
+  {
+   "season": "1948-49",
+   "champion": "Minneapolis Lakers",
+   "runnerUp": "Washington Capitols",
+   "series": "4-2",
+   "finalsMvp": null
+  },
+  {
+   "season": "1949-50",
+   "champion": "Minneapolis Lakers",
+   "runnerUp": "Syracuse Nationals",
+   "series": "4-2",
+   "finalsMvp": null
+  },
+  {
+   "season": "1950-51",
+   "champion": "Rochester Royals",
+   "runnerUp": "New York Knicks",
+   "series": "4-3",
+   "finalsMvp": null
+  },
+  {
+   "season": "1951-52",
+   "champion": "Minneapolis Lakers",
+   "runnerUp": "New York Knicks",
+   "series": "4-3",
+   "finalsMvp": null
+  },
+  {
+   "season": "1952-53",
+   "champion": "Minneapolis Lakers",
+   "runnerUp": "New York Knicks",
+   "series": "4-1",
+   "finalsMvp": null
+  },
+  {
+   "season": "1953-54",
+   "champion": "Minneapolis Lakers",
+   "runnerUp": "Syracuse Nationals",
+   "series": "4-3",
+   "finalsMvp": null
+  },
+  {
+   "season": "1954-55",
+   "champion": "Syracuse Nationals",
+   "runnerUp": "Fort Wayne Pistons",
+   "series": "4-3",
+   "finalsMvp": null
+  },
+  {
+   "season": "1955-56",
+   "champion": "Philadelphia Warriors",
+   "runnerUp": "Fort Wayne Pistons",
+   "series": "4-1",
+   "finalsMvp": null
+  },
+  {
+   "season": "1956-57",
+   "champion": "Boston Celtics",
+   "runnerUp": "St. Louis Hawks",
+   "series": "4-3",
+   "finalsMvp": null
+  },
+  {
+   "season": "1957-58",
+   "champion": "St. Louis Hawks",
+   "runnerUp": "Boston Celtics",
+   "series": "4-2",
+   "finalsMvp": null
+  },
+  {
+   "season": "1958-59",
+   "champion": "Boston Celtics",
+   "runnerUp": "Minneapolis Lakers",
+   "series": "4-0",
+   "finalsMvp": null
+  },
+  {
+   "season": "1959-60",
+   "champion": "Boston Celtics",
+   "runnerUp": "St. Louis Hawks",
+   "series": "4-3",
+   "finalsMvp": null
+  },
+  {
+   "season": "1960-61",
+   "champion": "Boston Celtics",
+   "runnerUp": "St. Louis Hawks",
+   "series": "4-1",
+   "finalsMvp": null
+  },
+  {
+   "season": "1961-62",
+   "champion": "Boston Celtics",
+   "runnerUp": "Los Angeles Lakers",
+   "series": "4-3",
+   "finalsMvp": null
+  },
+  {
+   "season": "1962-63",
+   "champion": "Boston Celtics",
+   "runnerUp": "Los Angeles Lakers",
+   "series": "4-2",
+   "finalsMvp": null
+  },
+  {
+   "season": "1963-64",
+   "champion": "Boston Celtics",
+   "runnerUp": "San Francisco Warriors",
+   "series": "4-1",
+   "finalsMvp": null
+  },
+  {
+   "season": "1964-65",
+   "champion": "Boston Celtics",
+   "runnerUp": "Los Angeles Lakers",
+   "series": "4-1",
+   "finalsMvp": null
+  },
+  {
+   "season": "1965-66",
+   "champion": "Boston Celtics",
+   "runnerUp": "Los Angeles Lakers",
+   "series": "4-3",
+   "finalsMvp": null
+  },
+  {
+   "season": "1966-67",
+   "champion": "Philadelphia 76ers",
+   "runnerUp": "San Francisco Warriors",
+   "series": "4-2",
+   "finalsMvp": null
+  },
+  {
+   "season": "1967-68",
+   "champion": "Boston Celtics",
+   "runnerUp": "Los Angeles Lakers",
+   "series": "4-2",
+   "finalsMvp": null
+  },
+  {
+   "season": "1968-69",
+   "champion": "Boston Celtics",
+   "runnerUp": "Los Angeles Lakers",
+   "series": "4-3",
+   "finalsMvp": "Jerry West"
+  },
+  {
+   "season": "1969-70",
+   "champion": "New York Knicks",
+   "runnerUp": "Los Angeles Lakers",
+   "series": "4-3",
+   "finalsMvp": "Willis Reed"
+  },
+  {
+   "season": "1970-71",
+   "champion": "Milwaukee Bucks",
+   "runnerUp": "Baltimore Bullets",
+   "series": "4-0",
+   "finalsMvp": "Lew Alcindor"
+  },
+  {
+   "season": "1971-72",
+   "champion": "Los Angeles Lakers",
+   "runnerUp": "New York Knicks",
+   "series": "4-1",
+   "finalsMvp": "Wilt Chamberlain"
+  },
+  {
+   "season": "1972-73",
+   "champion": "New York Knicks",
+   "runnerUp": "Los Angeles Lakers",
+   "series": "4-1",
+   "finalsMvp": "Willis Reed"
+  },
+  {
+   "season": "1973-74",
+   "champion": "Boston Celtics",
+   "runnerUp": "Milwaukee Bucks",
+   "series": "4-3",
+   "finalsMvp": "John Havlicek"
+  },
+  {
+   "season": "1974-75",
+   "champion": "Golden State Warriors",
+   "runnerUp": "Washington Bullets",
+   "series": "4-0",
+   "finalsMvp": "Rick Barry"
+  },
+  {
+   "season": "1975-76",
+   "champion": "Boston Celtics",
+   "runnerUp": "Phoenix Suns",
+   "series": "4-2",
+   "finalsMvp": "Jo Jo White"
+  },
+  {
+   "season": "1976-77",
+   "champion": "Portland Trail Blazers",
+   "runnerUp": "Philadelphia 76ers",
+   "series": "4-2",
+   "finalsMvp": "Bill Walton"
+  },
+  {
+   "season": "1977-78",
+   "champion": "Washington Bullets",
+   "runnerUp": "Seattle SuperSonics",
+   "series": "4-3",
+   "finalsMvp": "Wes Unseld"
+  },
+  {
+   "season": "1978-79",
+   "champion": "Seattle SuperSonics",
+   "runnerUp": "Washington Bullets",
+   "series": "4-1",
+   "finalsMvp": "Dennis Johnson"
+  },
+  {
+   "season": "1979-80",
+   "champion": "Los Angeles Lakers",
+   "runnerUp": "Philadelphia 76ers",
+   "series": "4-2",
+   "finalsMvp": "Magic Johnson"
+  },
+  {
+   "season": "1980-81",
+   "champion": "Boston Celtics",
+   "runnerUp": "Houston Rockets",
+   "series": "4-2",
+   "finalsMvp": "Cedric Maxwell"
+  },
+  {
+   "season": "1981-82",
+   "champion": "Los Angeles Lakers",
+   "runnerUp": "Philadelphia 76ers",
+   "series": "4-2",
+   "finalsMvp": "Magic Johnson"
+  },
+  {
+   "season": "1982-83",
+   "champion": "Philadelphia 76ers",
+   "runnerUp": "Los Angeles Lakers",
+   "series": "4-0",
+   "finalsMvp": "Moses Malone"
+  },
+  {
+   "season": "1983-84",
+   "champion": "Boston Celtics",
+   "runnerUp": "Los Angeles Lakers",
+   "series": "4-3",
+   "finalsMvp": "Larry Bird"
+  },
+  {
+   "season": "1984-85",
+   "champion": "Los Angeles Lakers",
+   "runnerUp": "Boston Celtics",
+   "series": "4-2",
+   "finalsMvp": "Kareem Abdul-Jabbar"
+  },
+  {
+   "season": "1985-86",
+   "champion": "Boston Celtics",
+   "runnerUp": "Houston Rockets",
+   "series": "4-2",
+   "finalsMvp": "Larry Bird"
+  },
+  {
+   "season": "1986-87",
+   "champion": "Los Angeles Lakers",
+   "runnerUp": "Boston Celtics",
+   "series": "4-2",
+   "finalsMvp": "Magic Johnson"
+  },
+  {
+   "season": "1987-88",
+   "champion": "Los Angeles Lakers",
+   "runnerUp": "Detroit Pistons",
+   "series": "4-3",
+   "finalsMvp": "James Worthy"
+  },
+  {
+   "season": "1988-89",
+   "champion": "Detroit Pistons",
+   "runnerUp": "Los Angeles Lakers",
+   "series": "4-0",
+   "finalsMvp": "Joe Dumars"
+  },
+  {
+   "season": "1989-90",
+   "champion": "Detroit Pistons",
+   "runnerUp": "Portland Trail Blazers",
+   "series": "4-1",
+   "finalsMvp": "Isiah Thomas"
+  },
+  {
+   "season": "1990-91",
+   "champion": "Chicago Bulls",
+   "runnerUp": "Los Angeles Lakers",
+   "series": "4-1",
+   "finalsMvp": "Michael Jordan"
+  },
+  {
+   "season": "1991-92",
+   "champion": "Chicago Bulls",
+   "runnerUp": "Portland Trail Blazers",
+   "series": "4-2",
+   "finalsMvp": "Michael Jordan"
+  },
+  {
+   "season": "1992-93",
+   "champion": "Chicago Bulls",
+   "runnerUp": "Phoenix Suns",
+   "series": "4-2",
+   "finalsMvp": "Michael Jordan"
+  },
+  {
+   "season": "1993-94",
+   "champion": "Houston Rockets",
+   "runnerUp": "New York Knicks",
+   "series": "4-3",
+   "finalsMvp": "Hakeem Olajuwon"
+  },
+  {
+   "season": "1994-95",
+   "champion": "Houston Rockets",
+   "runnerUp": "Orlando Magic",
+   "series": "4-0",
+   "finalsMvp": "Hakeem Olajuwon"
+  },
+  {
+   "season": "1995-96",
+   "champion": "Chicago Bulls",
+   "runnerUp": "Seattle SuperSonics",
+   "series": "4-2",
+   "finalsMvp": "Michael Jordan"
+  },
+  {
+   "season": "1996-97",
+   "champion": "Chicago Bulls",
+   "runnerUp": "Utah Jazz",
+   "series": "4-2",
+   "finalsMvp": "Michael Jordan"
+  },
+  {
+   "season": "1997-98",
+   "champion": "Chicago Bulls",
+   "runnerUp": "Utah Jazz",
+   "series": "4-2",
+   "finalsMvp": "Michael Jordan"
+  },
+  {
+   "season": "1998-99",
+   "champion": "San Antonio Spurs",
+   "runnerUp": "New York Knicks",
+   "series": "4-1",
+   "finalsMvp": "Tim Duncan"
+  },
+  {
+   "season": "1999-00",
+   "champion": "Los Angeles Lakers",
+   "runnerUp": "Indiana Pacers",
+   "series": "4-2",
+   "finalsMvp": "Shaquille O'Neal"
+  },
+  {
+   "season": "2000-01",
+   "champion": "Los Angeles Lakers",
+   "runnerUp": "Philadelphia 76ers",
+   "series": "4-1",
+   "finalsMvp": "Shaquille O'Neal"
+  },
+  {
+   "season": "2001-02",
+   "champion": "Los Angeles Lakers",
+   "runnerUp": "New Jersey Nets",
+   "series": "4-0",
+   "finalsMvp": "Shaquille O'Neal"
+  },
+  {
+   "season": "2002-03",
+   "champion": "San Antonio Spurs",
+   "runnerUp": "New Jersey Nets",
+   "series": "4-2",
+   "finalsMvp": "Tim Duncan"
+  },
+  {
+   "season": "2003-04",
+   "champion": "Detroit Pistons",
+   "runnerUp": "Los Angeles Lakers",
+   "series": "4-1",
+   "finalsMvp": "Chauncey Billups"
+  },
+  {
+   "season": "2004-05",
+   "champion": "San Antonio Spurs",
+   "runnerUp": "Detroit Pistons",
+   "series": "4-3",
+   "finalsMvp": "Tim Duncan"
+  },
+  {
+   "season": "2005-06",
+   "champion": "Miami Heat",
+   "runnerUp": "Dallas Mavericks",
+   "series": "4-2",
+   "finalsMvp": "Dwyane Wade"
+  },
+  {
+   "season": "2006-07",
+   "champion": "San Antonio Spurs",
+   "runnerUp": "Cleveland Cavaliers",
+   "series": "4-0",
+   "finalsMvp": "Tony Parker"
+  },
+  {
+   "season": "2007-08",
+   "champion": "Boston Celtics",
+   "runnerUp": "Los Angeles Lakers",
+   "series": "4-2",
+   "finalsMvp": "Paul Pierce"
+  },
+  {
+   "season": "2008-09",
+   "champion": "Los Angeles Lakers",
+   "runnerUp": "Orlando Magic",
+   "series": "4-1",
+   "finalsMvp": "Kobe Bryant"
+  },
+  {
+   "season": "2009-10",
+   "champion": "Los Angeles Lakers",
+   "runnerUp": "Boston Celtics",
+   "series": "4-3",
+   "finalsMvp": "Kobe Bryant"
+  },
+  {
+   "season": "2010-11",
+   "champion": "Dallas Mavericks",
+   "runnerUp": "Miami Heat",
+   "series": "4-2",
+   "finalsMvp": "Dirk Nowitzki"
+  },
+  {
+   "season": "2011-12",
+   "champion": "Miami Heat",
+   "runnerUp": "Oklahoma City Thunder",
+   "series": "4-1",
+   "finalsMvp": "LeBron James"
+  },
+  {
+   "season": "2012-13",
+   "champion": "Miami Heat",
+   "runnerUp": "San Antonio Spurs",
+   "series": "4-3",
+   "finalsMvp": "LeBron James"
+  },
+  {
+   "season": "2013-14",
+   "champion": "San Antonio Spurs",
+   "runnerUp": "Miami Heat",
+   "series": "4-1",
+   "finalsMvp": "Kawhi Leonard"
+  },
+  {
+   "season": "2014-15",
+   "champion": "Golden State Warriors",
+   "runnerUp": "Cleveland Cavaliers",
+   "series": "4-2",
+   "finalsMvp": "Andre Iguodala"
+  },
+  {
+   "season": "2015-16",
+   "champion": "Cleveland Cavaliers",
+   "runnerUp": "Golden State Warriors",
+   "series": "4-3",
+   "finalsMvp": "LeBron James"
+  },
+  {
+   "season": "2016-17",
+   "champion": "Golden State Warriors",
+   "runnerUp": "Cleveland Cavaliers",
+   "series": "4-1",
+   "finalsMvp": "Kevin Durant"
+  },
+  {
+   "season": "2017-18",
+   "champion": "Golden State Warriors",
+   "runnerUp": "Cleveland Cavaliers",
+   "series": "4-0",
+   "finalsMvp": "Kevin Durant"
+  },
+  {
+   "season": "2018-19",
+   "champion": "Toronto Raptors",
+   "runnerUp": "Golden State Warriors",
+   "series": "4-2",
+   "finalsMvp": "Kawhi Leonard"
+  },
+  {
+   "season": "2019-20",
+   "champion": "Los Angeles Lakers",
+   "runnerUp": "Miami Heat",
+   "series": "4-2",
+   "finalsMvp": "LeBron James"
+  },
+  {
+   "season": "2020-21",
+   "champion": "Milwaukee Bucks",
+   "runnerUp": "Phoenix Suns",
+   "series": "4-2",
+   "finalsMvp": "Giannis Antetokounmpo"
+  },
+  {
+   "season": "2021-22",
+   "champion": "Golden State Warriors",
+   "runnerUp": "Boston Celtics",
+   "series": "4-2",
+   "finalsMvp": "Stephen Curry"
+  },
+  {
+   "season": "2022-23",
+   "champion": "Denver Nuggets",
+   "runnerUp": "Miami Heat",
+   "series": "4-1",
+   "finalsMvp": "Nikola Jokić"
+  },
+  {
+   "season": "2023-24",
+   "champion": "Boston Celtics",
+   "runnerUp": "Dallas Mavericks",
+   "series": "4-1",
+   "finalsMvp": "Jaylen Brown"
+  },
+  {
+   "season": "2024-25",
+   "champion": "Oklahoma City Thunder",
+   "runnerUp": "Indiana Pacers",
+   "series": "4-3",
+   "finalsMvp": "Shai Gilgeous-Alexander"
+  },
+  {
+   "season": "2025-26",
+   "champion": "New York Knicks",
+   "runnerUp": "San Antonio Spurs",
+   "series": "4-1",
+   "finalsMvp": "Jalen Brunson"
+  }
+ ],
+ "awards": [
+  {
+   "season": "1946-47",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bob Feerick",
+   "team": "Washington Capitols"
+  },
+  {
+   "season": "1946-47",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bones McKinney",
+   "team": "Washington Capitols"
+  },
+  {
+   "season": "1946-47",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Joe Fulks",
+   "team": "Philadelphia Warriors"
+  },
+  {
+   "season": "1946-47",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Max Zaslofsky",
+   "team": "Chicago Stags"
+  },
+  {
+   "season": "1946-47",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Stan Miasek",
+   "team": "Detroit Falcons"
+  },
+  {
+   "season": "1946-47",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Chick Halbert",
+   "team": "Chicago Stags"
+  },
+  {
+   "season": "1946-47",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Ernie Calverley",
+   "team": "Providence Steamrollers"
+  },
+  {
+   "season": "1946-47",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Frank Baumholtz",
+   "team": "Cleveland Rebels"
+  },
+  {
+   "season": "1946-47",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Fred Scolari",
+   "team": "Washington Capitols"
+  },
+  {
+   "season": "1946-47",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Johnny Logan",
+   "team": "St. Louis Bombers"
+  },
+  {
+   "season": "1947-48",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bob Feerick",
+   "team": "Washington Capitols"
+  },
+  {
+   "season": "1947-48",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Ed Sadowski",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1947-48",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Howie Dallmar",
+   "team": "Philadelphia Warriors"
+  },
+  {
+   "season": "1947-48",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Joe Fulks",
+   "team": "Philadelphia Warriors"
+  },
+  {
+   "season": "1947-48",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Max Zaslofsky",
+   "team": "Chicago Stags"
+  },
+  {
+   "season": "1947-48",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Buddy Jeannette",
+   "team": "Baltimore Bullets"
+  },
+  {
+   "season": "1947-48",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Carl Braun",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1947-48",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Fred Scolari",
+   "team": "Washington Capitols"
+  },
+  {
+   "season": "1947-48",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Johnny Logan",
+   "team": "St. Louis Bombers"
+  },
+  {
+   "season": "1947-48",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Stan Miasek",
+   "team": "Chicago Stags"
+  },
+  {
+   "season": "1948-49",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bob Davies",
+   "team": "Rochester Royals"
+  },
+  {
+   "season": "1948-49",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "George Mikan",
+   "team": "Minneapolis Lakers"
+  },
+  {
+   "season": "1948-49",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Jim Pollard",
+   "team": "Minneapolis Lakers"
+  },
+  {
+   "season": "1948-49",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Joe Fulks",
+   "team": "Philadelphia Warriors"
+  },
+  {
+   "season": "1948-49",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Max Zaslofsky",
+   "team": "Chicago Stags"
+  },
+  {
+   "season": "1948-49",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Arnie Risen",
+   "team": "Rochester Royals"
+  },
+  {
+   "season": "1948-49",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Bob Feerick",
+   "team": "Washington Capitols"
+  },
+  {
+   "season": "1948-49",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Bones McKinney",
+   "team": "Washington Capitols"
+  },
+  {
+   "season": "1948-49",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Johnny Logan",
+   "team": "St. Louis Bombers"
+  },
+  {
+   "season": "1948-49",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Ken Sailors",
+   "team": "Providence Steamrollers"
+  },
+  {
+   "season": "1949-50",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Alex Groza",
+   "team": "Indianapolis Olympians"
+  },
+  {
+   "season": "1949-50",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bob Davies",
+   "team": "Rochester Royals"
+  },
+  {
+   "season": "1949-50",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "George Mikan",
+   "team": "Minneapolis Lakers"
+  },
+  {
+   "season": "1949-50",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Jim Pollard",
+   "team": "Minneapolis Lakers"
+  },
+  {
+   "season": "1949-50",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Max Zaslofsky",
+   "team": "Chicago Stags"
+  },
+  {
+   "season": "1949-50",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Al Cervi",
+   "team": "Syracuse Nationals"
+  },
+  {
+   "season": "1949-50",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Dolph Schayes",
+   "team": "Syracuse Nationals"
+  },
+  {
+   "season": "1949-50",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Frank Brian",
+   "team": "Anderson Packers"
+  },
+  {
+   "season": "1949-50",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Fred Schaus",
+   "team": "Fort Wayne Pistons"
+  },
+  {
+   "season": "1949-50",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Ralph Beard",
+   "team": "Indianapolis Olympians"
+  },
+  {
+   "season": "1950-51",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Alex Groza",
+   "team": "Indianapolis Olympians"
+  },
+  {
+   "season": "1950-51",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bob Davies",
+   "team": "Rochester Royals"
+  },
+  {
+   "season": "1950-51",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Ed Macauley",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1950-51",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "George Mikan",
+   "team": "Minneapolis Lakers"
+  },
+  {
+   "season": "1950-51",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Ralph Beard",
+   "team": "Indianapolis Olympians"
+  },
+  {
+   "season": "1950-51",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Dick McGuire",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1950-51",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Dolph Schayes",
+   "team": "Syracuse Nationals"
+  },
+  {
+   "season": "1950-51",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Frank Brian",
+   "team": "Tri-Cities Blackhawks"
+  },
+  {
+   "season": "1950-51",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Joe Fulks",
+   "team": "Philadelphia Warriors"
+  },
+  {
+   "season": "1950-51",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Vern Mikkelsen",
+   "team": "Minneapolis Lakers"
+  },
+  {
+   "season": "1951-52",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bob Cousy",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1951-52",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bob Davies",
+   "team": "Rochester Royals"
+  },
+  {
+   "season": "1951-52",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Dolph Schayes",
+   "team": "Syracuse Nationals"
+  },
+  {
+   "season": "1951-52",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Ed Macauley",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1951-52",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "George Mikan",
+   "team": "Minneapolis Lakers"
+  },
+  {
+   "season": "1951-52",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Paul Arizin",
+   "team": "Philadelphia Warriors"
+  },
+  {
+   "season": "1951-52",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Andy Phillip",
+   "team": "Philadelphia Warriors"
+  },
+  {
+   "season": "1951-52",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Bobby Wanzer",
+   "team": "Rochester Royals"
+  },
+  {
+   "season": "1951-52",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Jim Pollard",
+   "team": "Minneapolis Lakers"
+  },
+  {
+   "season": "1951-52",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Larry Foust",
+   "team": "Fort Wayne Pistons"
+  },
+  {
+   "season": "1951-52",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Vern Mikkelsen",
+   "team": "Minneapolis Lakers"
+  },
+  {
+   "season": "1952-53",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bob Cousy",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1952-53",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Dolph Schayes",
+   "team": "Syracuse Nationals"
+  },
+  {
+   "season": "1952-53",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Ed Macauley",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1952-53",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "George Mikan",
+   "team": "Minneapolis Lakers"
+  },
+  {
+   "season": "1952-53",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Neil Johnston",
+   "team": "Philadelphia Warriors"
+  },
+  {
+   "season": "1952-53",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Andy Phillip",
+   "team": "Philadelphia Warriors"
+  },
+  {
+   "season": "1952-53",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Bill Sharman",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1952-53",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Bob Davies",
+   "team": "Rochester Royals"
+  },
+  {
+   "season": "1952-53",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Bobby Wanzer",
+   "team": "Rochester Royals"
+  },
+  {
+   "season": "1952-53",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Vern Mikkelsen",
+   "team": "Minneapolis Lakers"
+  },
+  {
+   "season": "1952-53",
+   "award": "ROY",
+   "name": "Don Meineke",
+   "team": "Fort Wayne Pistons"
+  },
+  {
+   "season": "1953-54",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bob Cousy",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1953-54",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Dolph Schayes",
+   "team": "Syracuse Nationals"
+  },
+  {
+   "season": "1953-54",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "George Mikan",
+   "team": "Minneapolis Lakers"
+  },
+  {
+   "season": "1953-54",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Harry Gallatin",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1953-54",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Neil Johnston",
+   "team": "Philadelphia Warriors"
+  },
+  {
+   "season": "1953-54",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Bobby Wanzer",
+   "team": "Rochester Royals"
+  },
+  {
+   "season": "1953-54",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Carl Braun",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1953-54",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Ed Macauley",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1953-54",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Jim Pollard",
+   "team": "Minneapolis Lakers"
+  },
+  {
+   "season": "1953-54",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Paul Seymour",
+   "team": "Syracuse Nationals"
+  },
+  {
+   "season": "1953-54",
+   "award": "ROY",
+   "name": "Ray Felix",
+   "team": "Baltimore Bullets"
+  },
+  {
+   "season": "1954-55",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bob Cousy",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1954-55",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bob Pettit",
+   "team": "Milwaukee Hawks"
+  },
+  {
+   "season": "1954-55",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Dolph Schayes",
+   "team": "Syracuse Nationals"
+  },
+  {
+   "season": "1954-55",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Larry Foust",
+   "team": "Fort Wayne Pistons"
+  },
+  {
+   "season": "1954-55",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Neil Johnston",
+   "team": "Philadelphia Warriors"
+  },
+  {
+   "season": "1954-55",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Bill Sharman",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1954-55",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Harry Gallatin",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1954-55",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Paul Seymour",
+   "team": "Syracuse Nationals"
+  },
+  {
+   "season": "1954-55",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Slater Martin",
+   "team": "Minneapolis Lakers"
+  },
+  {
+   "season": "1954-55",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Vern Mikkelsen",
+   "team": "Minneapolis Lakers"
+  },
+  {
+   "season": "1954-55",
+   "award": "ROY",
+   "name": "Bob Pettit",
+   "team": "Milwaukee Hawks"
+  },
+  {
+   "season": "1955-56",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bill Sharman",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1955-56",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bob Cousy",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1955-56",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bob Pettit",
+   "team": "St. Louis Hawks"
+  },
+  {
+   "season": "1955-56",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Neil Johnston",
+   "team": "Philadelphia Warriors"
+  },
+  {
+   "season": "1955-56",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Paul Arizin",
+   "team": "Philadelphia Warriors"
+  },
+  {
+   "season": "1955-56",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Clyde Lovellette",
+   "team": "Minneapolis Lakers"
+  },
+  {
+   "season": "1955-56",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Dolph Schayes",
+   "team": "Syracuse Nationals"
+  },
+  {
+   "season": "1955-56",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Jack George",
+   "team": "Philadelphia Warriors"
+  },
+  {
+   "season": "1955-56",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Maurice Stokes",
+   "team": "Rochester Royals"
+  },
+  {
+   "season": "1955-56",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Slater Martin",
+   "team": "Minneapolis Lakers"
+  },
+  {
+   "season": "1955-56",
+   "award": "MVP",
+   "name": "Bob Pettit",
+   "team": "St. Louis Hawks"
+  },
+  {
+   "season": "1955-56",
+   "award": "ROY",
+   "name": "Maurice Stokes",
+   "team": "Rochester Royals"
+  },
+  {
+   "season": "1956-57",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bill Sharman",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1956-57",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bob Cousy",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1956-57",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bob Pettit",
+   "team": "St. Louis Hawks"
+  },
+  {
+   "season": "1956-57",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Dolph Schayes",
+   "team": "Syracuse Nationals"
+  },
+  {
+   "season": "1956-57",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Paul Arizin",
+   "team": "Philadelphia Warriors"
+  },
+  {
+   "season": "1956-57",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Dick Garmaker",
+   "team": "Minneapolis Lakers"
+  },
+  {
+   "season": "1956-57",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "George Yardley",
+   "team": "Fort Wayne Pistons"
+  },
+  {
+   "season": "1956-57",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Maurice Stokes",
+   "team": "Rochester Royals"
+  },
+  {
+   "season": "1956-57",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Neil Johnston",
+   "team": "Philadelphia Warriors"
+  },
+  {
+   "season": "1956-57",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Slater Martin",
+   "team": "St. Louis Hawks"
+  },
+  {
+   "season": "1956-57",
+   "award": "MVP",
+   "name": "Bob Cousy",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1956-57",
+   "award": "ROY",
+   "name": "Tom Heinsohn",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1957-58",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bill Sharman",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1957-58",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bob Cousy",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1957-58",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bob Pettit",
+   "team": "St. Louis Hawks"
+  },
+  {
+   "season": "1957-58",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Dolph Schayes",
+   "team": "Syracuse Nationals"
+  },
+  {
+   "season": "1957-58",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "George Yardley",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "1957-58",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Bill Russell",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1957-58",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Cliff Hagan",
+   "team": "St. Louis Hawks"
+  },
+  {
+   "season": "1957-58",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Maurice Stokes",
+   "team": "Cincinnati Royals"
+  },
+  {
+   "season": "1957-58",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Slater Martin",
+   "team": "St. Louis Hawks"
+  },
+  {
+   "season": "1957-58",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Tom Gola",
+   "team": "Philadelphia Warriors"
+  },
+  {
+   "season": "1957-58",
+   "award": "MVP",
+   "name": "Bill Russell",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1957-58",
+   "award": "ROY",
+   "name": "Woody Sauldsberry",
+   "team": "Philadelphia Warriors"
+  },
+  {
+   "season": "1958-59",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bill Russell",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1958-59",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bill Sharman",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1958-59",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bob Cousy",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1958-59",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bob Pettit",
+   "team": "St. Louis Hawks"
+  },
+  {
+   "season": "1958-59",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Elgin Baylor",
+   "team": "Minneapolis Lakers"
+  },
+  {
+   "season": "1958-59",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Cliff Hagan",
+   "team": "St. Louis Hawks"
+  },
+  {
+   "season": "1958-59",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Dolph Schayes",
+   "team": "Syracuse Nationals"
+  },
+  {
+   "season": "1958-59",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Paul Arizin",
+   "team": "Philadelphia Warriors"
+  },
+  {
+   "season": "1958-59",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Richie Guerin",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1958-59",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Slater Martin",
+   "team": "St. Louis Hawks"
+  },
+  {
+   "season": "1958-59",
+   "award": "MVP",
+   "name": "Bob Pettit",
+   "team": "St. Louis Hawks"
+  },
+  {
+   "season": "1958-59",
+   "award": "ROY",
+   "name": "Elgin Baylor",
+   "team": "Minneapolis Lakers"
+  },
+  {
+   "season": "1959-60",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bob Cousy",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1959-60",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bob Pettit",
+   "team": "St. Louis Hawks"
+  },
+  {
+   "season": "1959-60",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Elgin Baylor",
+   "team": "Minneapolis Lakers"
+  },
+  {
+   "season": "1959-60",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Gene Shue",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "1959-60",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Wilt Chamberlain",
+   "team": "Philadelphia Warriors"
+  },
+  {
+   "season": "1959-60",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Bill Russell",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1959-60",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Bill Sharman",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1959-60",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Dolph Schayes",
+   "team": "Syracuse Nationals"
+  },
+  {
+   "season": "1959-60",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Jack Twyman",
+   "team": "Cincinnati Royals"
+  },
+  {
+   "season": "1959-60",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Richie Guerin",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1959-60",
+   "award": "MVP",
+   "name": "Wilt Chamberlain",
+   "team": "Philadelphia Warriors"
+  },
+  {
+   "season": "1959-60",
+   "award": "ROY",
+   "name": "Wilt Chamberlain",
+   "team": "Philadelphia Warriors"
+  },
+  {
+   "season": "1960-61",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bob Cousy",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1960-61",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bob Pettit",
+   "team": "St. Louis Hawks"
+  },
+  {
+   "season": "1960-61",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Elgin Baylor",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1960-61",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Oscar Robertson",
+   "team": "Cincinnati Royals"
+  },
+  {
+   "season": "1960-61",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Wilt Chamberlain",
+   "team": "Philadelphia Warriors"
+  },
+  {
+   "season": "1960-61",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Bill Russell",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1960-61",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Dolph Schayes",
+   "team": "Syracuse Nationals"
+  },
+  {
+   "season": "1960-61",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Gene Shue",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "1960-61",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Larry Costello",
+   "team": "Syracuse Nationals"
+  },
+  {
+   "season": "1960-61",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Tom Heinsohn",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1960-61",
+   "award": "MVP",
+   "name": "Bill Russell",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1960-61",
+   "award": "ROY",
+   "name": "Oscar Robertson",
+   "team": "Cincinnati Royals"
+  },
+  {
+   "season": "1961-62",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bob Pettit",
+   "team": "St. Louis Hawks"
+  },
+  {
+   "season": "1961-62",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Elgin Baylor",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1961-62",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Jerry West",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1961-62",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Oscar Robertson",
+   "team": "Cincinnati Royals"
+  },
+  {
+   "season": "1961-62",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Wilt Chamberlain",
+   "team": "Philadelphia Warriors"
+  },
+  {
+   "season": "1961-62",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Bill Russell",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1961-62",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Bob Cousy",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1961-62",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Jack Twyman",
+   "team": "Cincinnati Royals"
+  },
+  {
+   "season": "1961-62",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Richie Guerin",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1961-62",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Tom Heinsohn",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1961-62",
+   "award": "MVP",
+   "name": "Bill Russell",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1961-62",
+   "award": "ROY",
+   "name": "Walt Bellamy",
+   "team": "Chicago Packers"
+  },
+  {
+   "season": "1962-63",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bill Russell",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1962-63",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bob Pettit",
+   "team": "St. Louis Hawks"
+  },
+  {
+   "season": "1962-63",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Elgin Baylor",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1962-63",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Jerry West",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1962-63",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Oscar Robertson",
+   "team": "Cincinnati Royals"
+  },
+  {
+   "season": "1962-63",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Bailey Howell",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "1962-63",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Bob Cousy",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1962-63",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Hal Greer",
+   "team": "Syracuse Nationals"
+  },
+  {
+   "season": "1962-63",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Tom Heinsohn",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1962-63",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Wilt Chamberlain",
+   "team": "San Francisco Warriors"
+  },
+  {
+   "season": "1962-63",
+   "award": "COY",
+   "name": "Harry Gallatin",
+   "team": "St. Louis Hawks"
+  },
+  {
+   "season": "1962-63",
+   "award": "MVP",
+   "name": "Bill Russell",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1962-63",
+   "award": "ROY",
+   "name": "Terry Dischinger",
+   "team": "Chicago Zephyrs"
+  },
+  {
+   "season": "1963-64",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bob Pettit",
+   "team": "St. Louis Hawks"
+  },
+  {
+   "season": "1963-64",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Elgin Baylor",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1963-64",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Jerry West",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1963-64",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Oscar Robertson",
+   "team": "Cincinnati Royals"
+  },
+  {
+   "season": "1963-64",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Wilt Chamberlain",
+   "team": "San Francisco Warriors"
+  },
+  {
+   "season": "1963-64",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Bill Russell",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1963-64",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Hal Greer",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1963-64",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Jerry Lucas",
+   "team": "Cincinnati Royals"
+  },
+  {
+   "season": "1963-64",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "John Havlicek",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1963-64",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Tom Heinsohn",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1963-64",
+   "award": "COY",
+   "name": "Alex Hannum",
+   "team": "San Francisco Warriors"
+  },
+  {
+   "season": "1963-64",
+   "award": "MVP",
+   "name": "Oscar Robertson",
+   "team": "Cincinnati Royals"
+  },
+  {
+   "season": "1963-64",
+   "award": "ROY",
+   "name": "Jerry Lucas",
+   "team": "Cincinnati Royals"
+  },
+  {
+   "season": "1964-65",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bill Russell",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1964-65",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Elgin Baylor",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1964-65",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Jerry Lucas",
+   "team": "Cincinnati Royals"
+  },
+  {
+   "season": "1964-65",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Jerry West",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1964-65",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Oscar Robertson",
+   "team": "Cincinnati Royals"
+  },
+  {
+   "season": "1964-65",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Bob Pettit",
+   "team": "St. Louis Hawks"
+  },
+  {
+   "season": "1964-65",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Gus Johnson",
+   "team": "Baltimore Bullets"
+  },
+  {
+   "season": "1964-65",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Hal Greer",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1964-65",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Sam Jones",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1964-65",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Wilt Chamberlain",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1964-65",
+   "award": "COY",
+   "name": "Red Auerbach",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1964-65",
+   "award": "MVP",
+   "name": "Bill Russell",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1964-65",
+   "award": "ROY",
+   "name": "Willis Reed",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1965-66",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Jerry Lucas",
+   "team": "Cincinnati Royals"
+  },
+  {
+   "season": "1965-66",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Jerry West",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1965-66",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Oscar Robertson",
+   "team": "Cincinnati Royals"
+  },
+  {
+   "season": "1965-66",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Rick Barry",
+   "team": "San Francisco Warriors"
+  },
+  {
+   "season": "1965-66",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Wilt Chamberlain",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1965-66",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Bill Russell",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1965-66",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Gus Johnson",
+   "team": "Baltimore Bullets"
+  },
+  {
+   "season": "1965-66",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Hal Greer",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1965-66",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "John Havlicek",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1965-66",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Sam Jones",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1965-66",
+   "award": "COY",
+   "name": "Dolph Schayes",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1965-66",
+   "award": "MVP",
+   "name": "Wilt Chamberlain",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1965-66",
+   "award": "ROY",
+   "name": "Rick Barry",
+   "team": "San Francisco Warriors"
+  },
+  {
+   "season": "1966-67",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Elgin Baylor",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1966-67",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Jerry West",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1966-67",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Oscar Robertson",
+   "team": "Cincinnati Royals"
+  },
+  {
+   "season": "1966-67",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Rick Barry",
+   "team": "San Francisco Warriors"
+  },
+  {
+   "season": "1966-67",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Wilt Chamberlain",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1966-67",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Bill Russell",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1966-67",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Hal Greer",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1966-67",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Jerry Lucas",
+   "team": "Cincinnati Royals"
+  },
+  {
+   "season": "1966-67",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Sam Jones",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1966-67",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Willis Reed",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1966-67",
+   "award": "COY",
+   "name": "Johnny Kerr",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1966-67",
+   "award": "MVP",
+   "name": "Wilt Chamberlain",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1966-67",
+   "award": "ROY",
+   "name": "Dave Bing",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "1967-68",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Dave Bing",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "1967-68",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Elgin Baylor",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1967-68",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Jerry Lucas",
+   "team": "Cincinnati Royals"
+  },
+  {
+   "season": "1967-68",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Oscar Robertson",
+   "team": "Cincinnati Royals"
+  },
+  {
+   "season": "1967-68",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Wilt Chamberlain",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1967-68",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Bill Russell",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1967-68",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Hal Greer",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1967-68",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Jerry West",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1967-68",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "John Havlicek",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1967-68",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Willis Reed",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1967-68",
+   "award": "COY",
+   "name": "Richie Guerin",
+   "team": "St. Louis Hawks"
+  },
+  {
+   "season": "1967-68",
+   "award": "MVP",
+   "name": "Wilt Chamberlain",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1967-68",
+   "award": "ROY",
+   "name": "Earl Monroe",
+   "team": "Baltimore Bullets"
+  },
+  {
+   "season": "1968-69",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Billy Cunningham",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1968-69",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Earl Monroe",
+   "team": "Baltimore Bullets"
+  },
+  {
+   "season": "1968-69",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Elgin Baylor",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1968-69",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Oscar Robertson",
+   "team": "Cincinnati Royals"
+  },
+  {
+   "season": "1968-69",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Wes Unseld",
+   "team": "Baltimore Bullets"
+  },
+  {
+   "season": "1968-69",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Dave DeBusschere",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1968-69",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Hal Greer",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1968-69",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Jerry West",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1968-69",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "John Havlicek",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1968-69",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Willis Reed",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1968-69",
+   "award": "COY",
+   "name": "Gene Shue",
+   "team": "Baltimore Bullets"
+  },
+  {
+   "season": "1968-69",
+   "award": "FINALS_MVP",
+   "name": "Jerry West",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1968-69",
+   "award": "MVP",
+   "name": "Wes Unseld",
+   "team": "Baltimore Bullets"
+  },
+  {
+   "season": "1968-69",
+   "award": "ROY",
+   "name": "Wes Unseld",
+   "team": "Baltimore Bullets"
+  },
+  {
+   "season": "1969-70",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Billy Cunningham",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1969-70",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Connie Hawkins",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "1969-70",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Jerry West",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1969-70",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Walt Frazier",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1969-70",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Willis Reed",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1969-70",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Gus Johnson",
+   "team": "Baltimore Bullets"
+  },
+  {
+   "season": "1969-70",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "John Havlicek",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1969-70",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Lew Alcindor",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "1969-70",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Lou Hudson",
+   "team": "Atlanta Hawks"
+  },
+  {
+   "season": "1969-70",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Oscar Robertson",
+   "team": "Cincinnati Royals"
+  },
+  {
+   "season": "1969-70",
+   "award": "COY",
+   "name": "Red Holzman",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1969-70",
+   "award": "FINALS_MVP",
+   "name": "Willis Reed",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1969-70",
+   "award": "MVP",
+   "name": "Willis Reed",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1969-70",
+   "award": "ROY",
+   "name": "Lew Alcindor",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "1970-71",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Billy Cunningham",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1970-71",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Dave Bing",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "1970-71",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Jerry West",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1970-71",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "John Havlicek",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1970-71",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Lew Alcindor",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "1970-71",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Bob Love",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1970-71",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Gus Johnson",
+   "team": "Baltimore Bullets"
+  },
+  {
+   "season": "1970-71",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Oscar Robertson",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "1970-71",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Walt Frazier",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1970-71",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Willis Reed",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1970-71",
+   "award": "COY",
+   "name": "Dick Motta",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1970-71",
+   "award": "FINALS_MVP",
+   "name": "Lew Alcindor",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "1970-71",
+   "award": "MVP",
+   "name": "Lew Alcindor",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "1970-71",
+   "award": "ROY",
+   "name": "Dave Cowens",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1970-71",
+   "award": "ROY",
+   "name": "Geoff Petrie",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "1971-72",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Jerry West",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1971-72",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "John Havlicek",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1971-72",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kareem Abdul-Jabbar",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "1971-72",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Spencer Haywood",
+   "team": "Seattle SuperSonics"
+  },
+  {
+   "season": "1971-72",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Walt Frazier",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1971-72",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Archie Clark",
+   "team": "Baltimore Bullets"
+  },
+  {
+   "season": "1971-72",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Billy Cunningham",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1971-72",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Bob Love",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1971-72",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Nate Archibald",
+   "team": "Cincinnati Royals"
+  },
+  {
+   "season": "1971-72",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Wilt Chamberlain",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1971-72",
+   "award": "COY",
+   "name": "Bill Sharman",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1971-72",
+   "award": "FINALS_MVP",
+   "name": "Wilt Chamberlain",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1971-72",
+   "award": "MVP",
+   "name": "Kareem Abdul-Jabbar",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "1971-72",
+   "award": "ROY",
+   "name": "Sidney Wicks",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "1972-73",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Jerry West",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1972-73",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "John Havlicek",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1972-73",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kareem Abdul-Jabbar",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "1972-73",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Nate Archibald",
+   "team": "Kansas City-Omaha Kings"
+  },
+  {
+   "season": "1972-73",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Spencer Haywood",
+   "team": "Seattle SuperSonics"
+  },
+  {
+   "season": "1972-73",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Dave Cowens",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1972-73",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Elvin Hayes",
+   "team": "Baltimore Bullets"
+  },
+  {
+   "season": "1972-73",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Pete Maravich",
+   "team": "Atlanta Hawks"
+  },
+  {
+   "season": "1972-73",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Rick Barry",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "1972-73",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Walt Frazier",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1972-73",
+   "award": "COY",
+   "name": "Tom Heinsohn",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1972-73",
+   "award": "FINALS_MVP",
+   "name": "Willis Reed",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1972-73",
+   "award": "MVP",
+   "name": "Dave Cowens",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1972-73",
+   "award": "ROY",
+   "name": "Bob McAdoo",
+   "team": "Buffalo Braves"
+  },
+  {
+   "season": "1973-74",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Gail Goodrich",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1973-74",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "John Havlicek",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1973-74",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kareem Abdul-Jabbar",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "1973-74",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Rick Barry",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "1973-74",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Walt Frazier",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1973-74",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Bob McAdoo",
+   "team": "Buffalo Braves"
+  },
+  {
+   "season": "1973-74",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Dave Bing",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "1973-74",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Elvin Hayes",
+   "team": "Capital Bullets"
+  },
+  {
+   "season": "1973-74",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Norm Van Lier",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1973-74",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Spencer Haywood",
+   "team": "Seattle SuperSonics"
+  },
+  {
+   "season": "1973-74",
+   "award": "COY",
+   "name": "Ray Scott",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "1973-74",
+   "award": "FINALS_MVP",
+   "name": "John Havlicek",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1973-74",
+   "award": "MVP",
+   "name": "Kareem Abdul-Jabbar",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "1973-74",
+   "award": "ROY",
+   "name": "Ernie DiGregorio",
+   "team": "Buffalo Braves"
+  },
+  {
+   "season": "1974-75",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bob McAdoo",
+   "team": "Buffalo Braves"
+  },
+  {
+   "season": "1974-75",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Elvin Hayes",
+   "team": "Washington Bullets"
+  },
+  {
+   "season": "1974-75",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Nate Archibald",
+   "team": "Kansas City-Omaha Kings"
+  },
+  {
+   "season": "1974-75",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Rick Barry",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "1974-75",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Walt Frazier",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1974-75",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Dave Cowens",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1974-75",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Jo Jo White",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1974-75",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "John Havlicek",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1974-75",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Phil Chenier",
+   "team": "Washington Bullets"
+  },
+  {
+   "season": "1974-75",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Spencer Haywood",
+   "team": "Seattle SuperSonics"
+  },
+  {
+   "season": "1974-75",
+   "award": "COY",
+   "name": "Phil Johnson",
+   "team": "Kansas City–Omaha Kings"
+  },
+  {
+   "season": "1974-75",
+   "award": "FINALS_MVP",
+   "name": "Rick Barry",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "1974-75",
+   "award": "MVP",
+   "name": "Bob McAdoo",
+   "team": "Buffalo Braves"
+  },
+  {
+   "season": "1974-75",
+   "award": "ROY",
+   "name": "Jamaal Wilkes",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "1975-76",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "George McGinnis",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1975-76",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kareem Abdul-Jabbar",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1975-76",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Nate Archibald",
+   "team": "Kansas City Kings"
+  },
+  {
+   "season": "1975-76",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Pete Maravich",
+   "team": "New Orleans Jazz"
+  },
+  {
+   "season": "1975-76",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Rick Barry",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "1975-76",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Dave Cowens",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1975-76",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Elvin Hayes",
+   "team": "Washington Bullets"
+  },
+  {
+   "season": "1975-76",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "John Havlicek",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1975-76",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Phil Smith",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "1975-76",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Randy Smith",
+   "team": "Buffalo Braves"
+  },
+  {
+   "season": "1975-76",
+   "award": "COY",
+   "name": "Bill Fitch",
+   "team": "Cleveland Cavaliers"
+  },
+  {
+   "season": "1975-76",
+   "award": "FINALS_MVP",
+   "name": "Jo Jo White",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1975-76",
+   "award": "MVP",
+   "name": "Kareem Abdul-Jabbar",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1975-76",
+   "award": "ROY",
+   "name": "Alvan Adams",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "1976-77",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "David Thompson",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "1976-77",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Elvin Hayes",
+   "team": "Washington Bullets"
+  },
+  {
+   "season": "1976-77",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kareem Abdul-Jabbar",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1976-77",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Paul Westphal",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "1976-77",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Pete Maravich",
+   "team": "New Orleans Jazz"
+  },
+  {
+   "season": "1976-77",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Bill Walton",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "1976-77",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "George Gervin",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "1976-77",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "George McGinnis",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1976-77",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Jo Jo White",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1976-77",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Julius Erving",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1976-77",
+   "award": "COY",
+   "name": "Tom Nissalke",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "1976-77",
+   "award": "FINALS_MVP",
+   "name": "Bill Walton",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "1976-77",
+   "award": "MVP",
+   "name": "Kareem Abdul-Jabbar",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1976-77",
+   "award": "ROY",
+   "name": "Adrian Dantley",
+   "team": "Buffalo Braves"
+  },
+  {
+   "season": "1977-78",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bill Walton",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "1977-78",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "David Thompson",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "1977-78",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "George Gervin",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "1977-78",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Julius Erving",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1977-78",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Truck Robinson",
+   "team": "New Orleans Jazz"
+  },
+  {
+   "season": "1977-78",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Kareem Abdul-Jabbar",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1977-78",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Maurice Lucas",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "1977-78",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Paul Westphal",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "1977-78",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Pete Maravich",
+   "team": "New Orleans Jazz"
+  },
+  {
+   "season": "1977-78",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Walter Davis",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "1977-78",
+   "award": "COY",
+   "name": "Hubie Brown",
+   "team": "Atlanta Hawks"
+  },
+  {
+   "season": "1977-78",
+   "award": "FINALS_MVP",
+   "name": "Wes Unseld",
+   "team": "Washington Bullets"
+  },
+  {
+   "season": "1977-78",
+   "award": "MVP",
+   "name": "Bill Walton",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "1977-78",
+   "award": "ROY",
+   "name": "Walter Davis",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "1978-79",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Elvin Hayes",
+   "team": "Washington Bullets"
+  },
+  {
+   "season": "1978-79",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "George Gervin",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "1978-79",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Marques Johnson",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "1978-79",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Moses Malone",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "1978-79",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Paul Westphal",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "1978-79",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Bob Dandridge",
+   "team": "Washington Bullets"
+  },
+  {
+   "season": "1978-79",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Kareem Abdul-Jabbar",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1978-79",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Lloyd Free",
+   "team": "San Diego Clippers"
+  },
+  {
+   "season": "1978-79",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Phil Ford",
+   "team": "Kansas City Kings"
+  },
+  {
+   "season": "1978-79",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Walter Davis",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "1978-79",
+   "award": "COY",
+   "name": "Cotton Fitzsimmons",
+   "team": "Kansas City Kings"
+  },
+  {
+   "season": "1978-79",
+   "award": "FINALS_MVP",
+   "name": "Dennis Johnson",
+   "team": "Seattle SuperSonics"
+  },
+  {
+   "season": "1978-79",
+   "award": "MVP",
+   "name": "Moses Malone",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "1978-79",
+   "award": "ROY",
+   "name": "Phil Ford",
+   "team": "Kansas City Kings"
+  },
+  {
+   "season": "1979-80",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "George Gervin",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "1979-80",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Julius Erving",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1979-80",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kareem Abdul-Jabbar",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1979-80",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Larry Bird",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1979-80",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Paul Westphal",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "1979-80",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Dan Roundfield",
+   "team": "Atlanta Hawks"
+  },
+  {
+   "season": "1979-80",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Dennis Johnson",
+   "team": "Seattle SuperSonics"
+  },
+  {
+   "season": "1979-80",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Gus Williams",
+   "team": "Seattle SuperSonics"
+  },
+  {
+   "season": "1979-80",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Marques Johnson",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "1979-80",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Moses Malone",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "1979-80",
+   "award": "COY",
+   "name": "Bill Fitch",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1979-80",
+   "award": "FINALS_MVP",
+   "name": "Magic Johnson",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1979-80",
+   "award": "MVP",
+   "name": "Kareem Abdul-Jabbar",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1979-80",
+   "award": "ROY",
+   "name": "Larry Bird",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1980-81",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Dennis Johnson",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "1980-81",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "George Gervin",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "1980-81",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Julius Erving",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1980-81",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kareem Abdul-Jabbar",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1980-81",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Larry Bird",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1980-81",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Adrian Dantley",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1980-81",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Marques Johnson",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "1980-81",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Moses Malone",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "1980-81",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Nate Archibald",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1980-81",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Otis Birdsong",
+   "team": "Kansas City Kings"
+  },
+  {
+   "season": "1980-81",
+   "award": "COY",
+   "name": "Jack McKinney",
+   "team": "Indiana Pacers"
+  },
+  {
+   "season": "1980-81",
+   "award": "FINALS_MVP",
+   "name": "Cedric Maxwell",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1980-81",
+   "award": "MVP",
+   "name": "Julius Erving",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1980-81",
+   "award": "ROY",
+   "name": "Darrell Griffith",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1981-82",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "George Gervin",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "1981-82",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Gus Williams",
+   "team": "Seattle SuperSonics"
+  },
+  {
+   "season": "1981-82",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Julius Erving",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1981-82",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Larry Bird",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1981-82",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Moses Malone",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "1981-82",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Alex English",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "1981-82",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Bernard King",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "1981-82",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Magic Johnson",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1981-82",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Robert Parish",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1981-82",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Sidney Moncrief",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "1981-82",
+   "award": "COY",
+   "name": "Gene Shue",
+   "team": "Washington Bullets"
+  },
+  {
+   "season": "1981-82",
+   "award": "FINALS_MVP",
+   "name": "Magic Johnson",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1981-82",
+   "award": "MVP",
+   "name": "Moses Malone",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "1981-82",
+   "award": "ROY",
+   "name": "Buck Williams",
+   "team": "New Jersey Nets"
+  },
+  {
+   "season": "1982-83",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Julius Erving",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1982-83",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Larry Bird",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1982-83",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Magic Johnson",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1982-83",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Moses Malone",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1982-83",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Sidney Moncrief",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "1982-83",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Alex English",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "1982-83",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Buck Williams",
+   "team": "New Jersey Nets"
+  },
+  {
+   "season": "1982-83",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "George Gervin",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "1982-83",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Isiah Thomas",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "1982-83",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Kareem Abdul-Jabbar",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1982-83",
+   "award": "COY",
+   "name": "Don Nelson",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "1982-83",
+   "award": "DPOY",
+   "name": "Sidney Moncrief",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "1982-83",
+   "award": "FINALS_MVP",
+   "name": "Moses Malone",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1982-83",
+   "award": "MVP",
+   "name": "Moses Malone",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1982-83",
+   "award": "ROY",
+   "name": "Terry Cummings",
+   "team": "San Diego Clippers"
+  },
+  {
+   "season": "1982-83",
+   "award": "SIXMOY",
+   "name": "Bobby Jones",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1983-84",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bernard King",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1983-84",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Isiah Thomas",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "1983-84",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kareem Abdul-Jabbar",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1983-84",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Larry Bird",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1983-84",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Magic Johnson",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1983-84",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Adrian Dantley",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1983-84",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Jim Paxson",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "1983-84",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Julius Erving",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1983-84",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Moses Malone",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1983-84",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Sidney Moncrief",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "1983-84",
+   "award": "COY",
+   "name": "Frank Layden",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1983-84",
+   "award": "DPOY",
+   "name": "Sidney Moncrief",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "1983-84",
+   "award": "FINALS_MVP",
+   "name": "Larry Bird",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1983-84",
+   "award": "MVP",
+   "name": "Larry Bird",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1983-84",
+   "award": "ROY",
+   "name": "Ralph Sampson",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "1983-84",
+   "award": "SIXMOY",
+   "name": "Kevin McHale",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1984-85",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Bernard King",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1984-85",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Isiah Thomas",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "1984-85",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Larry Bird",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1984-85",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Magic Johnson",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1984-85",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Moses Malone",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1984-85",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Kareem Abdul-Jabbar",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1984-85",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Michael Jordan",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1984-85",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Ralph Sampson",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "1984-85",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Sidney Moncrief",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "1984-85",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Terry Cummings",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "1984-85",
+   "award": "COY",
+   "name": "Don Nelson",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "1984-85",
+   "award": "DPOY",
+   "name": "Mark Eaton",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1984-85",
+   "award": "FINALS_MVP",
+   "name": "Kareem Abdul-Jabbar",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1984-85",
+   "award": "MVP",
+   "name": "Larry Bird",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1984-85",
+   "award": "ROY",
+   "name": "Michael Jordan",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1984-85",
+   "award": "SIXMOY",
+   "name": "Kevin McHale",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1985-86",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Dominique Wilkins",
+   "team": "Atlanta Hawks"
+  },
+  {
+   "season": "1985-86",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Isiah Thomas",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "1985-86",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kareem Abdul-Jabbar",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1985-86",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Larry Bird",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1985-86",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Magic Johnson",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1985-86",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Akeem Olajuwon",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "1985-86",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Alex English",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "1985-86",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Alvin Robertson",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "1985-86",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Charles Barkley",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1985-86",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Sidney Moncrief",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "1985-86",
+   "award": "COY",
+   "name": "Mike Fratello",
+   "team": "Atlanta Hawks"
+  },
+  {
+   "season": "1985-86",
+   "award": "DPOY",
+   "name": "Alvin Robertson",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "1985-86",
+   "award": "FINALS_MVP",
+   "name": "Larry Bird",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1985-86",
+   "award": "MIP",
+   "name": "Alvin Robertson",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "1985-86",
+   "award": "MVP",
+   "name": "Larry Bird",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1985-86",
+   "award": "ROY",
+   "name": "Patrick Ewing",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1985-86",
+   "award": "SIXMOY",
+   "name": "Bill Walton",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1986-87",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Akeem Olajuwon",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "1986-87",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kevin McHale",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1986-87",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Larry Bird",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1986-87",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Magic Johnson",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1986-87",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Michael Jordan",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1986-87",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Charles Barkley",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1986-87",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Dominique Wilkins",
+   "team": "Atlanta Hawks"
+  },
+  {
+   "season": "1986-87",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Fat Lever",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "1986-87",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Isiah Thomas",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "1986-87",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Moses Malone",
+   "team": "Washington Bullets"
+  },
+  {
+   "season": "1986-87",
+   "award": "COY",
+   "name": "Mike Schuler",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "1986-87",
+   "award": "DPOY",
+   "name": "Michael Cooper",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1986-87",
+   "award": "FINALS_MVP",
+   "name": "Magic Johnson",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1986-87",
+   "award": "MIP",
+   "name": "Dale Ellis",
+   "team": "Seattle SuperSonics"
+  },
+  {
+   "season": "1986-87",
+   "award": "MVP",
+   "name": "Magic Johnson",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1986-87",
+   "award": "ROY",
+   "name": "Chuck Person",
+   "team": "Indiana Pacers"
+  },
+  {
+   "season": "1986-87",
+   "award": "SIXMOY",
+   "name": "Ricky Pierce",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "1987-88",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Akeem Olajuwon",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "1987-88",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Charles Barkley",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1987-88",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Larry Bird",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1987-88",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Magic Johnson",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1987-88",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Michael Jordan",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1987-88",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Clyde Drexler",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "1987-88",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Dominique Wilkins",
+   "team": "Atlanta Hawks"
+  },
+  {
+   "season": "1987-88",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "John Stockton",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1987-88",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Karl Malone",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1987-88",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Patrick Ewing",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1987-88",
+   "award": "COY",
+   "name": "Doug Moe",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "1987-88",
+   "award": "DPOY",
+   "name": "Michael Jordan",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1987-88",
+   "award": "FINALS_MVP",
+   "name": "James Worthy",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1987-88",
+   "award": "MIP",
+   "name": "Kevin Duckworth",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "1987-88",
+   "award": "MVP",
+   "name": "Michael Jordan",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1987-88",
+   "award": "ROY",
+   "name": "Mark Jackson",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1987-88",
+   "award": "SIXMOY",
+   "name": "Roy Tarpley",
+   "team": "Dallas Mavericks"
+  },
+  {
+   "season": "1988-89",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Akeem Olajuwon",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "1988-89",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Charles Barkley",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1988-89",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Karl Malone",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1988-89",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Magic Johnson",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1988-89",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Michael Jordan",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1988-89",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Chris Mullin",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "1988-89",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "John Stockton",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1988-89",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Kevin Johnson",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "1988-89",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Patrick Ewing",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1988-89",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Tom Chambers",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "1988-89",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Dale Ellis",
+   "team": "Seattle SuperSonics"
+  },
+  {
+   "season": "1988-89",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Dominique Wilkins",
+   "team": "Atlanta Hawks"
+  },
+  {
+   "season": "1988-89",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Mark Price",
+   "team": "Cleveland Cavaliers"
+  },
+  {
+   "season": "1988-89",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Robert Parish",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1988-89",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Terry Cummings",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "1988-89",
+   "award": "COY",
+   "name": "Cotton Fitzsimmons",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "1988-89",
+   "award": "DPOY",
+   "name": "Mark Eaton",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1988-89",
+   "award": "FINALS_MVP",
+   "name": "Joe Dumars",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "1988-89",
+   "award": "MIP",
+   "name": "Kevin Johnson",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "1988-89",
+   "award": "MVP",
+   "name": "Magic Johnson",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1988-89",
+   "award": "ROY",
+   "name": "Mitch Richmond",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "1988-89",
+   "award": "SIXMOY",
+   "name": "Eddie Johnson",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "1989-90",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Charles Barkley",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1989-90",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Karl Malone",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1989-90",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Magic Johnson",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1989-90",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Michael Jordan",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1989-90",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Patrick Ewing",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1989-90",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Akeem Olajuwon",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "1989-90",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "John Stockton",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1989-90",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Kevin Johnson",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "1989-90",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Larry Bird",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "1989-90",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Tom Chambers",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "1989-90",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Chris Mullin",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "1989-90",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Clyde Drexler",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "1989-90",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "David Robinson",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "1989-90",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "James Worthy",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1989-90",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Joe Dumars",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "1989-90",
+   "award": "COY",
+   "name": "Pat Riley",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1989-90",
+   "award": "DPOY",
+   "name": "Dennis Rodman",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "1989-90",
+   "award": "FINALS_MVP",
+   "name": "Isiah Thomas",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "1989-90",
+   "award": "MIP",
+   "name": "Rony Seikaly",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "1989-90",
+   "award": "MVP",
+   "name": "Magic Johnson",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1989-90",
+   "award": "ROY",
+   "name": "David Robinson",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "1989-90",
+   "award": "SIXMOY",
+   "name": "Ricky Pierce",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "1990-91",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Charles Barkley",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1990-91",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "David Robinson",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "1990-91",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Karl Malone",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1990-91",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Magic Johnson",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1990-91",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Michael Jordan",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1990-91",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Chris Mullin",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "1990-91",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Clyde Drexler",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "1990-91",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Dominique Wilkins",
+   "team": "Atlanta Hawks"
+  },
+  {
+   "season": "1990-91",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Kevin Johnson",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "1990-91",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Patrick Ewing",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1990-91",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Bernard King",
+   "team": "Washington Bullets"
+  },
+  {
+   "season": "1990-91",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Hakeem Olajuwon",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "1990-91",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "James Worthy",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1990-91",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Joe Dumars",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "1990-91",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "John Stockton",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1990-91",
+   "award": "COY",
+   "name": "Don Chaney",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "1990-91",
+   "award": "DPOY",
+   "name": "Dennis Rodman",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "1990-91",
+   "award": "FINALS_MVP",
+   "name": "Michael Jordan",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1990-91",
+   "award": "MIP",
+   "name": "Scott Skiles",
+   "team": "Orlando Magic"
+  },
+  {
+   "season": "1990-91",
+   "award": "MVP",
+   "name": "Michael Jordan",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1990-91",
+   "award": "ROY",
+   "name": "Derrick Coleman",
+   "team": "New Jersey Nets"
+  },
+  {
+   "season": "1990-91",
+   "award": "SIXMOY",
+   "name": "Detlef Schrempf",
+   "team": "Indiana Pacers"
+  },
+  {
+   "season": "1991-92",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Chris Mullin",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "1991-92",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Clyde Drexler",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "1991-92",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "David Robinson",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "1991-92",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Karl Malone",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1991-92",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Michael Jordan",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1991-92",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Charles Barkley",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1991-92",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "John Stockton",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1991-92",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Patrick Ewing",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1991-92",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Scottie Pippen",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1991-92",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Tim Hardaway",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "1991-92",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Brad Daugherty",
+   "team": "Cleveland Cavaliers"
+  },
+  {
+   "season": "1991-92",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Dennis Rodman",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "1991-92",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Kevin Johnson",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "1991-92",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Kevin Willis",
+   "team": "Atlanta Hawks"
+  },
+  {
+   "season": "1991-92",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Mark Price",
+   "team": "Cleveland Cavaliers"
+  },
+  {
+   "season": "1991-92",
+   "award": "COY",
+   "name": "Don Nelson",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "1991-92",
+   "award": "DPOY",
+   "name": "David Robinson",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "1991-92",
+   "award": "FINALS_MVP",
+   "name": "Michael Jordan",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1991-92",
+   "award": "MIP",
+   "name": "Pervis Ellison",
+   "team": "Washington Bullets"
+  },
+  {
+   "season": "1991-92",
+   "award": "MVP",
+   "name": "Michael Jordan",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1991-92",
+   "award": "ROY",
+   "name": "Larry Johnson",
+   "team": "Charlotte Hornets"
+  },
+  {
+   "season": "1991-92",
+   "award": "SIXMOY",
+   "name": "Detlef Schrempf",
+   "team": "Indiana Pacers"
+  },
+  {
+   "season": "1992-93",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Charles Barkley",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "1992-93",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Hakeem Olajuwon",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "1992-93",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Karl Malone",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1992-93",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Mark Price",
+   "team": "Cleveland Cavaliers"
+  },
+  {
+   "season": "1992-93",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Michael Jordan",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1992-93",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Dominique Wilkins",
+   "team": "Atlanta Hawks"
+  },
+  {
+   "season": "1992-93",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Joe Dumars",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "1992-93",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "John Stockton",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1992-93",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Larry Johnson",
+   "team": "Charlotte Hornets"
+  },
+  {
+   "season": "1992-93",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Patrick Ewing",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1992-93",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "David Robinson",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "1992-93",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Derrick Coleman",
+   "team": "New Jersey Nets"
+  },
+  {
+   "season": "1992-93",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Dražen Petrović",
+   "team": "New Jersey Nets"
+  },
+  {
+   "season": "1992-93",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Scottie Pippen",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1992-93",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Tim Hardaway",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "1992-93",
+   "award": "COY",
+   "name": "Pat Riley",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1992-93",
+   "award": "DPOY",
+   "name": "Hakeem Olajuwon",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "1992-93",
+   "award": "FINALS_MVP",
+   "name": "Michael Jordan",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1992-93",
+   "award": "MIP",
+   "name": "Chris Jackson",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "1992-93",
+   "award": "MVP",
+   "name": "Charles Barkley",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "1992-93",
+   "award": "ROY",
+   "name": "Shaquille O'Neal",
+   "team": "Orlando Magic"
+  },
+  {
+   "season": "1992-93",
+   "award": "SIXMOY",
+   "name": "Clifford Robinson",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "1993-94",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Hakeem Olajuwon",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "1993-94",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "John Stockton",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1993-94",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Karl Malone",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1993-94",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Latrell Sprewell",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "1993-94",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Scottie Pippen",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1993-94",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Charles Barkley",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "1993-94",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "David Robinson",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "1993-94",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Kevin Johnson",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "1993-94",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Mitch Richmond",
+   "team": "Sacramento Kings"
+  },
+  {
+   "season": "1993-94",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Shawn Kemp",
+   "team": "Seattle SuperSonics"
+  },
+  {
+   "season": "1993-94",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Derrick Coleman",
+   "team": "New Jersey Nets"
+  },
+  {
+   "season": "1993-94",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Dominique Wilkins",
+   "team": "Atlanta Hawks Los Angeles Clippers"
+  },
+  {
+   "season": "1993-94",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Gary Payton",
+   "team": "Seattle SuperSonics"
+  },
+  {
+   "season": "1993-94",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Mark Price",
+   "team": "Cleveland Cavaliers"
+  },
+  {
+   "season": "1993-94",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Shaquille O'Neal",
+   "team": "Orlando Magic"
+  },
+  {
+   "season": "1993-94",
+   "award": "COY",
+   "name": "Lenny Wilkens",
+   "team": "Atlanta Hawks"
+  },
+  {
+   "season": "1993-94",
+   "award": "DPOY",
+   "name": "Hakeem Olajuwon",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "1993-94",
+   "award": "FINALS_MVP",
+   "name": "Hakeem Olajuwon",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "1993-94",
+   "award": "MIP",
+   "name": "Don MacLean",
+   "team": "Washington Bullets"
+  },
+  {
+   "season": "1993-94",
+   "award": "MVP",
+   "name": "Hakeem Olajuwon",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "1993-94",
+   "award": "ROY",
+   "name": "Chris Webber",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "1993-94",
+   "award": "SIXMOY",
+   "name": "Dell Curry",
+   "team": "Charlotte Hornets"
+  },
+  {
+   "season": "1994-95",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "David Robinson",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "1994-95",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "John Stockton",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1994-95",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Karl Malone",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1994-95",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Penny Hardaway",
+   "team": "Orlando Magic"
+  },
+  {
+   "season": "1994-95",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Scottie Pippen",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1994-95",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Charles Barkley",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "1994-95",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Gary Payton",
+   "team": "Seattle SuperSonics"
+  },
+  {
+   "season": "1994-95",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Mitch Richmond",
+   "team": "Sacramento Kings"
+  },
+  {
+   "season": "1994-95",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Shaquille O'Neal",
+   "team": "Orlando Magic"
+  },
+  {
+   "season": "1994-95",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Shawn Kemp",
+   "team": "Seattle SuperSonics"
+  },
+  {
+   "season": "1994-95",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Clyde Drexler",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "1994-95",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Dennis Rodman",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "1994-95",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Detlef Schrempf",
+   "team": "Seattle SuperSonics"
+  },
+  {
+   "season": "1994-95",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Hakeem Olajuwon",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "1994-95",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Reggie Miller",
+   "team": "Indiana Pacers"
+  },
+  {
+   "season": "1994-95",
+   "award": "COY",
+   "name": "Del Harris",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1994-95",
+   "award": "DPOY",
+   "name": "Dikembe Mutombo",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "1994-95",
+   "award": "FINALS_MVP",
+   "name": "Hakeem Olajuwon",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "1994-95",
+   "award": "MIP",
+   "name": "Dana Barros",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1994-95",
+   "award": "MVP",
+   "name": "David Robinson",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "1994-95",
+   "award": "ROY",
+   "name": "Grant Hill",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "1994-95",
+   "award": "ROY",
+   "name": "Jason Kidd",
+   "team": "Dallas Mavericks"
+  },
+  {
+   "season": "1994-95",
+   "award": "SIXMOY",
+   "name": "Anthony Mason",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1995-96",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "David Robinson",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "1995-96",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Karl Malone",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1995-96",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Michael Jordan",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1995-96",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Penny Hardaway",
+   "team": "Orlando Magic"
+  },
+  {
+   "season": "1995-96",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Scottie Pippen",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1995-96",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Gary Payton",
+   "team": "Seattle SuperSonics"
+  },
+  {
+   "season": "1995-96",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Grant Hill",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "1995-96",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Hakeem Olajuwon",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "1995-96",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "John Stockton",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1995-96",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Shawn Kemp",
+   "team": "Seattle SuperSonics"
+  },
+  {
+   "season": "1995-96",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Charles Barkley",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "1995-96",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Juwan Howard",
+   "team": "Washington Bullets"
+  },
+  {
+   "season": "1995-96",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Mitch Richmond",
+   "team": "Sacramento Kings"
+  },
+  {
+   "season": "1995-96",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Reggie Miller",
+   "team": "Indiana Pacers"
+  },
+  {
+   "season": "1995-96",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Shaquille O'Neal",
+   "team": "Orlando Magic"
+  },
+  {
+   "season": "1995-96",
+   "award": "COY",
+   "name": "Phil Jackson",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1995-96",
+   "award": "DPOY",
+   "name": "Gary Payton",
+   "team": "Seattle SuperSonics"
+  },
+  {
+   "season": "1995-96",
+   "award": "FINALS_MVP",
+   "name": "Michael Jordan",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1995-96",
+   "award": "MIP",
+   "name": "Gheorghe Mureșan",
+   "team": "Washington Bullets"
+  },
+  {
+   "season": "1995-96",
+   "award": "MVP",
+   "name": "Michael Jordan",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1995-96",
+   "award": "ROY",
+   "name": "Damon Stoudamire",
+   "team": "Toronto Raptors"
+  },
+  {
+   "season": "1995-96",
+   "award": "SIXMOY",
+   "name": "Toni Kukoč",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1996-97",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Grant Hill",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "1996-97",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Hakeem Olajuwon",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "1996-97",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Karl Malone",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1996-97",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Michael Jordan",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1996-97",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Tim Hardaway",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "1996-97",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Gary Payton",
+   "team": "Seattle SuperSonics"
+  },
+  {
+   "season": "1996-97",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Glen Rice",
+   "team": "Charlotte Hornets"
+  },
+  {
+   "season": "1996-97",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Mitch Richmond",
+   "team": "Sacramento Kings"
+  },
+  {
+   "season": "1996-97",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Patrick Ewing",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1996-97",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Scottie Pippen",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1996-97",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Anthony Mason",
+   "team": "Charlotte Hornets"
+  },
+  {
+   "season": "1996-97",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "John Stockton",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1996-97",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Penny Hardaway",
+   "team": "Orlando Magic"
+  },
+  {
+   "season": "1996-97",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Shaquille O'Neal",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1996-97",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Vin Baker",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "1996-97",
+   "award": "COY",
+   "name": "Pat Riley",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "1996-97",
+   "award": "DPOY",
+   "name": "Dikembe Mutombo",
+   "team": "Atlanta Hawks"
+  },
+  {
+   "season": "1996-97",
+   "award": "FINALS_MVP",
+   "name": "Michael Jordan",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1996-97",
+   "award": "MIP",
+   "name": "Isaac Austin",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "1996-97",
+   "award": "MVP",
+   "name": "Karl Malone",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1996-97",
+   "award": "ROY",
+   "name": "Allen Iverson",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1996-97",
+   "award": "SIXMOY",
+   "name": "John Starks",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "1997-98",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Gary Payton",
+   "team": "Seattle SuperSonics"
+  },
+  {
+   "season": "1997-98",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Karl Malone",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1997-98",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Michael Jordan",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1997-98",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Shaquille O'Neal",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1997-98",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Tim Duncan",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "1997-98",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "David Robinson",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "1997-98",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Grant Hill",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "1997-98",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Rod Strickland",
+   "team": "Washington Wizards"
+  },
+  {
+   "season": "1997-98",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Tim Hardaway",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "1997-98",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Vin Baker",
+   "team": "Seattle SuperSonics"
+  },
+  {
+   "season": "1997-98",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Dikembe Mutombo",
+   "team": "Atlanta Hawks"
+  },
+  {
+   "season": "1997-98",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Glen Rice",
+   "team": "Charlotte Hornets"
+  },
+  {
+   "season": "1997-98",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Mitch Richmond",
+   "team": "Sacramento Kings"
+  },
+  {
+   "season": "1997-98",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Reggie Miller",
+   "team": "Indiana Pacers"
+  },
+  {
+   "season": "1997-98",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Scottie Pippen",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1997-98",
+   "award": "COY",
+   "name": "Larry Bird",
+   "team": "Indiana Pacers"
+  },
+  {
+   "season": "1997-98",
+   "award": "DPOY",
+   "name": "Dikembe Mutombo",
+   "team": "Atlanta Hawks"
+  },
+  {
+   "season": "1997-98",
+   "award": "FINALS_MVP",
+   "name": "Michael Jordan",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1997-98",
+   "award": "MIP",
+   "name": "Alan Henderson",
+   "team": "Atlanta Hawks"
+  },
+  {
+   "season": "1997-98",
+   "award": "MVP",
+   "name": "Michael Jordan",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1997-98",
+   "award": "ROY",
+   "name": "Tim Duncan",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "1997-98",
+   "award": "SIXMOY",
+   "name": "Danny Manning",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "1998-99",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Allen Iverson",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1998-99",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Alonzo Mourning",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "1998-99",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Jason Kidd",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "1998-99",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Karl Malone",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1998-99",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Tim Duncan",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "1998-99",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Chris Webber",
+   "team": "Sacramento Kings"
+  },
+  {
+   "season": "1998-99",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Gary Payton",
+   "team": "Seattle SuperSonics"
+  },
+  {
+   "season": "1998-99",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Grant Hill",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "1998-99",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Shaquille O'Neal",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1998-99",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Tim Hardaway",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "1998-99",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Antonio McDyess",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "1998-99",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Hakeem Olajuwon",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "1998-99",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "John Stockton",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1998-99",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Kevin Garnett",
+   "team": "Minnesota Timberwolves"
+  },
+  {
+   "season": "1998-99",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Kobe Bryant",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1998-99",
+   "award": "COY",
+   "name": "Mike Dunleavy",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "1998-99",
+   "award": "DPOY",
+   "name": "Alonzo Mourning",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "1998-99",
+   "award": "FINALS_MVP",
+   "name": "Tim Duncan",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "1998-99",
+   "award": "MIP",
+   "name": "Darrell Armstrong",
+   "team": "Orlando Magic"
+  },
+  {
+   "season": "1998-99",
+   "award": "MVP",
+   "name": "Karl Malone",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1998-99",
+   "award": "ROY",
+   "name": "Vince Carter",
+   "team": "Toronto Raptors"
+  },
+  {
+   "season": "1998-99",
+   "award": "SIXMOY",
+   "name": "Darrell Armstrong",
+   "team": "Orlando Magic"
+  },
+  {
+   "season": "1999-00",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Gary Payton",
+   "team": "Seattle SuperSonics"
+  },
+  {
+   "season": "1999-00",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Jason Kidd",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "1999-00",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kevin Garnett",
+   "team": "Minnesota Timberwolves"
+  },
+  {
+   "season": "1999-00",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Shaquille O'Neal",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1999-00",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Tim Duncan",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "1999-00",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Allen Iverson",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "1999-00",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Alonzo Mourning",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "1999-00",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Grant Hill",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "1999-00",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Karl Malone",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "1999-00",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Kobe Bryant",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1999-00",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Chris Webber",
+   "team": "Sacramento Kings"
+  },
+  {
+   "season": "1999-00",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "David Robinson",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "1999-00",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Eddie Jones",
+   "team": "Charlotte Hornets"
+  },
+  {
+   "season": "1999-00",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Stephon Marbury",
+   "team": "New Jersey Nets"
+  },
+  {
+   "season": "1999-00",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Vince Carter",
+   "team": "Toronto Raptors"
+  },
+  {
+   "season": "1999-00",
+   "award": "COY",
+   "name": "Doc Rivers",
+   "team": "Orlando Magic"
+  },
+  {
+   "season": "1999-00",
+   "award": "DPOY",
+   "name": "Alonzo Mourning",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "1999-00",
+   "award": "FINALS_MVP",
+   "name": "Shaquille O'Neal",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1999-00",
+   "award": "MIP",
+   "name": "Jalen Rose",
+   "team": "Indiana Pacers"
+  },
+  {
+   "season": "1999-00",
+   "award": "MVP",
+   "name": "Shaquille O'Neal",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "1999-00",
+   "award": "ROY",
+   "name": "Elton Brand",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "1999-00",
+   "award": "ROY",
+   "name": "Steve Francis",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "1999-00",
+   "award": "SIXMOY",
+   "name": "Rodney Rogers",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "2000-01",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Allen Iverson",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "2000-01",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Chris Webber",
+   "team": "Sacramento Kings"
+  },
+  {
+   "season": "2000-01",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Jason Kidd",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "2000-01",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Shaquille O'Neal",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2000-01",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Tim Duncan",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2000-01",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Dikembe Mutombo",
+   "team": "Atlanta Hawks Philadelphia 76ers"
+  },
+  {
+   "season": "2000-01",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Kevin Garnett",
+   "team": "Minnesota Timberwolves"
+  },
+  {
+   "season": "2000-01",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Kobe Bryant",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2000-01",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Tracy McGrady",
+   "team": "Orlando Magic"
+  },
+  {
+   "season": "2000-01",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Vince Carter",
+   "team": "Toronto Raptors"
+  },
+  {
+   "season": "2000-01",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "David Robinson",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2000-01",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Dirk Nowitzki",
+   "team": "Dallas Mavericks"
+  },
+  {
+   "season": "2000-01",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Gary Payton",
+   "team": "Seattle SuperSonics"
+  },
+  {
+   "season": "2000-01",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Karl Malone",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "2000-01",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Ray Allen",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "2000-01",
+   "award": "COY",
+   "name": "Larry Brown",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "2000-01",
+   "award": "DPOY",
+   "name": "Dikembe Mutombo",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "2000-01",
+   "award": "FINALS_MVP",
+   "name": "Shaquille O'Neal",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2000-01",
+   "award": "MIP",
+   "name": "Tracy McGrady",
+   "team": "Orlando Magic"
+  },
+  {
+   "season": "2000-01",
+   "award": "MVP",
+   "name": "Allen Iverson",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "2000-01",
+   "award": "ROY",
+   "name": "Mike Miller",
+   "team": "Orlando Magic"
+  },
+  {
+   "season": "2000-01",
+   "award": "SIXMOY",
+   "name": "Aaron McKie",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "2001-02",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Jason Kidd",
+   "team": "New Jersey Nets"
+  },
+  {
+   "season": "2001-02",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kobe Bryant",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2001-02",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Shaquille O'Neal",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2001-02",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Tim Duncan",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2001-02",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Tracy McGrady",
+   "team": "Orlando Magic"
+  },
+  {
+   "season": "2001-02",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Allen Iverson",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "2001-02",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Chris Webber",
+   "team": "Sacramento Kings"
+  },
+  {
+   "season": "2001-02",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Dirk Nowitzki",
+   "team": "Dallas Mavericks"
+  },
+  {
+   "season": "2001-02",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Gary Payton",
+   "team": "Seattle SuperSonics"
+  },
+  {
+   "season": "2001-02",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Kevin Garnett",
+   "team": "Minnesota Timberwolves"
+  },
+  {
+   "season": "2001-02",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Ben Wallace",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "2001-02",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Dikembe Mutombo",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "2001-02",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Jermaine O'Neal",
+   "team": "Indiana Pacers"
+  },
+  {
+   "season": "2001-02",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Paul Pierce",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "2001-02",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Steve Nash",
+   "team": "Dallas Mavericks"
+  },
+  {
+   "season": "2001-02",
+   "award": "COY",
+   "name": "Rick Carlisle",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "2001-02",
+   "award": "DPOY",
+   "name": "Ben Wallace",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "2001-02",
+   "award": "FINALS_MVP",
+   "name": "Shaquille O'Neal",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2001-02",
+   "award": "MIP",
+   "name": "Jermaine O'Neal",
+   "team": "Indiana Pacers"
+  },
+  {
+   "season": "2001-02",
+   "award": "MVP",
+   "name": "Tim Duncan",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2001-02",
+   "award": "ROY",
+   "name": "Pau Gasol",
+   "team": "Memphis Grizzlies"
+  },
+  {
+   "season": "2001-02",
+   "award": "SIXMOY",
+   "name": "Corliss Williamson",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "2002-03",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kevin Garnett",
+   "team": "Minnesota Timberwolves"
+  },
+  {
+   "season": "2002-03",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kobe Bryant",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2002-03",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Shaquille O'Neal",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2002-03",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Tim Duncan",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2002-03",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Tracy McGrady",
+   "team": "Orlando Magic"
+  },
+  {
+   "season": "2002-03",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Allen Iverson",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "2002-03",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Ben Wallace",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "2002-03",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Chris Webber",
+   "team": "Sacramento Kings"
+  },
+  {
+   "season": "2002-03",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Dirk Nowitzki",
+   "team": "Dallas Mavericks"
+  },
+  {
+   "season": "2002-03",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Jason Kidd",
+   "team": "New Jersey Nets"
+  },
+  {
+   "season": "2002-03",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Jamal Mashburn",
+   "team": "New Orleans Hornets"
+  },
+  {
+   "season": "2002-03",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Jermaine O'Neal",
+   "team": "Indiana Pacers"
+  },
+  {
+   "season": "2002-03",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Paul Pierce",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "2002-03",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Stephon Marbury",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "2002-03",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Steve Nash",
+   "team": "Dallas Mavericks"
+  },
+  {
+   "season": "2002-03",
+   "award": "COY",
+   "name": "Gregg Popovich",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2002-03",
+   "award": "DPOY",
+   "name": "Ben Wallace",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "2002-03",
+   "award": "FINALS_MVP",
+   "name": "Tim Duncan",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2002-03",
+   "award": "MIP",
+   "name": "Gilbert Arenas",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "2002-03",
+   "award": "MVP",
+   "name": "Tim Duncan",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2002-03",
+   "award": "ROY",
+   "name": "Amare Stoudemire",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "2002-03",
+   "award": "SIXMOY",
+   "name": "Bobby Jackson",
+   "team": "Sacramento Kings"
+  },
+  {
+   "season": "2003-04",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Jason Kidd",
+   "team": "New Jersey Nets"
+  },
+  {
+   "season": "2003-04",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kevin Garnett",
+   "team": "Minnesota Timberwolves"
+  },
+  {
+   "season": "2003-04",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kobe Bryant",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2003-04",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Shaquille O'Neal",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2003-04",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Tim Duncan",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2003-04",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Ben Wallace",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "2003-04",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Jermaine O'Neal",
+   "team": "Indiana Pacers"
+  },
+  {
+   "season": "2003-04",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Peja Stojaković",
+   "team": "Sacramento Kings"
+  },
+  {
+   "season": "2003-04",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Sam Cassell",
+   "team": "Minnesota Timberwolves"
+  },
+  {
+   "season": "2003-04",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Tracy McGrady",
+   "team": "Orlando Magic"
+  },
+  {
+   "season": "2003-04",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Baron Davis",
+   "team": "New Orleans Hornets"
+  },
+  {
+   "season": "2003-04",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Dirk Nowitzki",
+   "team": "Dallas Mavericks"
+  },
+  {
+   "season": "2003-04",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Michael Redd",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "2003-04",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Ron Artest",
+   "team": "Indiana Pacers"
+  },
+  {
+   "season": "2003-04",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Yao Ming",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "2003-04",
+   "award": "COY",
+   "name": "Hubie Brown",
+   "team": "Memphis Grizzlies"
+  },
+  {
+   "season": "2003-04",
+   "award": "DPOY",
+   "name": "Ron Artest",
+   "team": "Indiana Pacers"
+  },
+  {
+   "season": "2003-04",
+   "award": "FINALS_MVP",
+   "name": "Chauncey Billups",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "2003-04",
+   "award": "MIP",
+   "name": "Zach Randolph",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "2003-04",
+   "award": "MVP",
+   "name": "Kevin Garnett",
+   "team": "Minnesota Timberwolves"
+  },
+  {
+   "season": "2003-04",
+   "award": "ROY",
+   "name": "LeBron James",
+   "team": "Cleveland Cavaliers"
+  },
+  {
+   "season": "2003-04",
+   "award": "SIXMOY",
+   "name": "Antawn Jamison",
+   "team": "Dallas Mavericks"
+  },
+  {
+   "season": "2004-05",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Allen Iverson",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "2004-05",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Dirk Nowitzki",
+   "team": "Dallas Mavericks"
+  },
+  {
+   "season": "2004-05",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Shaquille O'Neal",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "2004-05",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Steve Nash",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "2004-05",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Tim Duncan",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2004-05",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Amare Stoudemire",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "2004-05",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Dwyane Wade",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "2004-05",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Kevin Garnett",
+   "team": "Minnesota Timberwolves"
+  },
+  {
+   "season": "2004-05",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "LeBron James",
+   "team": "Cleveland Cavaliers"
+  },
+  {
+   "season": "2004-05",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Ray Allen",
+   "team": "Seattle SuperSonics"
+  },
+  {
+   "season": "2004-05",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Ben Wallace",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "2004-05",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Gilbert Arenas",
+   "team": "Washington Wizards"
+  },
+  {
+   "season": "2004-05",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Kobe Bryant",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2004-05",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Shawn Marion",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "2004-05",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Tracy McGrady",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "2004-05",
+   "award": "COY",
+   "name": "Mike D'Antoni",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "2004-05",
+   "award": "DPOY",
+   "name": "Ben Wallace",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "2004-05",
+   "award": "FINALS_MVP",
+   "name": "Tim Duncan",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2004-05",
+   "award": "MIP",
+   "name": "Bobby Simmons",
+   "team": "Los Angeles Clippers"
+  },
+  {
+   "season": "2004-05",
+   "award": "MVP",
+   "name": "Steve Nash",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "2004-05",
+   "award": "ROY",
+   "name": "Emeka Okafor",
+   "team": "Charlotte Bobcats"
+  },
+  {
+   "season": "2004-05",
+   "award": "SIXMOY",
+   "name": "Ben Gordon",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "2005-06",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Dirk Nowitzki",
+   "team": "Dallas Mavericks"
+  },
+  {
+   "season": "2005-06",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kobe Bryant",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2005-06",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "LeBron James",
+   "team": "Cleveland Cavaliers"
+  },
+  {
+   "season": "2005-06",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Shaquille O'Neal",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "2005-06",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Steve Nash",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "2005-06",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Ben Wallace",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "2005-06",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Chauncey Billups",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "2005-06",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Dwyane Wade",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "2005-06",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Elton Brand",
+   "team": "Los Angeles Clippers"
+  },
+  {
+   "season": "2005-06",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Tim Duncan",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2005-06",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Allen Iverson",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "2005-06",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Carmelo Anthony",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "2005-06",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Gilbert Arenas",
+   "team": "Washington Wizards"
+  },
+  {
+   "season": "2005-06",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Shawn Marion",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "2005-06",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Yao Ming",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "2005-06",
+   "award": "COY",
+   "name": "Avery Johnson",
+   "team": "Dallas Mavericks"
+  },
+  {
+   "season": "2005-06",
+   "award": "DPOY",
+   "name": "Ben Wallace",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "2005-06",
+   "award": "FINALS_MVP",
+   "name": "Dwyane Wade",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "2005-06",
+   "award": "MIP",
+   "name": "Boris Diaw",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "2005-06",
+   "award": "MVP",
+   "name": "Steve Nash",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "2005-06",
+   "award": "ROY",
+   "name": "Chris Paul",
+   "team": "New Orleans/Oklahoma City Hornets"
+  },
+  {
+   "season": "2005-06",
+   "award": "SIXMOY",
+   "name": "Mike Miller",
+   "team": "Memphis Grizzlies"
+  },
+  {
+   "season": "2006-07",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Amare Stoudemire",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "2006-07",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Dirk Nowitzki",
+   "team": "Dallas Mavericks"
+  },
+  {
+   "season": "2006-07",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kobe Bryant",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2006-07",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Steve Nash",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "2006-07",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Tim Duncan",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2006-07",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Chris Bosh",
+   "team": "Toronto Raptors"
+  },
+  {
+   "season": "2006-07",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Gilbert Arenas",
+   "team": "Washington Wizards"
+  },
+  {
+   "season": "2006-07",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "LeBron James",
+   "team": "Cleveland Cavaliers"
+  },
+  {
+   "season": "2006-07",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Tracy McGrady",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "2006-07",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Yao Ming",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "2006-07",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Carmelo Anthony",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "2006-07",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Chauncey Billups",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "2006-07",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Dwight Howard",
+   "team": "Orlando Magic"
+  },
+  {
+   "season": "2006-07",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Dwyane Wade",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "2006-07",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Kevin Garnett",
+   "team": "Minnesota Timberwolves"
+  },
+  {
+   "season": "2006-07",
+   "award": "COY",
+   "name": "Sam Mitchell",
+   "team": "Toronto Raptors"
+  },
+  {
+   "season": "2006-07",
+   "award": "DPOY",
+   "name": "Marcus Camby",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "2006-07",
+   "award": "FINALS_MVP",
+   "name": "Tony Parker",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2006-07",
+   "award": "MIP",
+   "name": "Monta Ellis",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "2006-07",
+   "award": "MVP",
+   "name": "Dirk Nowitzki",
+   "team": "Dallas Mavericks"
+  },
+  {
+   "season": "2006-07",
+   "award": "ROY",
+   "name": "Brandon Roy",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "2006-07",
+   "award": "SIXMOY",
+   "name": "Leandro Barbosa",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "2007-08",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Chris Paul",
+   "team": "New Orleans Hornets"
+  },
+  {
+   "season": "2007-08",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Dwight Howard",
+   "team": "Orlando Magic"
+  },
+  {
+   "season": "2007-08",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kevin Garnett",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "2007-08",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kobe Bryant",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2007-08",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "LeBron James",
+   "team": "Cleveland Cavaliers"
+  },
+  {
+   "season": "2007-08",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Amare Stoudemire",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "2007-08",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Deron Williams",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "2007-08",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Dirk Nowitzki",
+   "team": "Dallas Mavericks"
+  },
+  {
+   "season": "2007-08",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Steve Nash",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "2007-08",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Tim Duncan",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2007-08",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Carlos Boozer",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "2007-08",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Manu Ginóbili",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2007-08",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Paul Pierce",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "2007-08",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Tracy McGrady",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "2007-08",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Yao Ming",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "2007-08",
+   "award": "COY",
+   "name": "Byron Scott",
+   "team": "New Orleans Hornets"
+  },
+  {
+   "season": "2007-08",
+   "award": "DPOY",
+   "name": "Kevin Garnett",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "2007-08",
+   "award": "FINALS_MVP",
+   "name": "Paul Pierce",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "2007-08",
+   "award": "MIP",
+   "name": "Hedo Türkoğlu",
+   "team": "Orlando Magic"
+  },
+  {
+   "season": "2007-08",
+   "award": "MVP",
+   "name": "Kobe Bryant",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2007-08",
+   "award": "ROY",
+   "name": "Kevin Durant",
+   "team": "Seattle SuperSonics"
+  },
+  {
+   "season": "2007-08",
+   "award": "SIXMOY",
+   "name": "Manu Ginóbili",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2008-09",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Dirk Nowitzki",
+   "team": "Dallas Mavericks"
+  },
+  {
+   "season": "2008-09",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Dwight Howard",
+   "team": "Orlando Magic"
+  },
+  {
+   "season": "2008-09",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Dwyane Wade",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "2008-09",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kobe Bryant",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2008-09",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "LeBron James",
+   "team": "Cleveland Cavaliers"
+  },
+  {
+   "season": "2008-09",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Brandon Roy",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "2008-09",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Chris Paul",
+   "team": "New Orleans Hornets"
+  },
+  {
+   "season": "2008-09",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Paul Pierce",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "2008-09",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Tim Duncan",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2008-09",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Yao Ming",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "2008-09",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Carmelo Anthony",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "2008-09",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Chauncey Billups",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "2008-09",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Pau Gasol",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2008-09",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Shaquille O'Neal",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "2008-09",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Tony Parker",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2008-09",
+   "award": "COY",
+   "name": "Mike Brown",
+   "team": "Cleveland Cavaliers"
+  },
+  {
+   "season": "2008-09",
+   "award": "DPOY",
+   "name": "Dwight Howard",
+   "team": "Orlando Magic"
+  },
+  {
+   "season": "2008-09",
+   "award": "FINALS_MVP",
+   "name": "Kobe Bryant",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2008-09",
+   "award": "MIP",
+   "name": "Danny Granger",
+   "team": "Indiana Pacers"
+  },
+  {
+   "season": "2008-09",
+   "award": "MVP",
+   "name": "LeBron James",
+   "team": "Cleveland Cavaliers"
+  },
+  {
+   "season": "2008-09",
+   "award": "ROY",
+   "name": "Derrick Rose",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "2008-09",
+   "award": "SIXMOY",
+   "name": "Jason Terry",
+   "team": "Dallas Mavericks"
+  },
+  {
+   "season": "2009-10",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Dwight Howard",
+   "team": "Orlando Magic"
+  },
+  {
+   "season": "2009-10",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Dwyane Wade",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "2009-10",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kevin Durant",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2009-10",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kobe Bryant",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2009-10",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "LeBron James",
+   "team": "Cleveland Cavaliers"
+  },
+  {
+   "season": "2009-10",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Amar'e Stoudemire",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "2009-10",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Carmelo Anthony",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "2009-10",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Deron Williams",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "2009-10",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Dirk Nowitzki",
+   "team": "Dallas Mavericks"
+  },
+  {
+   "season": "2009-10",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Steve Nash",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "2009-10",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Andrew Bogut",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "2009-10",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Brandon Roy",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "2009-10",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Joe Johnson",
+   "team": "Atlanta Hawks"
+  },
+  {
+   "season": "2009-10",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Pau Gasol",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2009-10",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Tim Duncan",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2009-10",
+   "award": "COY",
+   "name": "Scott Brooks",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2009-10",
+   "award": "DPOY",
+   "name": "Dwight Howard",
+   "team": "Orlando Magic"
+  },
+  {
+   "season": "2009-10",
+   "award": "FINALS_MVP",
+   "name": "Kobe Bryant",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2009-10",
+   "award": "MIP",
+   "name": "Aaron Brooks",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "2009-10",
+   "award": "MVP",
+   "name": "LeBron James",
+   "team": "Cleveland Cavaliers"
+  },
+  {
+   "season": "2009-10",
+   "award": "ROY",
+   "name": "Tyreke Evans",
+   "team": "Sacramento Kings"
+  },
+  {
+   "season": "2009-10",
+   "award": "SIXMOY",
+   "name": "Jamal Crawford",
+   "team": "Atlanta Hawks"
+  },
+  {
+   "season": "2010-11",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Derrick Rose",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "2010-11",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Dwight Howard",
+   "team": "Orlando Magic"
+  },
+  {
+   "season": "2010-11",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kevin Durant",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2010-11",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kobe Bryant",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2010-11",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "LeBron James",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "2010-11",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Amar'e Stoudemire",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "2010-11",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Dirk Nowitzki",
+   "team": "Dallas Mavericks"
+  },
+  {
+   "season": "2010-11",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Dwyane Wade",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "2010-11",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Pau Gasol",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2010-11",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Russell Westbrook",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2010-11",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Al Horford",
+   "team": "Atlanta Hawks"
+  },
+  {
+   "season": "2010-11",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Chris Paul",
+   "team": "New Orleans Hornets"
+  },
+  {
+   "season": "2010-11",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "LaMarcus Aldridge",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "2010-11",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Manu Ginóbili",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2010-11",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Zach Randolph",
+   "team": "Memphis Grizzlies"
+  },
+  {
+   "season": "2010-11",
+   "award": "COY",
+   "name": "Tom Thibodeau",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "2010-11",
+   "award": "DPOY",
+   "name": "Dwight Howard",
+   "team": "Orlando Magic"
+  },
+  {
+   "season": "2010-11",
+   "award": "FINALS_MVP",
+   "name": "Dirk Nowitzki",
+   "team": "Dallas Mavericks"
+  },
+  {
+   "season": "2010-11",
+   "award": "MIP",
+   "name": "Kevin Love",
+   "team": "Minnesota Timberwolves"
+  },
+  {
+   "season": "2010-11",
+   "award": "MVP",
+   "name": "Derrick Rose",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "2010-11",
+   "award": "ROY",
+   "name": "Blake Griffin",
+   "team": "Los Angeles Clippers"
+  },
+  {
+   "season": "2010-11",
+   "award": "SIXMOY",
+   "name": "Lamar Odom",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2011-12",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Chris Paul",
+   "team": "Los Angeles Clippers"
+  },
+  {
+   "season": "2011-12",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Dwight Howard",
+   "team": "Orlando Magic"
+  },
+  {
+   "season": "2011-12",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kevin Durant",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2011-12",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kobe Bryant",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2011-12",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "LeBron James",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "2011-12",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Andrew Bynum",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2011-12",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Blake Griffin",
+   "team": "Los Angeles Clippers"
+  },
+  {
+   "season": "2011-12",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Kevin Love",
+   "team": "Minnesota Timberwolves"
+  },
+  {
+   "season": "2011-12",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Russell Westbrook",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2011-12",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Tony Parker",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2011-12",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Carmelo Anthony",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "2011-12",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Dirk Nowitzki",
+   "team": "Dallas Mavericks"
+  },
+  {
+   "season": "2011-12",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Dwyane Wade",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "2011-12",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Rajon Rondo",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "2011-12",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Tyson Chandler",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "2011-12",
+   "award": "COY",
+   "name": "Gregg Popovich",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2011-12",
+   "award": "DPOY",
+   "name": "Tyson Chandler",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "2011-12",
+   "award": "FINALS_MVP",
+   "name": "LeBron James",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "2011-12",
+   "award": "MIP",
+   "name": "Ryan Anderson",
+   "team": "Orlando Magic"
+  },
+  {
+   "season": "2011-12",
+   "award": "MVP",
+   "name": "LeBron James",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "2011-12",
+   "award": "ROY",
+   "name": "Kyrie Irving",
+   "team": "Cleveland Cavaliers"
+  },
+  {
+   "season": "2011-12",
+   "award": "SIXMOY",
+   "name": "James Harden",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2012-13",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Chris Paul",
+   "team": "Los Angeles Clippers"
+  },
+  {
+   "season": "2012-13",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kevin Durant",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2012-13",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kobe Bryant",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2012-13",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "LeBron James",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "2012-13",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Tim Duncan",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2012-13",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Blake Griffin",
+   "team": "Los Angeles Clippers"
+  },
+  {
+   "season": "2012-13",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Carmelo Anthony",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "2012-13",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Marc Gasol",
+   "team": "Memphis Grizzlies"
+  },
+  {
+   "season": "2012-13",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Russell Westbrook",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2012-13",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Tony Parker",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2012-13",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "David Lee",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "2012-13",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Dwight Howard",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2012-13",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Dwyane Wade",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "2012-13",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "James Harden",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "2012-13",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Paul George",
+   "team": "Indiana Pacers"
+  },
+  {
+   "season": "2012-13",
+   "award": "COY",
+   "name": "George Karl",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "2012-13",
+   "award": "DPOY",
+   "name": "Marc Gasol",
+   "team": "Memphis Grizzlies"
+  },
+  {
+   "season": "2012-13",
+   "award": "FINALS_MVP",
+   "name": "LeBron James",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "2012-13",
+   "award": "MIP",
+   "name": "Paul George",
+   "team": "Indiana Pacers"
+  },
+  {
+   "season": "2012-13",
+   "award": "MVP",
+   "name": "LeBron James",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "2012-13",
+   "award": "ROY",
+   "name": "Damian Lillard",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "2012-13",
+   "award": "SIXMOY",
+   "name": "J. R. Smith",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "2013-14",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Chris Paul",
+   "team": "Los Angeles Clippers"
+  },
+  {
+   "season": "2013-14",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "James Harden",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "2013-14",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Joakim Noah",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "2013-14",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kevin Durant",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2013-14",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "LeBron James",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "2013-14",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Blake Griffin",
+   "team": "Los Angeles Clippers"
+  },
+  {
+   "season": "2013-14",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Dwight Howard",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "2013-14",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Kevin Love",
+   "team": "Minnesota Timberwolves"
+  },
+  {
+   "season": "2013-14",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Stephen Curry",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "2013-14",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Tony Parker",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2013-14",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Al Jefferson",
+   "team": "Charlotte Bobcats"
+  },
+  {
+   "season": "2013-14",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Damian Lillard",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "2013-14",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Goran Dragić",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "2013-14",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "LaMarcus Aldridge",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "2013-14",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Paul George",
+   "team": "Indiana Pacers"
+  },
+  {
+   "season": "2013-14",
+   "award": "COY",
+   "name": "Gregg Popovich",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2013-14",
+   "award": "DPOY",
+   "name": "Joakim Noah",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "2013-14",
+   "award": "FINALS_MVP",
+   "name": "Kawhi Leonard",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2013-14",
+   "award": "MIP",
+   "name": "Goran Dragić",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "2013-14",
+   "award": "MVP",
+   "name": "Kevin Durant",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2013-14",
+   "award": "ROY",
+   "name": "Michael Carter-Williams",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "2013-14",
+   "award": "SIXMOY",
+   "name": "Jamal Crawford",
+   "team": "Los Angeles Clippers"
+  },
+  {
+   "season": "2014-15",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Anthony Davis",
+   "team": "New Orleans Pelicans"
+  },
+  {
+   "season": "2014-15",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "James Harden",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "2014-15",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "LeBron James",
+   "team": "Cleveland Cavaliers"
+  },
+  {
+   "season": "2014-15",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Marc Gasol",
+   "team": "Memphis Grizzlies"
+  },
+  {
+   "season": "2014-15",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Stephen Curry",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "2014-15",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Chris Paul",
+   "team": "Los Angeles Clippers"
+  },
+  {
+   "season": "2014-15",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "DeMarcus Cousins",
+   "team": "Sacramento Kings"
+  },
+  {
+   "season": "2014-15",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "LaMarcus Aldridge",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "2014-15",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Pau Gasol",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "2014-15",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Russell Westbrook",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2014-15",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Blake Griffin",
+   "team": "Los Angeles Clippers"
+  },
+  {
+   "season": "2014-15",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "DeAndre Jordan",
+   "team": "Los Angeles Clippers"
+  },
+  {
+   "season": "2014-15",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Klay Thompson",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "2014-15",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Kyrie Irving",
+   "team": "Cleveland Cavaliers"
+  },
+  {
+   "season": "2014-15",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Tim Duncan",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2014-15",
+   "award": "COY",
+   "name": "Mike Budenholzer",
+   "team": "Atlanta Hawks"
+  },
+  {
+   "season": "2014-15",
+   "award": "DPOY",
+   "name": "Kawhi Leonard",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2014-15",
+   "award": "FINALS_MVP",
+   "name": "Andre Iguodala",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "2014-15",
+   "award": "MIP",
+   "name": "Jimmy Butler",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "2014-15",
+   "award": "MVP",
+   "name": "Stephen Curry",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "2014-15",
+   "award": "ROY",
+   "name": "Andrew Wiggins",
+   "team": "Minnesota Timberwolves"
+  },
+  {
+   "season": "2014-15",
+   "award": "SIXMOY",
+   "name": "Lou Williams",
+   "team": "Toronto Raptors"
+  },
+  {
+   "season": "2015-16",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "DeAndre Jordan",
+   "team": "Los Angeles Clippers"
+  },
+  {
+   "season": "2015-16",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kawhi Leonard",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2015-16",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "LeBron James",
+   "team": "Cleveland Cavaliers"
+  },
+  {
+   "season": "2015-16",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Russell Westbrook",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2015-16",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Stephen Curry",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "2015-16",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Chris Paul",
+   "team": "Los Angeles Clippers"
+  },
+  {
+   "season": "2015-16",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Damian Lillard",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "2015-16",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "DeMarcus Cousins",
+   "team": "Sacramento Kings"
+  },
+  {
+   "season": "2015-16",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Draymond Green",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "2015-16",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Kevin Durant",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2015-16",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Andre Drummond",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "2015-16",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Klay Thompson",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "2015-16",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Kyle Lowry",
+   "team": "Toronto Raptors"
+  },
+  {
+   "season": "2015-16",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "LaMarcus Aldridge",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2015-16",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Paul George",
+   "team": "Indiana Pacers"
+  },
+  {
+   "season": "2015-16",
+   "award": "COY",
+   "name": "Steve Kerr",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "2015-16",
+   "award": "DPOY",
+   "name": "Kawhi Leonard",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2015-16",
+   "award": "FINALS_MVP",
+   "name": "LeBron James",
+   "team": "Cleveland Cavaliers"
+  },
+  {
+   "season": "2015-16",
+   "award": "MIP",
+   "name": "CJ McCollum",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "2015-16",
+   "award": "MVP",
+   "name": "Stephen Curry",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "2015-16",
+   "award": "ROY",
+   "name": "Karl-Anthony Towns",
+   "team": "Minnesota Timberwolves"
+  },
+  {
+   "season": "2015-16",
+   "award": "SIXMOY",
+   "name": "Jamal Crawford",
+   "team": "Los Angeles Clippers"
+  },
+  {
+   "season": "2016-17",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Anthony Davis",
+   "team": "New Orleans Pelicans"
+  },
+  {
+   "season": "2016-17",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "James Harden",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "2016-17",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kawhi Leonard",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2016-17",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "LeBron James",
+   "team": "Cleveland Cavaliers"
+  },
+  {
+   "season": "2016-17",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Russell Westbrook",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2016-17",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Giannis Antetokounmpo",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "2016-17",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Isaiah Thomas",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "2016-17",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Kevin Durant",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "2016-17",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Rudy Gobert",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "2016-17",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Stephen Curry",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "2016-17",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "DeAndre Jordan",
+   "team": "Los Angeles Clippers"
+  },
+  {
+   "season": "2016-17",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "DeMar DeRozan",
+   "team": "Toronto Raptors"
+  },
+  {
+   "season": "2016-17",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Draymond Green",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "2016-17",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Jimmy Butler",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "2016-17",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "John Wall",
+   "team": "Washington Wizards"
+  },
+  {
+   "season": "2016-17",
+   "award": "COY",
+   "name": "Mike D'Antoni",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "2016-17",
+   "award": "DPOY",
+   "name": "Draymond Green",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "2016-17",
+   "award": "FINALS_MVP",
+   "name": "Kevin Durant",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "2016-17",
+   "award": "MIP",
+   "name": "Giannis Antetokounmpo",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "2016-17",
+   "award": "MVP",
+   "name": "Russell Westbrook",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2016-17",
+   "award": "ROY",
+   "name": "Malcolm Brogdon",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "2016-17",
+   "award": "SIXMOY",
+   "name": "Eric Gordon",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "2017-18",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Anthony Davis",
+   "team": "New Orleans Pelicans"
+  },
+  {
+   "season": "2017-18",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Damian Lillard",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "2017-18",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "James Harden",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "2017-18",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kevin Durant",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "2017-18",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "LeBron James",
+   "team": "Cleveland Cavaliers"
+  },
+  {
+   "season": "2017-18",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "DeMar DeRozan",
+   "team": "Toronto Raptors"
+  },
+  {
+   "season": "2017-18",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Giannis Antetokounmpo",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "2017-18",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Joel Embiid",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "2017-18",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "LaMarcus Aldridge",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2017-18",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Russell Westbrook",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2017-18",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Jimmy Butler",
+   "team": "Minnesota Timberwolves"
+  },
+  {
+   "season": "2017-18",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Karl-Anthony Towns",
+   "team": "Minnesota Timberwolves"
+  },
+  {
+   "season": "2017-18",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Paul George",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2017-18",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Stephen Curry",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "2017-18",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Victor Oladipo",
+   "team": "Indiana Pacers"
+  },
+  {
+   "season": "2017-18",
+   "award": "COY",
+   "name": "Dwane Casey",
+   "team": "Toronto Raptors"
+  },
+  {
+   "season": "2017-18",
+   "award": "DPOY",
+   "name": "Rudy Gobert",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "2017-18",
+   "award": "FINALS_MVP",
+   "name": "Kevin Durant",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "2017-18",
+   "award": "MIP",
+   "name": "Victor Oladipo",
+   "team": "Indiana Pacers"
+  },
+  {
+   "season": "2017-18",
+   "award": "MVP",
+   "name": "James Harden",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "2017-18",
+   "award": "ROY",
+   "name": "Ben Simmons",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "2017-18",
+   "award": "SIXMOY",
+   "name": "Lou Williams",
+   "team": "Los Angeles Clippers"
+  },
+  {
+   "season": "2018-19",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Giannis Antetokounmpo",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "2018-19",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "James Harden",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "2018-19",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Nikola Jokić",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "2018-19",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Paul George",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2018-19",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Stephen Curry",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "2018-19",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Damian Lillard",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "2018-19",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Joel Embiid",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "2018-19",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Kawhi Leonard",
+   "team": "Toronto Raptors"
+  },
+  {
+   "season": "2018-19",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Kevin Durant",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "2018-19",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Kyrie Irving",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "2018-19",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Blake Griffin",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "2018-19",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Kemba Walker",
+   "team": "Charlotte Hornets"
+  },
+  {
+   "season": "2018-19",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "LeBron James",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2018-19",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Rudy Gobert",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "2018-19",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Russell Westbrook",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2018-19",
+   "award": "COY",
+   "name": "Mike Budenholzer",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "2018-19",
+   "award": "DPOY",
+   "name": "Rudy Gobert",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "2018-19",
+   "award": "FINALS_MVP",
+   "name": "Kawhi Leonard",
+   "team": "Toronto Raptors"
+  },
+  {
+   "season": "2018-19",
+   "award": "MIP",
+   "name": "Pascal Siakam",
+   "team": "Toronto Raptors"
+  },
+  {
+   "season": "2018-19",
+   "award": "MVP",
+   "name": "Giannis Antetokounmpo",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "2018-19",
+   "award": "ROY",
+   "name": "Luka Dončić",
+   "team": "Dallas Mavericks"
+  },
+  {
+   "season": "2018-19",
+   "award": "SIXMOY",
+   "name": "Lou Williams",
+   "team": "Los Angeles Clippers"
+  },
+  {
+   "season": "2019-20",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Anthony Davis",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2019-20",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Giannis Antetokounmpo",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "2019-20",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "James Harden",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "2019-20",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "LeBron James",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2019-20",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Luka Dončić",
+   "team": "Dallas Mavericks"
+  },
+  {
+   "season": "2019-20",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Chris Paul",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2019-20",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Damian Lillard",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "2019-20",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Kawhi Leonard",
+   "team": "Los Angeles Clippers"
+  },
+  {
+   "season": "2019-20",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Nikola Jokić",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "2019-20",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Pascal Siakam",
+   "team": "Toronto Raptors"
+  },
+  {
+   "season": "2019-20",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Ben Simmons",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "2019-20",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Jayson Tatum",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "2019-20",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Jimmy Butler",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "2019-20",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Rudy Gobert",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "2019-20",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Russell Westbrook",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "2019-20",
+   "award": "COY",
+   "name": "Nick Nurse",
+   "team": "Toronto Raptors"
+  },
+  {
+   "season": "2019-20",
+   "award": "DPOY",
+   "name": "Giannis Antetokounmpo",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "2019-20",
+   "award": "FINALS_MVP",
+   "name": "LeBron James",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2019-20",
+   "award": "MIP",
+   "name": "Brandon Ingram",
+   "team": "New Orleans Pelicans"
+  },
+  {
+   "season": "2019-20",
+   "award": "MVP",
+   "name": "Giannis Antetokounmpo",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "2019-20",
+   "award": "ROY",
+   "name": "Ja Morant",
+   "team": "Memphis Grizzlies"
+  },
+  {
+   "season": "2019-20",
+   "award": "SIXMOY",
+   "name": "Montrezl Harrell",
+   "team": "Los Angeles Clippers"
+  },
+  {
+   "season": "2020-21",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Giannis Antetokounmpo",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "2020-21",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Kawhi Leonard",
+   "team": "Los Angeles Clippers"
+  },
+  {
+   "season": "2020-21",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Luka Dončić",
+   "team": "Dallas Mavericks"
+  },
+  {
+   "season": "2020-21",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Nikola Jokić",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "2020-21",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Stephen Curry",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "2020-21",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Chris Paul",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "2020-21",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Damian Lillard",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "2020-21",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Joel Embiid",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "2020-21",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Julius Randle",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "2020-21",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "LeBron James",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2020-21",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Bradley Beal",
+   "team": "Washington Wizards"
+  },
+  {
+   "season": "2020-21",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Jimmy Butler",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "2020-21",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Kyrie Irving",
+   "team": "Brooklyn Nets"
+  },
+  {
+   "season": "2020-21",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Paul George",
+   "team": "Los Angeles Clippers"
+  },
+  {
+   "season": "2020-21",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Rudy Gobert",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "2020-21",
+   "award": "COY",
+   "name": "Tom Thibodeau",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "2020-21",
+   "award": "DPOY",
+   "name": "Rudy Gobert",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "2020-21",
+   "award": "FINALS_MVP",
+   "name": "Giannis Antetokounmpo",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "2020-21",
+   "award": "MIP",
+   "name": "Julius Randle",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "2020-21",
+   "award": "MVP",
+   "name": "Nikola Jokić",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "2020-21",
+   "award": "ROY",
+   "name": "LaMelo Ball",
+   "team": "Charlotte Hornets"
+  },
+  {
+   "season": "2020-21",
+   "award": "SIXMOY",
+   "name": "Jordan Clarkson",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "2021-22",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Devin Booker",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "2021-22",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Giannis Antetokounmpo",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "2021-22",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Jayson Tatum",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "2021-22",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Luka Dončić",
+   "team": "Dallas Mavericks"
+  },
+  {
+   "season": "2021-22",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Nikola Jokić",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "2021-22",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "DeMar DeRozan",
+   "team": "Chicago Bulls"
+  },
+  {
+   "season": "2021-22",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Ja Morant",
+   "team": "Memphis Grizzlies"
+  },
+  {
+   "season": "2021-22",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Joel Embiid",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "2021-22",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Kevin Durant",
+   "team": "Brooklyn Nets"
+  },
+  {
+   "season": "2021-22",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Stephen Curry",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "2021-22",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Chris Paul",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "2021-22",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Karl-Anthony Towns",
+   "team": "Minnesota Timberwolves"
+  },
+  {
+   "season": "2021-22",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "LeBron James",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2021-22",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Pascal Siakam",
+   "team": "Toronto Raptors"
+  },
+  {
+   "season": "2021-22",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Trae Young",
+   "team": "Atlanta Hawks"
+  },
+  {
+   "season": "2021-22",
+   "award": "COY",
+   "name": "Monty Williams",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "2021-22",
+   "award": "DPOY",
+   "name": "Marcus Smart",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "2021-22",
+   "award": "FINALS_MVP",
+   "name": "Stephen Curry",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "2021-22",
+   "award": "MIP",
+   "name": "Ja Morant",
+   "team": "Memphis Grizzlies"
+  },
+  {
+   "season": "2021-22",
+   "award": "MVP",
+   "name": "Nikola Jokić",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "2021-22",
+   "award": "ROY",
+   "name": "Scottie Barnes",
+   "team": "Toronto Raptors"
+  },
+  {
+   "season": "2021-22",
+   "award": "SIXMOY",
+   "name": "Tyler Herro",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "2022-23",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Giannis Antetokounmpo",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "2022-23",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Jayson Tatum",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "2022-23",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Joel Embiid",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "2022-23",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Luka Dončić",
+   "team": "Dallas Mavericks"
+  },
+  {
+   "season": "2022-23",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Shai Gilgeous-Alexander",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2022-23",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Donovan Mitchell",
+   "team": "Cleveland Cavaliers"
+  },
+  {
+   "season": "2022-23",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Jaylen Brown",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "2022-23",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Jimmy Butler",
+   "team": "Miami Heat"
+  },
+  {
+   "season": "2022-23",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Nikola Jokić",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "2022-23",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Stephen Curry",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "2022-23",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Damian Lillard",
+   "team": "Portland Trail Blazers"
+  },
+  {
+   "season": "2022-23",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "De'Aaron Fox",
+   "team": "Sacramento Kings"
+  },
+  {
+   "season": "2022-23",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Domantas Sabonis",
+   "team": "Sacramento Kings"
+  },
+  {
+   "season": "2022-23",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Julius Randle",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "2022-23",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "LeBron James",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2022-23",
+   "award": "COY",
+   "name": "Mike Brown",
+   "team": "Sacramento Kings"
+  },
+  {
+   "season": "2022-23",
+   "award": "DPOY",
+   "name": "Jaren Jackson Jr.",
+   "team": "Memphis Grizzlies"
+  },
+  {
+   "season": "2022-23",
+   "award": "FINALS_MVP",
+   "name": "Nikola Jokić",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "2022-23",
+   "award": "MIP",
+   "name": "Lauri Markkanen",
+   "team": "Utah Jazz"
+  },
+  {
+   "season": "2022-23",
+   "award": "MVP",
+   "name": "Joel Embiid",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "2022-23",
+   "award": "ROY",
+   "name": "Paolo Banchero",
+   "team": "Orlando Magic"
+  },
+  {
+   "season": "2022-23",
+   "award": "SIXMOY",
+   "name": "Malcolm Brogdon",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "2023-24",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Giannis Antetokounmpo",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "2023-24",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Jayson Tatum",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "2023-24",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Luka Dončić",
+   "team": "Dallas Mavericks"
+  },
+  {
+   "season": "2023-24",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Nikola Jokić",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "2023-24",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Shai Gilgeous-Alexander",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2023-24",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Anthony Davis",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2023-24",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Anthony Edwards",
+   "team": "Minnesota Timberwolves"
+  },
+  {
+   "season": "2023-24",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Jalen Brunson",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "2023-24",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Kawhi Leonard",
+   "team": "Los Angeles Clippers"
+  },
+  {
+   "season": "2023-24",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Kevin Durant",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "2023-24",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Devin Booker",
+   "team": "Phoenix Suns"
+  },
+  {
+   "season": "2023-24",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Domantas Sabonis",
+   "team": "Sacramento Kings"
+  },
+  {
+   "season": "2023-24",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "LeBron James",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2023-24",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Stephen Curry",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "2023-24",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Tyrese Haliburton",
+   "team": "Indiana Pacers"
+  },
+  {
+   "season": "2023-24",
+   "award": "COY",
+   "name": "Mark Daigneault",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2023-24",
+   "award": "DPOY",
+   "name": "Rudy Gobert",
+   "team": "Minnesota Timberwolves"
+  },
+  {
+   "season": "2023-24",
+   "award": "FINALS_MVP",
+   "name": "Jaylen Brown",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "2023-24",
+   "award": "MIP",
+   "name": "Tyrese Maxey",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "2023-24",
+   "award": "MVP",
+   "name": "Nikola Jokić",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "2023-24",
+   "award": "ROY",
+   "name": "Victor Wembanyama",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2023-24",
+   "award": "SIXMOY",
+   "name": "Naz Reid",
+   "team": "Minnesota Timberwolves"
+  },
+  {
+   "season": "2024-25",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Donovan Mitchell",
+   "team": "Cleveland Cavaliers"
+  },
+  {
+   "season": "2024-25",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Giannis Antetokounmpo",
+   "team": "Milwaukee Bucks"
+  },
+  {
+   "season": "2024-25",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Jayson Tatum",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "2024-25",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Nikola Jokić",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "2024-25",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Shai Gilgeous-Alexander",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2024-25",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Anthony Edwards",
+   "team": "Minnesota Timberwolves"
+  },
+  {
+   "season": "2024-25",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Evan Mobley",
+   "team": "Cleveland Cavaliers"
+  },
+  {
+   "season": "2024-25",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Jalen Brunson",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "2024-25",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "LeBron James",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2024-25",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Stephen Curry",
+   "team": "Golden State Warriors"
+  },
+  {
+   "season": "2024-25",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Cade Cunningham",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "2024-25",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Jalen Williams",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2024-25",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "James Harden",
+   "team": "Los Angeles Clippers"
+  },
+  {
+   "season": "2024-25",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Karl-Anthony Towns",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "2024-25",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Tyrese Haliburton",
+   "team": "Indiana Pacers"
+  },
+  {
+   "season": "2024-25",
+   "award": "COY",
+   "name": "Kenny Atkinson",
+   "team": "Cleveland Cavaliers"
+  },
+  {
+   "season": "2024-25",
+   "award": "DPOY",
+   "name": "Evan Mobley",
+   "team": "Cleveland Cavaliers"
+  },
+  {
+   "season": "2024-25",
+   "award": "FINALS_MVP",
+   "name": "Shai Gilgeous-Alexander",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2024-25",
+   "award": "MIP",
+   "name": "Dyson Daniels",
+   "team": "Atlanta Hawks"
+  },
+  {
+   "season": "2024-25",
+   "award": "MVP",
+   "name": "Shai Gilgeous-Alexander",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2024-25",
+   "award": "ROY",
+   "name": "Stephon Castle",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2024-25",
+   "award": "SIXMOY",
+   "name": "Payton Pritchard",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "2025-26",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Cade Cunningham",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "2025-26",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Luka Dončić",
+   "team": "Los Angeles Lakers"
+  },
+  {
+   "season": "2025-26",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Nikola Jokić",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "2025-26",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Shai Gilgeous-Alexander",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2025-26",
+   "award": "ALL_NBA",
+   "value": 1,
+   "name": "Victor Wembanyama",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2025-26",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Donovan Mitchell",
+   "team": "Cleveland Cavaliers"
+  },
+  {
+   "season": "2025-26",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Jalen Brunson",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "2025-26",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Jaylen Brown",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "2025-26",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Kawhi Leonard",
+   "team": "Los Angeles Clippers"
+  },
+  {
+   "season": "2025-26",
+   "award": "ALL_NBA",
+   "value": 2,
+   "name": "Kevin Durant",
+   "team": "Houston Rockets"
+  },
+  {
+   "season": "2025-26",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Chet Holmgren",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2025-26",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Jalen Duren",
+   "team": "Detroit Pistons"
+  },
+  {
+   "season": "2025-26",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Jalen Johnson",
+   "team": "Atlanta Hawks"
+  },
+  {
+   "season": "2025-26",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Jamal Murray",
+   "team": "Denver Nuggets"
+  },
+  {
+   "season": "2025-26",
+   "award": "ALL_NBA",
+   "value": 3,
+   "name": "Tyrese Maxey",
+   "team": "Philadelphia 76ers"
+  },
+  {
+   "season": "2025-26",
+   "award": "COY",
+   "name": "Joe Mazzulla",
+   "team": "Boston Celtics"
+  },
+  {
+   "season": "2025-26",
+   "award": "DPOY",
+   "name": "Victor Wembanyama",
+   "team": "San Antonio Spurs"
+  },
+  {
+   "season": "2025-26",
+   "award": "FINALS_MVP",
+   "name": "Jalen Brunson",
+   "team": "New York Knicks"
+  },
+  {
+   "season": "2025-26",
+   "award": "MIP",
+   "name": "Nickeil Alexander-Walker",
+   "team": "Atlanta Hawks"
+  },
+  {
+   "season": "2025-26",
+   "award": "MVP",
+   "name": "Shai Gilgeous-Alexander",
+   "team": "Oklahoma City Thunder"
+  },
+  {
+   "season": "2025-26",
+   "award": "ROY",
+   "name": "Cooper Flagg",
+   "team": "Dallas Mavericks"
+  },
+  {
+   "season": "2025-26",
+   "award": "SIXMOY",
+   "name": "Keldon Johnson",
+   "team": "San Antonio Spurs"
+  }
+ ]
+}
