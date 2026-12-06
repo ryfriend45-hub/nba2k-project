@@ -267,6 +267,24 @@ data (its memory map, field names, checks), say so in a comment. Keep a copy
 of his words in the owner's records; ask the owner for the exact wording if a
 question ever comes up.
 
+## 2i. Staff export: role labels are unreliable (December 2026)
+
+Sigil's staff export (`staff.csv`/`staff.json`) lists `role` per person per team.
+For the Hornets it says **Charles Lee is "General manager"** and **Blaine Mueller
+is "Head coach."** The owner's own in-game Coach Profile screen says the opposite:
+**Charles Lee is the Head Coach.** Checked against Charles Lee's own export record:
+it carries coaching-specific fields (Run Plays Frequency, Zone Usage, Bench Depth,
+Help Defense, shot tendencies, coaching badges like Guard Guru and Perimeter D
+Master) matching the game's own Coach Profile sliders field-for-field — a GM
+record wouldn't have these. So the underlying block data is right; the `role`
+label in the export is wrong, at least for this team.
+
+**Lesson:** don't trust the staff export's `role` field alone for who holds which
+job. Cross-check against the game's own screen when a role matters for a
+storyline (as PressBox learned the hard way with its own save quirks). Blaine
+Mueller's actual role is now unconfirmed — he may be the real GM, or something
+else; not used for any backstory until confirmed.
+
 ## Verdict: GO
 
 Data comes in through Sigil 2K27's exports, about a minute a week for the
