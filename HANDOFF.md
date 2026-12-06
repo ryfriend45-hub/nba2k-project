@@ -33,13 +33,15 @@ This is the starting brief for a **new project in a new repo**: PressBox's livin
 
 | Rival rookie (owner, December 2026) | **Kingston Flemings**, Atlanta Hawks (real player, player_id 10612, round 1 pick 8, 2026 draft, PG/SG) — a rookie rival storyline alongside Ryan Friend, already in the save. Settles the rival team as **Atlanta (ATL)**. |
 
-Franchise: **Charlotte Hornets (CHA)**. Rival: **Atlanta Hawks (ATL)**. Still open: the paper's name and the local voices' names (two beat writers, local and rival radio hosts) — proposals sent in chat, awaiting the owner's pick/rename.
+| The paper's name and local voices (owner, December 2026) | **Approved** as proposed in chat: the paper is **The Box Score**; lead beat writer **Priya Sandoval**; notebook beat writer **Theo Whitfield**; local (Charlotte) radio host **Gus Pemberton**; rival (Atlanta) radio host **Dex Honeycutt**. All checked against the league, draft class and NBA history: no name matches. |
+
+Franchise: **Charlotte Hornets (CHA)**. Rival: **Atlanta Hawks (ATL)**. Paper: **The Box Score**. Nothing left open from section 1 — newsroom and names are fully decided; building the writers can start.
 
 ### Decisions still open (ask the owner before building the writers)
 
 1. ~~Real people~~ — decided (see table above: removed, full creative freedom for real players and coaches).
 2. **Whose quotes are the owner's.** Resolved above (both, by occasion), kept here as the one place PressBox's equivalent question lived.
-3. **Name, cast and city.** Franchise and rival are picked (Charlotte, Atlanta). Still open: the newspaper's name, the two beat writers, and the local/rival radio hosts.
+3. ~~Name, cast and city~~ — decided (see table above: The Box Score, Priya Sandoval, Theo Whitfield, Gus Pemberton, Dex Honeycutt).
 
 ## 2. What PressBox is, in one paragraph
 
