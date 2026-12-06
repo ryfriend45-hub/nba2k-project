@@ -1,0 +1,86 @@
+# Step 0: the data spike (in progress)
+
+Owner's setup (December 2026): **NBA 2K27 on PC (Steam, app 4356430)**, MyNBA,
+no community tools installed, plays his own team's games and sims stretches,
+autosave on. Started from the current season (not Eras).
+
+Status: **research done from the web; nothing checked on the owner's PC yet.**
+Everything below marked *unverified* needs his real files.
+
+## 1. Where the save lives and what it is
+
+| Question | What we know | Status |
+|---|---|---|
+| Path | Guides point at Steam cloud storage (`Steam\userdata\<account id>\4356430\remote\`) or `%APPDATA%\2K Sports\NBA 2K27\`. Neither is official. | unverified |
+| File names | Unknown. MyNBA, roster and profile files share the folder. | unverified |
+| Compressed / encrypted | Unknown for 2K27. No public format notes turned up, unlike CFB/Madden (the `madden-franchise` library and its schema files). | unverified |
+| Size, when written | Unknown. Autosave is on, so probably after each game or sim stretch. | unverified |
+
+To find out on the PC: list both folders with sizes and times, play or sim one
+game, list again, and look at the changed file's first bytes (zlib, a known
+header, or noise).
+
+## 2. Can it be read?
+
+No public tool reads a 2K27 **MyNBA save file**. The community tools for
+current 2K on PC read and edit **the running game's memory** instead:
+
+| Tool | What it does | Notes |
+|---|---|---|
+| Sigil 2K27 (NLSC forum) | Attaches to the running game; roster editor, asset tools, mod manager. Works on MyNBA and Eras; v1.6.x added league history. | Closer than anything else to a league reader. License and source not checked. |
+| 2KVenueLab 2.1 | Live memory roster editing, roster catalogs exported as CSV/JSON, trade reports. | Guide says to start 2K **without Easy Anti-Cheat**. |
+| Mr.Star 2K27 Roster Editor (Ko-fi) | Live-mode roster editor; paid edition does more. | Commercial. |
+| discobisco's 2k26-Editor (GitHub) | Python, memory offsets for 2K22-2K26. | Not 2K27; offsets change every year. |
+
+What this means:
+- Memory reading only works **while the game is running with the league
+  loaded**, and the data is whatever the game holds in memory at that moment
+  (likely the roster, ratings, contracts and season stats; box scores and
+  history unknown).
+- The tools tell users to run the game **with Easy Anti-Cheat off**. That needs
+  the owner's call: it's his account, and memory tools stop working after
+  every patch until offsets are updated.
+- We would be **reading**, never writing, but we'd still depend on someone
+  else's offsets. Per the handoff, we ask the owner (and the author) before
+  using anyone's code.
+
+The NLSC forum (`forums.nba-live.com`) is blocked from this cloud session, so the
+tools' own pages were not read; findings come from search summaries.
+
+## 3. Fallbacks, ranked (to be costed after the PC check)
+
+1. **The save file itself**, if it turns out to be readable (a known
+   container, decodable tables). Best: no game running, no anti-cheat question.
+2. **A memory reader** (our own or a tool's export), run while the game is
+   open. Fragile across patches; anti-cheat question.
+3. **Screenshots read with Claude's vision**: box score, standings, league
+   leaders, transactions screens, captured by the owner, with a confirm step.
+   Works on any version; costs the owner's time per paper.
+4. **Manual entry** for whatever nothing else gives.
+
+## 4. What's available (to fill in per feature after the PC check)
+
+| Feature | Save | Memory | Screens |
+|---|---|---|---|
+| Scores, schedule | ? | ? | yes |
+| Box scores, player game lines | ? | ? | yes (box score screen) |
+| Standings, seeds | ? | ? | yes |
+| Rosters, ratings | ? | likely | yes |
+| Contracts, cap, tax | ? | likely | yes |
+| Transactions, trades | ? | ? | yes (transactions screen) |
+| Awards, races | ? | ? | yes |
+| Draft class, lottery | ? | ? | yes |
+
+## 5. Go / no-go
+
+Not decided. Next: the owner's PC (find the save, compare before and after a
+game, inspect the bytes), then a decision with the time each fallback costs him.
+
+## Sources
+
+- https://www.magicgameworld.com/?p=148176 and https://pixelnitro.com/?p=17646 (save paths)
+- https://store.steampowered.com/app/4356430/NBA_2K27/ (app id)
+- https://forums.nba-live.com/viewtopic.php?t=117607 (Sigil 2K27)
+- https://forums.nba-live.com/viewtopic.php?f=297&t=117401 (2KVenueLab)
+- https://ko-fi.com/s/df836a59e2 (Mr.Star editor)
+- https://forums.nba-live.com/viewtopic.php?p=2100234 (discobisco 2k26-Editor)

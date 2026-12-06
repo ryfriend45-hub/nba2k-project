@@ -14,6 +14,17 @@ This is the starting brief for a **new project in a new repo**: PressBox's livin
 | Save | **Never modify the save.** Read-only, always from a copy. |
 | Contracts and the cap | **In scope.** Unlike CFB's NIL rule, money is core to MyNBA: contracts, cap space, the tax, trades and free agency can be read and covered. |
 
+### Decided in the first session (December 2026)
+
+| Decision | Choice |
+|---|---|
+| Real people | **The recommended default below**: real players and coaches quoted in-universe only (basketball, the team, the city, the season as the game presents it); nothing about real off-court lives; no invented scandals, legal trouble, health or family; nothing demeaning; the invented media cast, never real media people. Draft-class and created players get fuller voices. |
+| Whose press room | **Both, by occasion**: the head coach after games and at the weekly availability; the GM at the trade deadline, draft night, free agency and coaching changes. |
+| Paper cadence | **A paper a week**, a full postgame press conference only for marquee games (rivals, national TV, playoffs, a big night), a short postgame item for the rest. |
+| Platform | NBA 2K27 on PC (Steam). No community tools. Plays his own games and sims stretches; autosave on. |
+
+Still open: the franchise, the paper's name and the cast (item 3 below).
+
 ### Decisions still open (ask the owner before building the writers)
 
 1. **Real people.** Every NBA player, coach and executive in 2K is a real person. The owner did not carry over PressBox's real-people rule as-is. PressBox's rule, for reference: licensed coaches in the game may be quoted in-universe about games and the job, never about their real lives (family, health, money, politics, controversies), never demeaning; real media personalities (Stephen A. Smith, Pat McAfee and the like) are never used, and an invented cast replaces them. **Recommended default until the owner decides:** the same in-universe rule for players and coaches (basketball, the team, the city, the season, as the game presents it), nothing about real off-court lives, no invented scandals, legal trouble, health or family, nothing demeaning, and the invented media cast instead of real media people. Draft-class and created players are invented and can have fuller voices.
