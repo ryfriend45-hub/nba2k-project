@@ -1,0 +1,138 @@
+# CourtSide (working name): an NBA 2K PressBox, the handoff
+
+This is the starting brief for a **new project in a new repo**: PressBox's living sports newspaper, rebuilt for an **NBA 2K MyNBA (MyLeague) franchise**. Read this first. Then read PressBox's own `HANDOFF.md` and `docs/COACHING-CHANGE.md` in the `ryfriend45-hub/CFB-project` repo for how the pieces work; this document says what to take, what to change, and what we learned the hard way.
+
+"CourtSide" is a placeholder. Ask the owner for the name.
+
+## 1. What the owner decided (December 2026)
+
+| Decision | Choice |
+|---|---|
+| Mode | **MyNBA / MyLeague**: the owner runs a franchise (GM and coach) through seasons, trades, the draft and free agency. MyCareer is out of scope. |
+| Data | **Research first.** NBA 2K saves are not known to be readable the way CFB 27's are. Step 0 is a research spike (section 4) that decides how data gets in before anything else is built. |
+| Repo | **A new repo.** Copy PressBox's design and reusable code, adapted. Not a shared engine. |
+| Save | **Never modify the save.** Read-only, always from a copy. |
+| Contracts and the cap | **In scope.** Unlike CFB's NIL rule, money is core to MyNBA: contracts, cap space, the tax, trades and free agency can be read and covered. |
+
+### Decisions still open (ask the owner before building the writers)
+
+1. **Real people.** Every NBA player, coach and executive in 2K is a real person. The owner did not carry over PressBox's real-people rule as-is. PressBox's rule, for reference: licensed coaches in the game may be quoted in-universe about games and the job, never about their real lives (family, health, money, politics, controversies), never demeaning; real media personalities (Stephen A. Smith, Pat McAfee and the like) are never used, and an invented cast replaces them. **Recommended default until the owner decides:** the same in-universe rule for players and coaches (basketball, the team, the city, the season, as the game presents it), nothing about real off-court lives, no invented scandals, legal trouble, health or family, nothing demeaning, and the invented media cast instead of real media people. Draft-class and created players are invented and can have fuller voices.
+2. **Whose quotes are the owner's.** In PressBox the user's head coach is quoted only from his own press-conference answers. In MyNBA the owner is the GM (and maybe the coach): decide whether the press room is the GM's, the head coach's, or both.
+3. **Name, cast and city.** The newspaper's name, the beat writer, the columnist, the debate show, the analytics voice, and which franchise the owner runs.
+
+## 2. What PressBox is, in one paragraph
+
+A private Windows Electron app that reads one CFB 27 dynasty save after every game, archives everything in SQLite, and has Claude write a newspaper: a front page game story, a national wire, a debate show and radio show transcript, a social feed, storylines that carry across weeks and seasons, a Hall of Fame, a season in review. The owner answers a press conference **before** the paper is written; his answers are his only quotes and they shape the coverage. Every sentence is fact-checked by code against the save before it's published. It remembers everything: takes the cast made are settled later as receipts, promises the coach made are graded, canon builds up in a lore file.
+
+## 3. What to take from PressBox
+
+Paths are PressBox's (`src/...`).
+
+### Take as-is (sport-neutral)
+
+| Piece | Where | Notes |
+|---|---|---|
+| Claude client | `gen/claude.js` | Structured outputs, FACTS in cached parts (1-hour cache on the first part, 5-minute on the rest), response cache on disk, usage and cost per call. |
+| Two-stage edition | `pipeline.js` `prepareEdition` / `publishEdition` | Read, diff, storylines, interview; then the owner answers; then the paper. Holds (`waiting-data`) for missing data. |
+| Store and registry | `store.js` | JSON per dynasty (snapshots, editions, ledger, lore, pressers, stances, shows), a registry that links renamed saves to one dynasty. |
+| Service, IPC, server | `core/service.js`, `electron/*`, `server.js` | One service used by the desktop app and the dev server. Encrypted API key (Electron `safeStorage`). |
+| Lore and cast | `lore.js`, `gen/stances.js`, `gen/record.js`, `gen/promises.js` | Canon facts with seasons (articles only see canon up to their own season), the cast, takes and receipts, the coach's promises graded. |
+| Storyline ledger | `gen/signals.js`, `gen/storylineguard.js`, ledger merge in `pipeline.js` | Heat, gone-quiet, resolved; carried into next season by the owner's picks. |
+| The fact gate | `gen/verify.js` | The most valuable piece: code (no model) checks every published sentence against the data. The claim patterns (finals, records, ranks, streaks, stat lines) need a basketball rewrite (section 5), but the structure stays. |
+| Writing standard | `gen/style.js`, `gen/craft.js` | The owner's style rules and the length bands. Rewrite the craft guides for basketball (game story, column, feature, preview). |
+| Press room | `gen/pressroom.js`, interview UI in `web/index.html` | Three ready-made answers in different tones, or his own words, or decline. Postgame mandatory, weekly optional. Key questions that put something on the record. |
+| Room and meetings | `gen/room.js`, `gen/scenes.js`, `gen/sitdown.js` | Locker-room temperature, team meetings, one-on-ones. |
+| Hall of Fame and shows | `gen/halloffame.js`, `gen/hallshow.js` | Players, coaches, teams; a voting panel. The scoring weights change (MVP, All-NBA, rings, Finals MVP). |
+| Paper UI | `web/index.html` | Masthead, scoreboard strip, Home, Wire, Feed, Storylines, Season, Rivals, Hall, Lore, Coach tab, paper picker. Restyle and relabel. |
+| Build stamp, installer | `.github/workflows/windows-app.yml`, `src/build.js` | One installer link that rebuilds on every push; Settings shows the build so the owner knows which one he has. |
+
+### Adapt (the idea carries, the sport changes it)
+
+| PressBox | NBA version |
+|---|---|
+| Weekly paper, one game a week | **Papers by stretch, not by game.** An NBA team plays 3-4 games a week and 82 a season. One paper per game is too many (and too expensive). Ask the owner; suggested: a paper per week, a postgame press conference only for marquee games (rivals, national TV, playoff games, a big night), and a quick postgame item for the rest. |
+| Postgame/weekly press conference | Postgame after the games that get one; a weekly media availability otherwise; trade-deadline and draft-night pressers. |
+| AP poll, CFP | **Standings, seeds, the play-in, power rankings.** The columnist's power rankings already exist. |
+| Playoff predictor (`predict/playoff.js`) | Seed and series odds: best-of-seven series, the play-in, home court. |
+| Bye weeks, conference title games | All-Star break, the trade deadline, the play-in, rounds of the playoffs, the Finals. |
+| Rivalries (named, from the save) | Division and conference rivals, playoff-series history (who knocked whom out), the owner's own picks. |
+| Recruiting desk | **The draft**: lottery odds, the lottery, mock drafts, prospects (invented in 2K draft classes: fuller voices allowed), draft night. |
+| Transfer portal, coaching carousel | **Trades, free agency, contracts, the cap and the tax.** The deadline is a recurring story arc. |
+| Two-way players, former players tracker | Traded-away players (the "former players" tracker becomes "the ones we traded"), revenge games. |
+| Heisman and award races | MVP, ROY, DPOY, Sixth Man, MIP, Coach of the Year, All-NBA, All-Defense, All-Star selections. |
+| Season in Review, Championship edition | Same, plus a Finals edition and a draft-lottery edition. |
+| Coaching change (`gen/coachchange.js`) | Firing and hiring a coach, or the owner taking over another franchise. Tenures by season carry over as written. |
+
+### Leave behind (CFB only)
+
+Polls and the CFP committee, recruiting stars and visits, NIL, the bowl system, conference championship games, DynastyOS/EASN-specific code, the mid-game save tool integration (unless 2K has an equivalent), the box-score field names and the save schema reader.
+
+## 4. Step 0: the data spike (do this before anything else)
+
+PressBox works because CFB 27 saves can be opened (the community knows the format and the schema files exist). **Assume nothing of the kind for NBA 2K.** The spike answers, in writing, for the owner's platform:
+
+1. **Where the MyNBA save lives and what it is.** Path, file names, whether it's compressed or encrypted, how big, when the game writes it (after every game? only on a manual save?).
+2. **Whether it can be read.** Look for community tools for the current 2K (roster editors, league editors, save viewers, modding communities) and whether any can export a league: teams, rosters, ratings, contracts, schedule, results, box scores, player season stats, standings, awards, transactions. Check their licenses and ask the owner before using anyone's code; PressBox studied DynastyOS only with its author's permission.
+3. **Fallbacks, ranked:**
+   - a community tool's export (CSV/JSON) that the owner runs, which the app watches and imports;
+   - the game's own in-game screens captured as screenshots and read with Claude's vision, with the owner confirming the numbers (slow, needs a check step, but works on any platform);
+   - manual entry for what nothing else gives (keep it minimal: final scores and a few lines).
+4. **What's in it and what isn't.** For each feature in section 3, mark: available, derivable, or missing. PressBox learned the hard way that a save can store one side of a stat and derive the other (sacks allowed was always 0 in games the user didn't play), keep only the latest week of play-by-play, drop data when the season moves on, and carry a spectating plugin's second user team. Expect surprises like these and write them down in a `docs/SAVE-DATA.md` as PressBox did.
+5. **Go / no-go.** If nothing reads the league, tell the owner before building, with the fallback's cost in his time per game.
+
+Deliverable: `docs/DATA-SPIKE.md` and a tiny reader that prints one game's box score and the standings from the owner's real file. Personal saves and exports are read in-session and never committed.
+
+## 5. Build order after the spike
+
+1. **Reader and archive:** snapshot (season, standings, schedule, results, rosters, the owner's team), the diff between syncs, SQLite archive (games, box scores, player game lines, team seasons, awards, transactions). Tests against a real file that skip without one (PressBox uses `PRESSBOX_TEST_SAVES`).
+2. **The paper's skeleton:** one game story and the scoreboard, the interview before it, the fact gate on basketball claims (finals, records like 41-12, streaks, seeds and games back, stat lines like 31 points, 12 rebounds, 9 assists, shooting splits like 11-of-19, triple-doubles, plus-minus, double-overtime).
+3. **The cast and the shows:** the beat writer, the columnist's power rankings, the debate show, the radio show, the social feed. The invented cast from the owner.
+4. **Storylines and memory:** the ledger, receipts, promises, lore.
+5. **The season's shape:** standings race and seeds, the trade deadline, the All-Star break, awards races, the play-in and playoff series coverage, the Finals edition, the season in review.
+6. **The offseason:** lottery, draft, free agency, trades, the Hall of Fame, next season's storylines.
+
+## 6. Lessons from PressBox (each one cost a bug)
+
+**Data timing**
+- The app must be **open and syncing when the game writes the save after each game**, or data the game drops later is gone (CFB keeps play-by-play for the latest week only). Offer "start with Windows" from day one.
+- Never fold a new game into an older paper because "nothing new was played" by some key: check that **each game has a paper whose diff contains its final**. PressBox wrote a weekly press conference instead of the Alabama postgame because the snapshot it compared against already had the game.
+- When a paper is held (waiting for data) and later picked up again, **it must not count itself** as already covering the game.
+- Name papers after **what they cover** (the game, the opponent, the result), not the save's internal week. The owner was confused by "Week 3" meaning "after the week 2 game".
+- A **build number in Settings** and in every sync message. Without it you can't tell whether the owner is running the fix.
+
+**Data quality**
+- A stat can be stored for one side and derived for the other; make each game's two team lines agree (the larger count wins; blank stays unknown, not zero).
+- A spectating or second user-controlled team can appear in the save; the owner's team is the one his coach controls.
+- A test copy of the save can get linked to the dynasty; give the owner a "Not this dynasty" button.
+- Counts like "second straight" need the history the writers were given; give them a list of how each season ended and have the copy desk check streak claims across seasons.
+
+**Changing teams (the owner left Michigan for Florida)**
+- Record **tenures** (team, first season, last season) when the move is confirmed, and resolve every per-season view through them: the season page, the coach's career, legends, awards. Date the first tenure from the earliest season the archive shows him there, not from the app's first paper.
+- Every "history" query must filter by **that team's** games (PressBox listed Michigan's playoff games as Florida's).
+- The coach's career is the sum of his stops, each counted inside his years there.
+
+**Writing**
+- The postgame press conference must be told plainly it's about the game just played, even when the save has already moved on, or the questions drift forward.
+- The copy desk (a model) misses things; the fact gate (code) is what makes the paper trustworthy. Measure it on real editions.
+- Repeated sentences from a copy-desk fix that overran: fold doubled runs before publishing.
+
+**Cost**
+- Cache the big facts block (1-hour cache on the first part only), answer repeated requests from disk, show a budget panel with cost per edition and per desk. The owner watches cost; an NBA season has many more games, so decide the paper cadence with cost in mind.
+
+## 7. How the owner works
+
+- He asks for features in plain words and expects to be **asked about requirements** with a short multiple-choice question set before building ("You should be asking me about the requirements").
+- **Commit and push after each change**, with the session trailers; give him the **installer link** every time; tell him the build number to check in Settings; **message him when the build is ready**.
+- He tests on his PC and sends screenshots. When something's wrong, ask for the exact message and screenshot rather than guessing, and when guessing fails, ask for the files (PressBox's editions folder settled a bug that three guesses didn't).
+- Personal files (saves, exports, screenshots, his data folder) are read in-session, deleted after use, and never committed. API keys are never committed.
+- No pull requests unless he asks. No model identifiers in commits.
+
+## 8. Rules for the new project (starting set)
+
+1. Never modify the save; read a copy. A test hashes the file before and after a read.
+2. Facts come from data: writers may invent color and invented people's quotes, never scores, stats, streaks, standings, ranks, injuries or transactions.
+3. The owner's quotes come only from his own answers, verbatim (shortening allowed).
+4. Real people: the open decision in section 1 (use the recommended default until he decides).
+5. Contracts, the cap and trades may be read and covered, as facts from the data.
+6. Canon carries a season; nothing written sees canon from its own future.
+7. Every published sentence passes the fact gate or is cut.
