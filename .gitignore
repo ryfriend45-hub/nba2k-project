@@ -1,0 +1,7 @@
+node_modules/
+# Personal files: saves, Sigil exports, screenshots. Never commit.
+exports/
+saves/
+*.zip
+MyLEAGUE*
+courtside.config.json

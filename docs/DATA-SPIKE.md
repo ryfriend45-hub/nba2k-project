@@ -178,6 +178,49 @@ NBA_CUP. Real history goes back to 2020-21 (464 rows for 2025-26).
 Still to check: box scores (after games are
 played), transactions, league history, standings, awards.
 
+## 2e. Box scores (December 2026, the owner's league after a week of sims)
+
+Sigil's Box Scores tab lists **every league game** (not only the owner's) and
+**Export box scores...** writes two CSVs per season:
+
+- `2026-27_games.csv`: one row per game. Game id (`202610270LAL`), season,
+  date, tip-off, stage (`Regular season`), NBA Cup, both teams (abbreviation
+  and name) and points, OT count, **quarter scores and OT points**, attendance,
+  **national TV**, and team stats from the Advanced tab: fast-break, paint,
+  second-chance, off-turnover and bench points, biggest lead, possessions, time
+  of possession, offensive and defensive rebounds.
+- `2026-27_lines.csv`: one row per player who played. Game id, team, opponent,
+  home/away, result (`W (+13)`), player, **player id** (same as the players
+  export), roster key, started, minutes, FG/FGA, 3P/3PA, FT/FTA (with
+  percentages), ORB/DRB/TRB, AST, STL, BLK, TOV, PF, PTS, +/-, and matchup
+  defense (Def FG, Def FGA, Def FG%, Def PTS). DNPs aren't listed (Sigil's tab
+  shows them).
+
+Checked on the owner's export: **56 games, 1,142 player lines, 0 problems.**
+For every game and side: quarters + OT = final, player points = final,
+2 x FGM + 3PM + FTM = final, ORB + DRB = TRB for every player, and the result
+margin matches. The Blazers-Lakers (Oct 27) and Bucks-76ers (Oct 24) games
+match Sigil's screens line for line, including the Advanced tab.
+
+**One export holds the whole season so far**, so a weekly export covers every
+game since the last one, simmed or played. No per-game step.
+
+The reader (`src/ingest/sigil.js`, `node src/spike.js <games> <lines> [game]`)
+prints one game's box score and both conferences' standings (W-L, games back,
+home, road, streak, last 10), built from the finals.
+
+Still missing (not blockers): **upcoming schedule** (needed for previews:
+Sigil reads it, export to check), **transactions** (Transactions tab), **league
+history**, the cap and tax figures, and a check of one game against 2K's own
+box-score screen.
+
+## Verdict: GO
+
+Data comes in through Sigil 2K27's exports, about a minute a week for the
+owner: players JSON (zipped) and box scores, into one folder the app watches.
+Next: ask Daex about an automatic export (and permission, if we ever read
+memory ourselves), then build step 1 of the handoff, the archive.
+
 ## 3. Fallbacks, ranked (to be costed after the PC check)
 
 1. **The save file itself**, if it turns out to be readable (a known
@@ -204,8 +247,7 @@ played), transactions, league history, standings, awards.
 
 ## 5. Go / no-go
 
-Not decided. Next: the owner's PC (find the save, compare before and after a
-game, inspect the bytes), then a decision with the time each fallback costs him.
+GO through Sigil's exports (section 2e). The save file itself is encrypted (1b).
 
 ## Sources
 

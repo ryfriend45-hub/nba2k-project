@@ -1,0 +1,11 @@
+{
+  "name": "courtside",
+  "version": "0.0.1",
+  "private": true,
+  "description": "A living sports newspaper for an NBA 2K27 MyNBA franchise (working name)",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "spike": "node src/spike.js"
+  }
+}
