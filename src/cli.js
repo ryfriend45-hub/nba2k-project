@@ -3,6 +3,7 @@
 //   node src/cli.js sync     --exports <folder> --data <folder> [--team PHI] [--force]
 //   node src/cli.js standings --data <folder>
 //   node src/cli.js game <game id> --data <folder>
+//   node src/cli.js next <team, e.g. PHI> --data <folder> [--n 5]
 import os from 'node:os';
 import path from 'node:path';
 import { syncLeague } from './sync.js';
@@ -19,6 +20,8 @@ if (cmd === 'sync') {
   const r = await syncLeague({ exportsDir, dataDir, userTeam: opt('team'), force: args.includes('--force') });
   if (r.status === 'synced') {
     console.log(`Synced ${r.season} through ${r.asOf}: ${r.games} games (${r.diff.newGames.length} new), ${r.lines} player lines, ${r.players} players.`);
+    const sc = r.scheduleCheck;
+    if (sc?.scheduled) console.log(`Schedule: ${sc.unscheduled.length ? `${sc.unscheduled.length} played game(s) not on the real schedule: ${sc.unscheduled.slice(0, 5).join(', ')}` : 'every game played is on the real schedule'}${sc.missing.length ? `; ${sc.missing.length} scheduled game(s) passed without a final: ${sc.missing.slice(0, 5).join(', ')}` : ''}.`);
     if (r.problems.length) console.log(`${r.problems.length} problem(s) in the export:\n  ` + r.problems.slice(0, 10).join('\n  '));
     for (const m of r.diff.rosterMoves.filter((m) => m.kind !== 'new' || !r.diff.first)) console.log(`  roster: ${m.name} ${m.from ?? 'FA'} -> ${m.to ?? 'FA'} (${m.kind})`);
     for (const i of r.diff.injuries) console.log(`  injury: ${i.name} (${i.team ?? 'FA'}) ${i.now.map((x) => `${x.type} ${x.days}d`).join(', ') || 'healthy'}`);
@@ -38,6 +41,13 @@ if (cmd === 'sync') {
     console.log(`\n${season} ${conf}`);
     rows.forEach((t, i) => console.log(`  ${String(i + 1).padStart(2)}. ${t.name.padEnd(24)} ${t.w}-${t.l}  GB ${(((lead.w - t.w) + (t.l - lead.l)) / 2).toFixed(1)}`));
   }
+  a.close();
+} else if (cmd === 'next') {
+  const team = args[1];
+  const a = await openArchive(dataDir);
+  const s = a.one('SELECT season, as_of FROM syncs ORDER BY id DESC LIMIT 1');
+  for (const g of a.upcoming(s.season, team, s.as_of, Number(opt('n') ?? 5)))
+    console.log(`  ${g.date}  ${g.away === team ? '@ ' + g.home_name : 'vs ' + g.away_name}${JSON.parse(g.national_tv ?? '[]').length ? '  (' + JSON.parse(g.national_tv).join(', ') + ')' : ''}${g.tentative ? '  [tentative: NBA Cup window]' : ''}`);
   a.close();
 } else if (cmd === 'game') {
   const id = args[1];

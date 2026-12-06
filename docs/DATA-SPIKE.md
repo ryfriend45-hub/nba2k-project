@@ -244,6 +244,19 @@ from playoff box scores and season awards; the tab is for the years before.
 The Transactions tab has no export, and Ctrl+C copies one cell; a request to
 Daex for a transactions export (and an automatic export) is drafted for the owner.
 
+## 2h. The schedule (December 2026)
+
+Sigil shows no schedule outside its Career page (which needs a career player,
+and creating one writes to the league). It isn't needed: the league plays the
+real NBA regular-season schedule. All 56 played games match ESPN's 2026-27
+schedule (date, away, home), and no firm game due by Oct 27 is missing. The
+playoffs and the NBA Cup knockout rounds are dynamic in the league (owner), so
+they come only from the league's own box scores. See `seeds/schedule-2026-27.json`.
+
+Sigil's Game mode tab gives the league clock ("2026-27 · Oct 28, 2026 ·
+season"); its Apply / Hold / Turn off / Load buttons change the league and are
+never used.
+
 ## Permission (December 2026)
 
 Sigil's author (Daex) gave the owner permission to create a reader from Sigil:

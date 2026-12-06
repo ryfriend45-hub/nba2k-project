@@ -15,6 +15,7 @@ npm test
 node src/cli.js sync --exports <export folder> --data <data folder>   # read the exports into the archive
 node src/cli.js standings --data <data folder>
 node src/cli.js game <game id> --data <data folder>
+node src/cli.js next <team, e.g. PHI> --data <data folder>                # next games on the real schedule
 npm run spike -- <games.csv> <lines.csv> [game id]                      # box score + standings straight from a file
 ```
 

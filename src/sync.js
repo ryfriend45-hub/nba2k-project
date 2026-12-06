@@ -45,6 +45,12 @@ export async function syncLeague({ exportsDir, dataDir, userTeam = null, force =
     if (!archive.one("SELECT value FROM meta WHERE key = 'history_seed'")) {
       archive.seedHistory(JSON.parse(await fs.readFile(HISTORY_SEED, 'utf8')));
     }
+    if (snap.season && !archive.one('SELECT value FROM meta WHERE key = ?', [`schedule_seed_${snap.season}`])) {
+      const file = new URL(`../seeds/schedule-${snap.season}.json`, import.meta.url);
+      try { archive.seedSchedule(JSON.parse(await fs.readFile(file, 'utf8'))); } catch (err) { if (err.code !== 'ENOENT') throw err; }
+    }
+    // Games only from the season's games (the archive's plus this export's), never from the seed.
+    snap.scheduleCheck = archive.scheduleCheck(snap.season, [...byId.values()], snap.asOf);
     const sync = archive.record(snap, ex.lines, diff);
     await archive.save();
 
@@ -53,7 +59,7 @@ export async function syncLeague({ exportsDir, dataDir, userTeam = null, force =
     await writeJson(path.join(dataDir, 'snapshots', `${String(sync).padStart(4, '0')}-${snap.asOf ?? 'no-games'}.json`), snap);
     await writeJson(path.join(dataDir, 'snapshots', 'latest.json'), snap);
     return { status: 'synced', sync, season: snap.season, asOf: snap.asOf, games: snap.games.length, lines: ex.lines.length,
-      players: snap.players.length, problems: snap.problems, diff };
+      players: snap.players.length, problems: snap.problems, scheduleCheck: snap.scheduleCheck, diff };
   } finally {
     archive.close();
   }

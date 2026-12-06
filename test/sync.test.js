@@ -143,3 +143,28 @@ test('the history seed goes into a new archive once', async () => {
   assert.equal(a.one("SELECT name FROM history_awards WHERE season = '1990-91' AND award = 'MVP'").name, 'Michael Jordan');
   a.close();
 });
+
+test('real exports: every played game is on the real schedule', { skip: !real }, async () => {
+  const data = await tmpDir('real-sched');
+  const r = await syncLeague({ exportsDir: real, dataDir: data });
+  assert.ok(r.scheduleCheck.scheduled > 1200);
+  assert.deepEqual(r.scheduleCheck.unscheduled, []);
+  assert.deepEqual(r.scheduleCheck.missing, []);
+});
+
+test('schedule check flags a game off the schedule and a firm game that never happened', async () => {
+  const data = await tmpDir('sched');
+  const a = await openArchive(data);
+  a.seedSchedule({ season: '2026-27', games: [
+    { date: '2026-10-20', away: { abbr: 'AAA', name: 'Alpha Owls' }, home: { abbr: 'BBB', name: 'Beta Bears' }, nationalTv: [], tentative: false },
+    { date: '2026-10-21', away: { abbr: 'BBB', name: 'Beta Bears' }, home: { abbr: 'AAA', name: 'Alpha Owls' }, nationalTv: [], tentative: false },
+    { date: '2026-12-08', away: { abbr: 'AAA', name: 'Alpha Owls' }, home: { abbr: 'BBB', name: 'Beta Bears' }, nationalTv: [], tentative: true },
+  ] });
+  const played = [{ date: '2026-10-20', stage: 'Regular season', away: { abbr: 'AAA' }, home: { abbr: 'BBB' } },
+    { date: '2026-10-23', stage: 'Regular season', away: { abbr: 'BBB' }, home: { abbr: 'AAA' } }];
+  const c = a.scheduleCheck('2026-27', played, '2026-12-20');
+  assert.deepEqual(c.unscheduled, ['2026-10-23 BBB@AAA']);
+  assert.deepEqual(c.missing, ['2026-10-21 BBB@AAA'], 'the tentative Cup-window game is not reported missing');
+  assert.equal(a.upcoming('2026-27', 'AAA', '2026-10-20').length, 2);
+  a.close();
+});

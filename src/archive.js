@@ -51,6 +51,10 @@ CREATE TABLE IF NOT EXISTS team_seasons (
 CREATE TABLE IF NOT EXISTS champions (
   season TEXT PRIMARY KEY, champion TEXT, runner_up TEXT, series TEXT, finals_mvp TEXT, source TEXT
 );
+CREATE TABLE IF NOT EXISTS schedule (
+  season TEXT, date TEXT, away TEXT, home TEXT, away_name TEXT, home_name TEXT, tipoff_utc TEXT,
+  national_tv TEXT, tentative INTEGER, source TEXT, PRIMARY KEY (season, date, away, home)
+);
 CREATE TABLE IF NOT EXISTS history_awards (
   season TEXT, award TEXT, value INTEGER, name TEXT, team TEXT, source TEXT,
   PRIMARY KEY (season, award, value, name)
@@ -142,6 +146,36 @@ export async function openArchive(dir) {
       for (const a of seed.awards) run('INSERT OR IGNORE INTO history_awards VALUES (?,?,?,?,?,?)', [a.season, a.award, a.value ?? 0, a.name, a.team, 'seed']);
       run("INSERT OR REPLACE INTO meta VALUES ('history_seed', ?)", [String(seed.awards.length + seed.champions.length)]);
       run('COMMIT');
+    },
+    /** The season's real schedule (seeds/schedule-<season>.json): the regular season only. */
+    seedSchedule(seed) {
+      run('BEGIN');
+      for (const g of seed.games) {
+        if (g.away.abbr === 'TBD' || g.home.abbr === 'TBD') continue;
+        run('INSERT OR IGNORE INTO schedule VALUES (?,?,?,?,?,?,?,?,?,?)', [seed.season, g.date, g.away.abbr, g.home.abbr,
+          g.away.name ?? null, g.home.name ?? null, g.tipoffUtc ?? null, j(g.nationalTv ?? []), b(g.tentative ?? false), 'seed']);
+      }
+      run("INSERT OR REPLACE INTO meta VALUES (?, ?)", [`schedule_seed_${seed.season}`, String(seed.games.length)]);
+      run('COMMIT');
+    },
+    /** Checks a season's games against the schedule: played games the schedule doesn't have, and firm
+     *  scheduled games whose date has passed without a final. Playoffs and play-in aren't scheduled. */
+    scheduleCheck(season, games, asOf) {
+      const sched = all('SELECT * FROM schedule WHERE season = ?', [season]);
+      if (!sched.length) return { scheduled: 0, unscheduled: [], missing: [] };
+      const key = (d, a, h) => `${d} ${a}@${h}`;
+      const S = new Set(sched.map((g) => key(g.date, g.away, g.home)));
+      const P = new Set(games.map((g) => key(g.date, g.away.abbr, g.home.abbr)));
+      return {
+        scheduled: sched.length,
+        unscheduled: games.filter((g) => g.stage === 'Regular season' && !S.has(key(g.date, g.away.abbr, g.home.abbr))).map((g) => key(g.date, g.away.abbr, g.home.abbr)),
+        missing: sched.filter((g) => !g.tentative && asOf && g.date < asOf && !P.has(key(g.date, g.away, g.home))).map((g) => key(g.date, g.away, g.home)),
+      };
+    },
+    /** The next n games on a team's schedule after a date (tentative ones marked). */
+    upcoming(season, team, after, n = 5) {
+      return all(`SELECT date, away, home, away_name, home_name, tipoff_utc, national_tv, tentative FROM schedule
+                  WHERE season = ? AND (away = ? OR home = ?) AND date > ? ORDER BY date LIMIT ?`, [season, team, team, after, n]);
     },
     /** Every archived game of a season, in the shape readGames gives. */
     seasonGames(season) {
