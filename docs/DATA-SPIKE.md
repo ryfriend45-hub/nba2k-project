@@ -4,8 +4,8 @@ Owner's setup (December 2026): **NBA 2K27 on PC (Steam, app 4356430)**, MyNBA,
 no community tools installed, plays his own team's games and sims stretches,
 autosave on. Started from the current season (not Eras).
 
-Status: **the save file is encrypted (section 1b). GO through Sigil 2K27's exports (section 2c); to confirm with the owner's own export.**
-Everything below marked *unverified* needs his real files.
+Status: **GO** through Sigil 2K27's exports (verdict after section 2e). The save
+file itself is encrypted (1b), so the save paths below stay unverified.
 
 ## 1. Where the save lives and what it is
 
