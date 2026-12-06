@@ -27,11 +27,11 @@ This is the starting brief for a **new project in a new repo**: PressBox's livin
 
 | Newsroom (owner, December 2026) | Two beat writers on his team; a national columnist (power rankings); an analytics writer (MVP and Rookie ladders); an insider, a draft analyst, local and rival radio hosts; **three shows**: a morning debate show, a late-night studio show with former players, and a streaming guest show like Tanner Voss's. Research and the proposed names: `docs/MEDIA-RESEARCH.md`. |
 
-| Owner's player (December 2026) | The owner is adding **a created player of himself**, and the paper gives him a special focus: his own tracker (line, season averages, minutes, role, milestones), a running storyline across the papers, and a place on every show and ladder his numbers earn. He is quoted only from words the owner gives him (his answers in a presser or a show interview), never invented quotes, and nothing about the owner's real life. He is **Ryan Friend**, and he plays for the franchise the owner runs. Found in the export by name once he exists. |
+| Owner's player (December 2026) | The owner is adding **a created player of himself**, and the paper gives him a special focus: his own tracker (line, season averages, minutes, role, milestones), a running storyline across the papers, and a place on every show and ladder his numbers earn. He is quoted only from words the owner gives him (his answers in a presser or a show interview), never invented quotes, and nothing about the owner's real life. He is **Ryan Friend**, drafted by the **Charlotte Hornets**, the franchise the owner runs. Found in the export by name once he exists. |
 
 | National cast (December 2026) | **Approved** as proposed in `docs/MEDIA-RESEARCH.md` section 6: Dorian Fairbanks, Nadia Brightwater, Wes Calloway, Ingrid Solberg; *The Rebuttal*, *The Night Shift*, *The Ten-Day*. |
 
-Still open: the franchise, the paper's name, the local voices' names, and the first export with Ryan Friend in it.
+Franchise: **Charlotte Hornets (CHA)**. Still open: the paper's name, the local voices' names, and the first export with Ryan Friend in it.
 
 ### Decisions still open (ask the owner before building the writers)
 
