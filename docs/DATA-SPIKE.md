@@ -230,6 +230,20 @@ export button seen yet; asked the owner about an export or copying the table.
 Until then, roster moves come from the diff between syncs (team changes), which
 can't tell a trade from a release-and-signing or give the terms.
 
+## 2g. League history (December 2026, the owner's league)
+
+Sigil's League history tab (read-only) has sub-tabs **Champions** (season,
+champion, series result, Finals opponent, Finals MVP; back to the 1990s at
+least), **Awards**, **All-League teams**, **Stat leaders**, and **Coach,
+Executive, Most wins**. 2025-26: Knicks over Spurs 4-1, Brunson Finals MVP,
+which matches the players JSON's FINALS_MVP flag. No export button seen; Daex
+has said Sigil keeps league history in its own folder (`leagues\history.json`).
+Asked the owner to look for it. Going forward, the archive builds this itself
+from playoff box scores and season awards; the tab is for the years before.
+
+The Transactions tab has no export, and Ctrl+C copies one cell; a request to
+Daex for a transactions export (and an automatic export) is drafted for the owner.
+
 ## Permission (December 2026)
 
 Sigil's author (Daex) gave the owner permission to create a reader from Sigil:
