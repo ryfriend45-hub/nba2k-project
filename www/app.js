@@ -1,17 +1,21 @@
-// Renders window.EDITION (www/data/edition-001.js) into the trimmed PressBox-style
-// tabs this edition actually needs: Home, Rankings, Shows, Storylines, Lore.
+// Renders window.EDITION (www/content/edition-001.js) using PressBox's actual
+// component classes (.panel, .hed/.dek/.byline/.story, .leader, .mvline, .feed,
+// .chip, .sg) ported from CFB-project-pressbox-latest/web/index.html, not an
+// approximation of them.
 (function () {
   const E = window.EDITION;
   const $ = (sel) => document.querySelector(sel);
   const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
 
-  function renderStory(s, extraCls) {
-    const art = el('article', 'story' + (extraCls ? ' ' + extraCls : ''));
+  function renderStory(s, wrapCls) {
+    const art = el('div', 'panel' + (wrapCls ? ' ' + wrapCls : ''));
     art.appendChild(el('div', 'kicker', s.kicker));
-    art.appendChild(el('h2', null, s.headline));
-    if (s.dek) art.appendChild(el('div', 'dek', s.dek));
+    art.appendChild(el('h1', 'hed', s.headline));
+    if (s.dek) art.appendChild(el('p', 'dek', s.dek));
     art.appendChild(el('div', 'byline', 'By ' + s.byline));
-    for (const p of s.body) art.appendChild(el('p', null, p));
+    const story = el('div', 'story');
+    for (const p of s.body) story.appendChild(el('p', null, p));
+    art.appendChild(story);
     return art;
   }
 
@@ -20,119 +24,149 @@
     root.appendChild(el('div', 'cadence-note', E.cadenceNote));
     root.appendChild(renderStory(E.frontPage.lead, 'lead'));
     root.appendChild(renderStory(E.frontPage.routine));
-    root.appendChild(el('h3', 'section-head', 'Notebook — ' + E.notebook.byline));
-    const nb = el('div');
-    for (const p of E.notebook.body) nb.appendChild(el('p', null, p));
+
+    const nb = el('div', 'panel');
+    nb.appendChild(el('h2', null, 'Notebook <span class="label">' + E.notebook.byline + '</span>'));
+    const nbStory = el('div', 'story');
+    for (const p of E.notebook.body) nbStory.appendChild(el('p', null, p));
+    nb.appendChild(nbStory);
     root.appendChild(nb);
-    root.appendChild(el('h3', 'section-head', 'Column — ' + E.column.byline));
-    const col = el('div');
-    col.appendChild(el('h2', null, E.column.headline));
-    for (const p of E.column.body) col.appendChild(el('p', null, p));
+
+    const col = el('div', 'panel');
+    col.appendChild(el('h2', null, 'Column <span class="label">' + E.column.byline + '</span>'));
+    col.appendChild(el('h1', 'hed', E.column.headline));
+    const colStory = el('div', 'story');
+    for (const p of E.column.body) colStory.appendChild(el('p', null, p));
+    col.appendChild(colStory);
     root.appendChild(col);
     return root;
   }
 
   function renderRankings() {
-    const root = el('div');
-    root.appendChild(el('h2', null, 'The Fairbanks 30'));
-    root.appendChild(el('div', 'rankings-note', E.fairbanks30.note + ' — By ' + E.fairbanks30.byline));
+    const panel = el('div', 'panel');
+    panel.appendChild(el('h2', null, 'The Fairbanks 30 <span class="label">' + E.fairbanks30.byline + '</span>'));
+    panel.appendChild(el('p', 'note', E.fairbanks30.note));
     for (const t of E.fairbanks30.teams) {
-      const row = el('div', 'rank-row');
-      row.appendChild(el('div', 'rank', String(t.rank)));
-      row.appendChild(el('div', 'team-name', t.team));
-      row.appendChild(el('div', 'record', t.record));
-      row.appendChild(el('div', 'blurb', t.blurb));
-      root.appendChild(row);
+      const row = el('div', 'mvline');
+      row.appendChild(el('span', 'n', String(t.rank)));
+      const who = el('div', 'who');
+      who.appendChild(el('b', null, t.team + ' <span class="rec" style="margin-left:8px">' + t.record + '</span>'));
+      who.appendChild(el('p', null, t.blurb));
+      row.appendChild(who);
+      panel.appendChild(row);
     }
-    return root;
+    return panel;
   }
 
   function renderLines(lines) {
-    const box = el('div', 'transcript');
+    const ul = el('ul', 'feed');
     for (const l of lines) {
-      const d = el('div', 'line');
-      d.appendChild(el('span', 'speaker', l.speaker + ':'));
-      d.appendChild(document.createTextNode(l.text));
-      box.appendChild(d);
+      const li = el('li');
+      li.appendChild(el('div', 'avatar', l.speaker.slice(0, 2)));
+      const body = el('div');
+      body.appendChild(el('div', 'who', l.speaker));
+      body.appendChild(el('p', null, l.text));
+      li.appendChild(body);
+      ul.appendChild(li);
     }
-    return box;
+    return ul;
   }
 
   function renderChat(msgs) {
     const box = el('div', 'chat-box');
-    for (const m of msgs) box.appendChild(el('div', null, '> ' + m));
+    for (const m of msgs) box.appendChild(el('div', null, '&gt; ' + m));
     return box;
   }
 
   function renderRebuttal() {
-    const root = el('div');
-    root.appendChild(el('h2', null, E.shows.rebuttal.title));
-    root.appendChild(el('p', 'dek', E.shows.rebuttal.subtitle));
-    root.appendChild(el('div', 'byline', E.shows.rebuttal.cast));
-    root.appendChild(renderLines(E.shows.rebuttal.lines));
-    return root;
+    const panel = el('div', 'panel');
+    panel.appendChild(el('h2', null, E.shows.rebuttal.title + ' <span class="label">' + E.shows.rebuttal.cast + '</span>'));
+    panel.appendChild(el('p', 'dek', E.shows.rebuttal.subtitle));
+    panel.appendChild(renderLines(E.shows.rebuttal.lines));
+    return panel;
   }
 
   function renderNightShift() {
     const ns = E.shows.nightShift;
-    const root = el('div');
-    root.appendChild(el('h2', null, ns.title));
-    root.appendChild(el('p', 'dek', ns.subtitle));
-    root.appendChild(el('div', 'byline', ns.cast));
-    root.appendChild(renderLines(ns.lines));
-    return root;
+    const panel = el('div', 'panel');
+    panel.appendChild(el('h2', null, ns.title + ' <span class="label">' + ns.cast + '</span>'));
+    panel.appendChild(el('p', 'dek', ns.subtitle));
+    panel.appendChild(renderLines(ns.lines));
+    return panel;
   }
 
   function renderTenDay() {
     const td = E.shows.tenDay;
     const root = el('div');
-    root.appendChild(el('h2', null, td.title));
-    root.appendChild(el('div', 'byline', 'Host: ' + td.host));
-    root.appendChild(renderLines(td.open));
+    const open = el('div', 'panel');
+    open.appendChild(el('h1', 'hed', td.title));
+    open.appendChild(el('div', 'byline', 'Host: ' + td.host));
+    open.appendChild(renderLines(td.open));
+    root.appendChild(open);
+
     for (const g of td.guests) {
-      root.appendChild(el('h3', 'section-head', g.name + ' — "' + g.nickname + '" — ' + g.team));
-      root.appendChild(renderLines(g.lines));
-      root.appendChild(renderChat(g.chat));
+      const panel = el('div', 'panel');
+      panel.appendChild(el('h2', null, g.name + ' &ldquo;' + g.nickname + '&rdquo; <span class="label">' + g.team + '</span>'));
+      panel.appendChild(renderLines(g.lines));
+      panel.appendChild(renderChat(g.chat));
+      root.appendChild(panel);
     }
-    root.appendChild(el('h3', 'section-head', 'Program segment: ' + td.programSegment.name));
-    root.appendChild(renderLines(td.programSegment.lines));
-    root.appendChild(renderChat(td.programSegment.chat));
-    root.appendChild(el('h3', 'section-head', 'Clips'));
+
+    const prog = el('div', 'panel');
+    prog.appendChild(el('h2', null, 'Program segment: ' + td.programSegment.name));
+    prog.appendChild(renderLines(td.programSegment.lines));
+    prog.appendChild(renderChat(td.programSegment.chat));
+    root.appendChild(prog);
+
+    const clips = el('div', 'panel');
+    clips.appendChild(el('h2', null, 'Clips'));
     for (const c of td.clips) {
-      const card = el('div', 'clip-card');
-      card.appendChild(el('div', null, '<strong>' + c.title + '</strong> — ' + c.desc));
-      card.appendChild(el('div', 'views', c.views + ' views'));
-      root.appendChild(card);
+      const row = el('div', 'leader');
+      const who = el('div', 'who');
+      who.appendChild(el('b', null, c.title));
+      who.appendChild(el('span', null, c.desc));
+      row.appendChild(who);
+      row.appendChild(el('div', 'v', c.views + '<small>views</small>'));
+      clips.appendChild(row);
     }
-    root.appendChild(el('h3', 'section-head', 'Locks'));
-    root.appendChild(el('p', 'lock-note', td.locks.note));
-    root.appendChild(el('h3', 'section-head', 'Calls'));
+    root.appendChild(clips);
+
+    const locks = el('div', 'panel');
+    locks.appendChild(el('h2', null, 'Locks'));
+    locks.appendChild(el('p', 'note', td.locks.note));
+    root.appendChild(locks);
+
+    const calls = el('div', 'panel');
+    calls.appendChild(el('h2', null, 'Calls'));
     for (const c of td.calls) {
-      root.appendChild(el('div', 'byline', c.caller));
-      root.appendChild(renderLines(c.lines));
-      root.appendChild(el('div', 'call-outcome', c.outcome === 'hungup' ? '[dial tone — crew laughing]' : c.outcome === 'happy' ? '[call ends happy]' : '[call ends politely]'));
+      calls.appendChild(el('div', 'byline', c.caller));
+      calls.appendChild(renderLines(c.lines));
+      calls.appendChild(el('p', 'note', c.outcome === 'hungup' ? '[dial tone — crew laughing]' : c.outcome === 'happy' ? '[call ends happy]' : '[call ends politely]'));
     }
-    root.appendChild(el('h3', 'section-head', 'Signoff'));
-    root.appendChild(renderLines([td.signoff]));
+    root.appendChild(calls);
+
+    const signoff = el('div', 'panel');
+    signoff.appendChild(renderLines([td.signoff]));
+    root.appendChild(signoff);
     return root;
   }
 
   function renderRyanSegment() {
     const rs = E.shows.ryanSegment;
-    const root = el('div');
-    root.appendChild(el('h2', null, rs.title));
+    const root = el('div', 'panel');
+    root.appendChild(el('h1', 'hed', rs.title));
     root.appendChild(renderLines([rs.intro]));
     for (const qa of rs.qas) {
       const block = el('div', 'qa-block');
-      block.appendChild(el('div', 'qa-label', qa.label));
+      block.appendChild(el('div', 'label', qa.label));
       block.appendChild(el('div', 'qa-q', 'JACE: ' + qa.q));
       block.appendChild(el('div', 'qa-a', 'RYAN: “' + qa.a + '”'));
       root.appendChild(block);
     }
-    root.appendChild(el('p', 'lock-note', rs.rapidFireNote));
+    root.appendChild(el('p', 'note', rs.rapidFireNote));
     root.appendChild(renderLines(rs.reaction));
     root.appendChild(renderChat(rs.chat));
-    root.appendChild(el('p', null, '<strong>Clipped:</strong> “' + rs.clip + '”'));
+    root.appendChild(el('p', 'dek', '<b>Clipped:</b> “' + rs.clip + '”'));
     root.appendChild(renderLines([rs.outro]));
     return root;
   }
@@ -165,12 +199,11 @@
   }
 
   function renderStorylines() {
-    const root = el('div');
     const s = E.storylines.friendVsFlemings;
-    const card = el('div', 'eyebrow-card');
-    card.appendChild(el('div', 'eyebrow', 'RIVAL ROOKIES &middot; CHA AT ATL &middot; OCT 23'));
-    card.appendChild(el('h2', null, s.title));
-    card.appendChild(el('p', null, s.intro));
+    const panel = el('div', 'panel');
+    panel.appendChild(el('div', 'kicker', 'RIVAL ROOKIES &middot; CHA AT ATL &middot; OCT 23'));
+    panel.appendChild(el('h1', 'hed', s.title));
+    panel.appendChild(el('p', 'dek', s.intro));
     const grid = el('div', 'stat-grid');
     for (const r of s.rows) {
       const box = el('div', 'stat-box');
@@ -178,20 +211,18 @@
       box.appendChild(el('div', 'value', r.line));
       grid.appendChild(box);
     }
-    card.appendChild(grid);
-    card.appendChild(el('p', 'dek', s.note));
-    root.appendChild(card);
-    return root;
+    panel.appendChild(grid);
+    panel.appendChild(el('p', 'note', s.note));
+    return panel;
   }
 
   function renderLore() {
     const root = el('div');
     for (const c of E.lore) {
-      const card = el('div', 'lore-card');
-      card.appendChild(el('h3', null, c.name));
-      card.appendChild(el('div', 'role', c.role));
-      card.appendChild(el('p', null, c.body));
-      root.appendChild(card);
+      const panel = el('div', 'panel');
+      panel.appendChild(el('h2', null, c.name + ' <span class="label">' + c.role + '</span>'));
+      panel.appendChild(el('div', 'story', `<p>${c.body}</p>`));
+      root.appendChild(panel);
     }
     return root;
   }
@@ -205,28 +236,16 @@
   ];
 
   function renderTicker() {
-    const strip = $('.ticker-strip');
+    const strip = $('.strip-scroll');
     for (const g of E.ticker) {
-      const card = el('div', 'ticker-game');
+      const card = el('div', 'sg' + (g.away === 'CHA' || g.home === 'CHA' ? ' mine' : ''));
       const awayWin = g.awayPts > g.homePts;
-      card.appendChild(el('div', 'row' + (awayWin ? ' win' : ''), `<span>${g.away}</span><span>${g.awayPts}</span>`));
-      card.appendChild(el('div', 'row' + (!awayWin ? ' win' : ''), `<span>${g.home}</span><span>${g.homePts}</span>`));
-      card.appendChild(el('div', 'final', g.note ? 'FINAL/' + g.note : 'FINAL'));
+      card.appendChild(el('div', 't' + (awayWin ? ' w' : ''), `<span class="chip">${g.away}</span>${g.away}`));
+      card.appendChild(el('div', 's' + (awayWin ? ' w' : ''), String(g.awayPts)));
+      card.appendChild(el('div', 't' + (!awayWin ? ' w' : ''), `<span class="chip">${g.home}</span>${g.home}`));
+      card.appendChild(el('div', 's' + (!awayWin ? ' w' : ''), String(g.homePts)));
+      card.appendChild(el('div', 'st', g.note ? 'FINAL/' + g.note : 'FINAL'));
       strip.appendChild(card);
-    }
-  }
-
-  function renderStaffRail() {
-    const rail = $('aside.staff-rail');
-    for (const p of E.staff) {
-      const wrap = el('div');
-      const av = el('div', 'avatar', p.initials);
-      av.style.background = p.color;
-      av.title = p.name;
-      if (p.badge) av.appendChild(el('div', 'badge', String(p.badge)));
-      wrap.appendChild(av);
-      wrap.appendChild(el('div', 'avatar-label', p.name.split(' ')[0]));
-      rail.appendChild(wrap);
     }
   }
 
@@ -240,27 +259,27 @@
 
   function init() {
     renderTicker();
-    renderStaffRail();
     initDarkToggle();
     const nav = $('nav.tabs');
     const main = $('main');
     const panels = {};
     for (const [name, render] of TABS) {
       const btn = el('button', '', name);
-      const panel = el('div', 'panel');
+      const panel = el('div', 'panel-wrap');
+      panel.style.display = 'none';
       panel.appendChild(render());
       panels[name] = panel;
       main.appendChild(panel);
       btn.onclick = () => {
         nav.querySelectorAll('button').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
-        Object.values(panels).forEach((p) => p.classList.remove('active'));
-        panel.classList.add('active');
+        Object.values(panels).forEach((p) => { p.style.display = 'none'; });
+        panel.style.display = 'block';
       };
       nav.appendChild(btn);
     }
     nav.querySelector('button').classList.add('active');
-    Object.values(panels)[0].classList.add('active');
+    Object.values(panels)[0].style.display = 'block';
   }
 
   document.addEventListener('DOMContentLoaded', init);

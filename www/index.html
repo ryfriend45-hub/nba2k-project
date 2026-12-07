@@ -1,36 +1,34 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Box Score</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="ticker-bar">
-    <div class="ticker-label">SCORES<br><span>OCT 20&ndash;23</span></div>
-    <div class="ticker-strip"></div>
+  <div class="strip">
+    <div class="strip-inner">
+      <div class="strip-label"><b>Scores</b><span class="note" style="margin:0">Oct 20&ndash;23</span></div>
+      <div class="strip-scroll"></div>
+    </div>
   </div>
 
-  <header class="topbar">
-    <div class="wordmark">THE <span class="accent">BOX</span><span class="accent2">SCORE</span></div>
-    <div class="context-row">
-      <select class="edition-picker" disabled>
-        <option>Edition 1 &middot; Oct 20&ndash;23, 2026</option>
-      </select>
-      <button class="chip" disabled title="More editions land here once edition 2 ships">Papers</button>
-      <button class="chip" id="rewriteBtn" disabled title="Not wired up yet">Rewrite</button>
-      <button class="chip" id="darkToggle">Light</button>
-      <button class="chip" disabled>Settings</button>
+  <header class="top">
+    <div class="wrap top-row">
+      <h1 class="brand">THE <span>BOX SCORE</span></h1>
+      <div class="tools">
+        <select class="picker" disabled><option>Edition 1 &middot; Oct 20&ndash;23, 2026</option></select>
+        <button class="btn quiet" disabled title="More editions land here once edition 2 ships">Papers</button>
+        <button class="btn quiet" id="darkToggle">Light</button>
+      </div>
+      <nav class="tabs"></nav>
     </div>
   </header>
 
-  <nav class="tabs"></nav>
-
-  <div class="layout">
-    <main></main>
-    <aside class="staff-rail"></aside>
-  </div>
+  <main class="wrap"></main>
 
   <script src="content/edition-001.js"></script>
   <script src="app.js"></script>
