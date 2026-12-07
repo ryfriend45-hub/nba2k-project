@@ -3,6 +3,9 @@
 // model) misses things; the fact gate (code) is what makes the paper trustworthy."
 // A writer (model or human) emits structured claims alongside the prose; this module
 // never parses the prose itself. Unknown claim types fail closed.
+//
+// Claim types: final, statline, shootingSplit, tripleDouble, plusMinus, overtimeGame,
+// record, streak, gamesBack, quarterScore, teamStat.
 import { standings, CONFERENCE } from '../ingest/sigil.js';
 
 const pass = (claim) => ({ claim, ok: true });
@@ -95,6 +98,23 @@ const CHECKS = {
     const row = findTeam(standingsAsOf(archive, c.season, c.asOf), c.team);
     if (!row) return fail(c, `no games for ${c.team} in ${c.season} through ${c.asOf}`);
     return Math.abs(row.gb - c.value) < 0.05 ? pass(c) : fail(c, `archive has GB ${row.gb}, not ${c.value}`);
+  },
+
+  quarterScore(archive, c) {
+    const g = archive.one('SELECT away_quarters, home_quarters FROM games WHERE game_id = ?', [c.gameId]);
+    if (!g) return fail(c, `no game ${c.gameId} in the archive`);
+    const quarters = JSON.parse(c.side === 'away' ? g.away_quarters : g.home_quarters);
+    const got = quarters[c.quarter - 1];
+    return got === c.points ? pass(c) : fail(c, `archive has ${got} in Q${c.quarter} (${c.side}), not ${c.points}`);
+  },
+
+  teamStat(archive, c) {
+    const g = archive.one('SELECT team_stats FROM games WHERE game_id = ?', [c.gameId]);
+    if (!g) return fail(c, `no game ${c.gameId} in the archive`);
+    const stats = JSON.parse(g.team_stats ?? '{}');
+    const key = `${c.side === 'away' ? 'Away' : 'Home'} ${c.stat}`;
+    const got = Number(stats[key]);
+    return got === c.value ? pass(c) : fail(c, `archive has ${key} = ${got}, not ${c.value}`);
   },
 };
 

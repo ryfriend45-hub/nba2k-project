@@ -87,6 +87,34 @@ test('games back: two tied teams with no real conference are both 0 back of each
   a.close();
 });
 
+test('quarter score: checks a specific quarter from the stored away/home_quarters arrays', async () => {
+  const a = await archiveTwoGames();
+  assert.equal(verifyClaims(a, [{ type: 'quarterScore', gameId: 'G1', side: 'home', quarter: 1, points: 3 }]).ok, true);
+  const bad = verifyClaims(a, [{ type: 'quarterScore', gameId: 'G1', side: 'home', quarter: 1, points: 99 }]);
+  assert.equal(bad.ok, false);
+  assert.match(bad.results[0].reason, /not 99/);
+  a.close();
+});
+
+test('team stat: reads a value out of the stored team_stats JSON', async () => {
+  const head = 'Game,Season,Date,Tip-off,Stage,NBA Cup,Away Tm,Away Team,Away PTS,Home Tm,Home Team,Home PTS,OT,' +
+    'Away Q1,Away Q2,Away Q3,Away Q4,Away OT PTS,Home Q1,Home Q2,Home Q3,Home Q4,Home OT PTS,Attendance,National TV,' +
+    'Away Bench points,Home Bench points';
+  const row = 'G1,2026-27,2026-10-20,7:00 PM,Regular season,,AAA,Alpha Owls,10,BBB,Beta Bears,12,0,' +
+    '2,3,2,3,0,3,3,3,3,0,15000,1,9,6';
+  const ex = await tmpDir('ex'), data = await tmpDir('data');
+  await fs.mkdir(ex, { recursive: true });
+  await fs.writeFile(path.join(ex, '2026-27_games.csv'), `${head}\n${row}\n`);
+  await fs.writeFile(path.join(ex, '2026-27_lines.csv'), await fs.readFile(path.join(fx, 'lines.csv'), 'utf8'));
+  await fs.writeFile(path.join(ex, 'players.json'), JSON.stringify({ format: 'sigil-2k27/players', players: [] }));
+  await syncLeague({ exportsDir: ex, dataDir: data });
+  const a = await openArchive(data);
+  assert.equal(verifyClaims(a, [{ type: 'teamStat', gameId: 'G1', side: 'home', stat: 'Bench points', value: 6 }]).ok, true);
+  assert.equal(verifyClaims(a, [{ type: 'teamStat', gameId: 'G1', side: 'away', stat: 'Bench points', value: 9 }]).ok, true);
+  assert.equal(verifyClaims(a, [{ type: 'teamStat', gameId: 'G1', side: 'home', stat: 'Bench points', value: 1 }]).ok, false);
+  a.close();
+});
+
 test('an unknown claim type fails closed instead of being silently skipped', async () => {
   const a = await archiveTwoGames();
   const r = verifyClaims(a, [{ type: 'madeUpClaim', value: 1 }]);
