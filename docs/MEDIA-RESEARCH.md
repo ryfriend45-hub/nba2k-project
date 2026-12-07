@@ -156,12 +156,14 @@ plays it straight, the straight man to Mabry), **Lukas Sorensen** (a stretch big
 Europe, dry humor, loves passing). Best nights, then **"Graveyard Shift"** (the week's
 ugliest box-score lines, named so it can be called back to week to week), bets.
 
-**Show 3: *The Ten-Day*** (streaming guest show, the Tanner Voss show for the NBA).
-Host **Jace Rudd**, who lasted one ten-day contract in the league and turned it into a
-show: loud, joyful, a crew of fans on set, nicknames for everyone, loses his mind over
-dunks and upsets. Opens reacting to the week's loudest thing before the guest segment.
-Your coach or a player comes on as a guest and is expected to push back on Jace, not
-just answer him; the poke, rapid fire, a bet.
+**Show 3: *The Ten-Day*** (streaming guest show, the direct NBA port of PressBox-for-
+CFB's Tanner Voss show — structure in section 8). Host **Jace Rudd**, who lasted one
+ten-day contract in the league and turned it into a show: loud, joyful, a crew of fans
+on set, nicknames for everyone, loses his mind over dunks and upsets, roasts that are
+affectionate. 3 league guests plus a short program segment every week (never Charles
+Lee), clips, locks against next week's slate, fan calls. Ryan Friend gets the special
+guest-appearance slot at big moments — Tanner Voss's coach format, ported to the
+owner's player instead of the coach, since the owner is the player here.
 
 ## 7. The team, the rival, and the local voices (owner, December 2026)
 
@@ -237,18 +239,71 @@ only). Confirms and sharpens what sections 2-3 already proposed.
   bit or callback, not a full reset) between best-nights, Graveyard Shift, and
   the bet.
 
-### *The Ten-Day*, specifically (Gil's Arena)
+### *The Ten-Day*, specifically — ported from Tanner Voss (CFB PressBox)
 
-- Shot on a basketball-themed home set, built every episode around **reacting
-  to the last night (or week)'s actual games**, with a rotating cast of guests
-  who **push back and argue with the host** rather than just agreeing — looser
-  and longer-form than a TV studio show. The host's own credibility (a real
-  NBA background, however short) is the thing that makes the loud opinions
-  land instead of reading as outsider hot-takery.
-- **Applied to *The Ten-Day*:** open each episode reacting to the single
-  loudest thing from the week (a game, a stat line, a trade) before the guest
-  segment, and let the guest (Ryan Friend or the owner's coach, when they're
-  on) push back on Jace rather than just answer his questions.
+**Supersedes the Gil's Arena note above.** *The Ten-Day* is the direct NBA port
+of PressBox-for-CFB's own Tanner Voss show, not a new design off real-world
+shows. Pulled straight from that project (`src/gen/desks.js` `DESKS.show`,
+`src/gen/showguides.js` `SHOW_GUIDE`, `src/pipeline.js` `showExtra()` /
+`prepareSitdown`/`answerSitdown`, December 2026). Gil's Arena still holds as a
+flavor echo (loud, host-credibility-from-having-played, guests who push back)
+but the structure below is the real spec to build from.
+
+**Jace Rudd's personality** (ported from Tanner Voss, lore cast id `hype`):
+loud, joyful, set packed with fans and a crew who get dragged into bits, a fan
+first — roasts are affectionate, not mean. Short turns, interruptions. He can
+exaggerate a number for a bit; a guest or the crew corrects it with the real
+one.
+
+**Weekly episode structure** (about the whole league and the week ahead):
+
+1. **Title:** loud, a bit dumb, memorable.
+2. **Open:** 4-8 lines of host/crew riffing, maybe a fake sponsor (never a
+   real brand).
+3. **4 guest segments:** 3 league guests (players/coaches from top-10 teams on
+   *The Fairbanks 30* and their next opponents, 10-14 lines each) + 1 short
+   program segment (4-6 lines — a Hornets player or a legend; **never Charles
+   Lee**, whose appearances stay in the press room, not this show). Each
+   segment's beats: big intro (nickname, one real number, a callback if
+   returning) → loose personal warm-up → **the poke** (Jace reads someone
+   else's take — Dorian's column, a rival coach's quote, a betting line — the
+   guest pushes back with a real number and a joke) → one hard question asked
+   once with a smile → the line that gets clipped. One segment per show gets
+   **rapid fire** (4-6 either-or); one gets **the bit** (an on-air bet). Each
+   segment carries 4-6 live-chat reaction lines.
+4. **Clips:** 5 best moments of the week, 2-5 lines word-for-word, a title, a
+   view count.
+5. **Locks:** 5 picks against next week's slate (max 1 on the Hornets), a
+   score plus the gut reason, sometimes fading the line — settled the
+   following week as Hit/Miss, the same ledger mechanic as the rest of the
+   paper's storylines.
+6. **Calls:** 3-4 fan callers ("Dave, Charlotte, Hornets fan"), 3-6 lines each
+   — one hot take, one gets hung up on (dial tone); a wrong caller stat is
+   corrected on the very next line, callers never get a result or record
+   wrong.
+7. **Signoff.**
+
+Rules: every result, record, rank or stat traces to the archive; no real media
+people or brands; Charles Lee never appears on the regular weekly show.
+
+**Ryan Friend's guest appearance** (ported from the coach's sitdown format —
+in the NBA version it's the owner's player, not the coach, who gets this
+slot): offered at big moments — season open, a nationally-televised or rival
+(Atlanta) game, a 40-point kind of night, the playoffs. Jace asks 6 questions
+in his own voice: a warm-up, the poke, the matchup (Kingston Flemings' numbers
+on an Atlanta week), the stakes, rapid fire, the bet. Each question has 3
+ready-answer tones (Confident, Fire back, Play it cool, Have fun with it) — or
+the owner's own words — or decline. Fact-checked. After Ryan answers, only the
+wrap gets written: a clip-style title, a 2-4 line intro, a short host/crew
+reaction, 6-10 chat messages, which answer gets clipped, the outro. **Ryan's
+words are never invented** — always his own answers, verbatim (shortening
+allowed) — this is the same rule the paper already uses everywhere else for
+him.
+
+**Length** (estimate, matching the CFB version's scale): league episode
+roughly 70-100 spoken lines, ~1,800-2,800 words, ~12-18 minutes read aloud.
+Ryan's guest segment: 6 Q&As plus ~10 wrap lines, ~3-5 minutes — built
+separately from the league episode, not folded into its runtime.
 
 ## Sources (formats only)
 

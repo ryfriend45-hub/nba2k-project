@@ -29,7 +29,8 @@ Draft for the owner to edit; nothing here is final.
 | MVP Ladder / Rookie Ladder | Nadia Brightwater | top 10, 1 sentence of case each | weekly from week 3 |
 | *The Rebuttal* transcript | Dana Whitlock, Rodney Albrecht, Simone Batiste, Nadia | 800-1,200 words | weekly |
 | *The Night Shift* transcript | Gil Ferraro, Mabry, Okonkwo, Sorensen | 800-1,000 words | weekly, after the week's biggest night |
-| *The Ten-Day* transcript | Jace Rudd | 600-900 words | as scheduled; guest-dependent |
+| *The Ten-Day* league episode | Jace Rudd | ~1,800-2,800 words (~70-100 lines) | weekly |
+| *The Ten-Day* guest segment (Ryan Friend) | Jace Rudd + Ryan | 6 Q&As + ~10 wrap lines, built separately from the league episode | big moments only |
 | Preview | Priya Sandoval | 200-300 words | marquee games only |
 | Season in Review / Finals / draft-lottery edition | full newsroom | 800-1,200 words | once per occasion |
 
