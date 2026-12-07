@@ -319,7 +319,21 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   }
   edition.notebook = await run('notebook', { facts: [stretchFacts, upcomingFacts], task: DESKS.notebook.task, schema: DESKS.notebook.schema(), maxTokens: DESKS.notebook.maxTokens });
   edition.column = await run('column', { facts: [stretchFacts, upcomingFacts], task: DESKS.column.task, schema: DESKS.column.schema(), maxTokens: DESKS.column.maxTokens });
-  edition.fairbanks30 = await run('fairbanks30', { facts: [leagueFacts], task: DESKS.fairbanks30.task, schema: DESKS.fairbanks30.schema(), maxTokens: DESKS.fairbanks30.maxTokens });
+  // The desk's task asks for each team's last-edition rank from LAST EDITION'S
+  // RANKS; this is that block. The board's movement arrows (PressBox's
+  // powerRankingsHtml move()) then come from the same data, never the model.
+  const prevBoard = previous?.fairbanks30?.teams?.length ? previous.fairbanks30.teams : null;
+  const lastRanks = prevBoard
+    ? `LAST EDITION'S RANKS (The Fairbanks 30)\n${prevBoard.map((t) => `${t.rank}. ${t.abbr} ${t.team}`).join('\n')}`
+    : "LAST EDITION'S RANKS\nNone: this is the first Fairbanks 30, so every team's lastRank is its own rank.";
+  edition.fairbanks30 = await run('fairbanks30', { facts: [leagueFacts, lastRanks], task: DESKS.fairbanks30.task, schema: DESKS.fairbanks30.schema(), maxTokens: DESKS.fairbanks30.maxTokens });
+  if (edition.fairbanks30?.teams) {
+    edition.fairbanks30.previous = !!prevBoard;
+    for (const t of edition.fairbanks30.teams) {
+      t.prev = prevBoard ? (prevBoard.find((x) => x.abbr === t.abbr)?.rank ?? null) : null;
+      t.lastRank = t.prev ?? t.rank; // the archive's own, over whatever the model wrote
+    }
+  }
   edition.shows.rebuttal = await run('rebuttal', { facts: [stretchFacts, leagueFacts], task: DESKS.rebuttal.task, schema: DESKS.rebuttal.schema(), maxTokens: DESKS.rebuttal.maxTokens });
   edition.shows.nightShift = await run('nightShift', { facts: [stretchFacts, leagueFacts], task: DESKS.nightShift.task, schema: DESKS.nightShift.schema(), maxTokens: DESKS.nightShift.maxTokens });
   edition.shows.tenDay = await run('tenDay', { facts: [leagueFacts, stretchFacts, upcomingFacts], task: DESKS.tenDay.task, schema: DESKS.tenDay.schema(), maxTokens: DESKS.tenDay.maxTokens });

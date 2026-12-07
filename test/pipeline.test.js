@@ -236,6 +236,8 @@ test('publishEdition: the whole pipeline runs end to end against a mocked model'
   assert.equal(edition.nextGame.team, 'CHA');
   assert.ok(edition.nextGame.opponent);
   assert.ok(edition.leaders.categories.pts.leaders.some((x) => x.name === 'Ann Invented'));
+  assert.equal(edition.fairbanks30.previous, false); // first board: no movement column
+  assert.ok(edition.fairbanks30.teams.every((t) => t.prev === null && t.lastRank === t.rank));
   assert.equal(edition.playerCard, null); // no Ryan Friend games and no roster snapshot passed in
   assert.deepEqual(edition.teamLeaders, []); // default team 'CHA' has no lines in this fixture
   assert.ok(usage.length > 0);
@@ -251,7 +253,8 @@ test('publishEdition: MVP/Rookie ladders start on the 3rd edition, and the focus
     archive: a, season: '2026-27', games, asOf, number: 3,
     config: { models: { main: 'claude-sonnet-5' }, focusPlayer: 'Ann Invented' },
     // The last edition's MVP board, to measure each name's move against (PressBox's lastWeekRank).
-    previous: { awards: { mvpLadder: { entries: [{ rank: 4, name: 'A placeholder line with no numbers in it.' }] } } },
+    previous: { awards: { mvpLadder: { entries: [{ rank: 4, name: 'A placeholder line with no numbers in it.' }] } },
+      fairbanks30: { teams: [{ rank: 7, abbr: 'A placeholder line with no numbers in it.', team: 'Placeholder' }] } },
   });
   setClientForTests(null);
   a.close();
@@ -261,6 +264,10 @@ test('publishEdition: MVP/Rookie ladders start on the 3rd edition, and the focus
   assert.equal(edition.awards.rookieLadder.entries[0].lastRank, null); // no previous rookie board: new to it
   assert.ok(edition.honors.length > 0); // default team CHA: the record book's Charlotte honors
   assert.equal(edition.seasonAwards, null);
+  // The Fairbanks 30's move comes from the last edition's board, not the model's lastRank.
+  assert.equal(edition.fairbanks30.previous, true);
+  assert.equal(edition.fairbanks30.teams[0].prev, 7);
+  assert.equal(edition.fairbanks30.teams[0].lastRank, 7);
   assert.equal(edition.awards.rookieLadder.entries.length, 10);
   assert.equal(edition.playerTracker.name, 'Ann Invented');
   assert.equal(edition.playerTracker.gamesPlayed, 4);

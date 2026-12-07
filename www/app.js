@@ -422,20 +422,28 @@
     return root;
   }
 
+  // The Fairbanks 30 - PressBox's powerRankingsHtml() (The Wire's power
+  // rankings): rank in the team's color, the move since the last board
+  // (src/pipeline.js sets prev from the last edition), chip, team, record and
+  // conference place (PressBox's AP rank), the columnist's line.
+  const lum = (hex) => {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex ?? ''); if (!m) return 0.5;
+    const [r, g, b] = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16) / 255);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const readableColor = (abbr) => { const { c1, c2 } = teamColors(abbr); return lum(c1) < 0.2 ? c2 : c1; };
+  const ordinal = (n) => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
   function renderRankings() {
-    const panel = el('div', 'panel');
-    panel.appendChild(el('h2', null, 'The Fairbanks 30 <span class="label">' + E.fairbanks30.byline + '</span>'));
-    panel.appendChild(el('p', 'note', E.fairbanks30.note));
-    for (const t of E.fairbanks30.teams) {
-      const row = el('div', 'mvline');
-      row.appendChild(el('span', 'n', String(t.rank)));
-      const who = el('div', 'who');
-      who.appendChild(el('b', null, (t.abbr ? teamChip(t.abbr) : '') + t.team + ' <span class="rec">' + t.record + '</span>'));
-      who.appendChild(el('p', null, t.blurb));
-      row.appendChild(who);
-      panel.appendChild(row);
-    }
-    return panel;
+    const pr = E.fairbanks30;
+    const sec = el('section', 'panel pr');
+    if (!pr?.teams?.length) { sec.innerHTML = '<h2>The Fairbanks 30</h2><p class="note">The power rankings run with every edition.</p>'; return sec; }
+    const place = new Map();
+    for (const [conf, rows] of Object.entries(E.standings ?? {})) rows.forEach((r, i) => place.set(r.abbr, { conf, n: i + 1, rec: `${r.w}-${r.l}` }));
+    const move = (t) => (!pr.previous ? '' : t.prev == null ? '<span class="mv new">New</span>' : t.prev > t.rank ? `<span class="mv up">▲${t.prev - t.rank}</span>` : t.prev < t.rank ? `<span class="mv down">▼${t.rank - t.prev}</span>` : '<span class="mv same">–</span>');
+    sec.innerHTML = `<h2>${esc(pr.byline)}'s power rankings<span class="label">All 30, not the standings</span></h2>
+    ${pr.note ? `<p class="dek" style="margin:4px 0 12px;font-size:17px">${esc(pr.note)}</p>` : ''}
+    <ol class="pr-list${pr.previous ? '' : ' first'}">${pr.teams.map((t) => { const p = place.get(t.abbr); return `<li style="--tc:${esc(readableColor(t.abbr))}"><span class="pr-n">${t.rank}</span><span class="pr-mv">${move(t)}</span>${teamChip(t.abbr)}<div class="pr-b"><b>${esc(t.team)}</b> <span class="muted">${esc(p?.rec ?? t.record ?? '')}${p ? ` · ${ordinal(p.n)} in the ${esc(p.conf)}` : ''}</span><p>${esc(t.blurb)}</p></div></li>`; }).join('')}</ol>`;
+    return sec;
   }
 
   function renderLines(lines) {
