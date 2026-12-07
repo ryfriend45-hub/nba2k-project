@@ -10,7 +10,7 @@
 import { generate } from './gen/claude.js';
 import { buildIndex, verifySection, cutSentences, houseStyle } from './gen/verify.js';
 import { DESKS } from './gen/desks.js';
-import { gameFacts, standingsLines, rookiesLine } from './gen/boxfacts.js';
+import { gameFacts, standingsLines, rookiesLine, upcomingLines, slateLines } from './gen/boxfacts.js';
 import { playerTracker } from './gen/tracker.js';
 import { standings, CONFERENCE } from './ingest/sigil.js';
 
@@ -227,6 +227,7 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   const model = config?.models?.main;
   const reports = {};
 
+  const team = config?.team ?? 'CHA';
   const gameIds = games.map((g) => g.id);
   const rawGames = archive.all(`SELECT * FROM games WHERE game_id IN (${gameIds.map(() => '?').join(',')})`, gameIds);
   const allLines = gameIds.length ? archive.all(`SELECT * FROM player_game_lines WHERE game_id IN (${gameIds.map(() => '?').join(',')})`, gameIds) : [];
@@ -238,6 +239,13 @@ export async function publishEdition({ archive, season, games, asOf, config, num
 
   const stretchFacts = [...rawGames.map((g) => gameFacts(g, linesFor(g.game_id), { depth: 5 })), standingsLines(archive.seasonGames(season), asOf)].join('\n\n');
   const marqueeFacts = marqueeRow ? gameFacts(marqueeRow, linesFor(marqueeRow.game_id), { depth: 0 }) : '';
+
+  // The team's next 3-4 games and the league's slate for those dates - so "next up"
+  // mentions in the notebook/column and The Ten-Day's locks pick against real
+  // scheduled games, never invented ones (docs/START-HERE.md "The schedule" section).
+  const nextGames = archive.upcoming(season, team, asOf, 4);
+  const nextSlate = archive.leagueSlate(season, [...new Set(nextGames.map((r) => r.date))]);
+  const upcomingFacts = [upcomingLines(team, nextGames), slateLines(nextSlate)].join('\n\n');
 
   const allSeasonRaw = archive.all('SELECT * FROM games WHERE season = ? AND date <= ? ORDER BY date DESC LIMIT 40', [season, asOf]);
   const allSeasonLines = allSeasonRaw.length ? archive.all(`SELECT * FROM player_game_lines WHERE game_id IN (${allSeasonRaw.map(() => '?').join(',')})`, allSeasonRaw.map((g) => g.game_id)) : [];
@@ -260,12 +268,12 @@ export async function publishEdition({ archive, season, games, asOf, config, num
     const routineFacts = routineRows.map((g) => gameFacts(g, linesFor(g.game_id), { depth: 3 })).join('\n\n');
     edition.frontPage.routine = await run('gameStoryRoutine', { facts: [routineFacts], task: DESKS.gameStory.task('routine'), schema: DESKS.gameStory.schema(), maxTokens: DESKS.gameStory.maxTokens });
   }
-  edition.notebook = await run('notebook', { facts: [stretchFacts], task: DESKS.notebook.task, schema: DESKS.notebook.schema(), maxTokens: DESKS.notebook.maxTokens });
-  edition.column = await run('column', { facts: [stretchFacts], task: DESKS.column.task, schema: DESKS.column.schema(), maxTokens: DESKS.column.maxTokens });
+  edition.notebook = await run('notebook', { facts: [stretchFacts, upcomingFacts], task: DESKS.notebook.task, schema: DESKS.notebook.schema(), maxTokens: DESKS.notebook.maxTokens });
+  edition.column = await run('column', { facts: [stretchFacts, upcomingFacts], task: DESKS.column.task, schema: DESKS.column.schema(), maxTokens: DESKS.column.maxTokens });
   edition.fairbanks30 = await run('fairbanks30', { facts: [leagueFacts], task: DESKS.fairbanks30.task, schema: DESKS.fairbanks30.schema(), maxTokens: DESKS.fairbanks30.maxTokens });
   edition.shows.rebuttal = await run('rebuttal', { facts: [stretchFacts, leagueFacts], task: DESKS.rebuttal.task, schema: DESKS.rebuttal.schema(), maxTokens: DESKS.rebuttal.maxTokens });
   edition.shows.nightShift = await run('nightShift', { facts: [stretchFacts, leagueFacts], task: DESKS.nightShift.task, schema: DESKS.nightShift.schema(), maxTokens: DESKS.nightShift.maxTokens });
-  edition.shows.tenDay = await run('tenDay', { facts: [leagueFacts, stretchFacts], task: DESKS.tenDay.task, schema: DESKS.tenDay.schema(), maxTokens: DESKS.tenDay.maxTokens });
+  edition.shows.tenDay = await run('tenDay', { facts: [leagueFacts, stretchFacts, upcomingFacts], task: DESKS.tenDay.task, schema: DESKS.tenDay.schema(), maxTokens: DESKS.tenDay.maxTokens });
   if (ryanAnswers.length) {
     const interviewFacts = `RYAN'S INTERVIEW ANSWERS (his own words - never invented, shortening allowed)\n${ryanAnswers.map((a, i) => `${i + 1}. ${a}`).join('\n')}`;
     edition.shows.ryanSegment = await run('tenDayRyan', { facts: [marqueeFacts, interviewFacts], task: DESKS.tenDayRyan.task, schema: DESKS.tenDayRyan.schema(), maxTokens: DESKS.tenDayRyan.maxTokens });
@@ -284,7 +292,6 @@ export async function publishEdition({ archive, season, games, asOf, config, num
 
   // Home-page dashboard data (PressBox's standingsCard/nextCard/leaderCards):
   // pure arithmetic over the archive, same as matchupContext/playerTracker.
-  const team = config?.team ?? 'CHA';
   edition.standings = standings(archive.seasonGames(season).filter((g) => g.date <= asOf), (abbr) => CONFERENCE[abbr] ?? 'League');
   edition.nextGame = nextGameContext(archive, season, team, asOf);
   edition.leaders = leagueLeaders(archive, season, asOf);

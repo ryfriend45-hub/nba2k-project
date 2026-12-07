@@ -36,7 +36,7 @@ Use only GAME FACTS below. The box score, final, and quarter line are exactly as
   // Notebook: rotation/injury notes plus one feature angle.
   notebook: {
     tier: 'main',
-    task: `Write the Notebook, as Theo Whitfield (second beat writer). ${CRAFT.notebook}\n\nUse only GAME FACTS / STRETCH FACTS below for any number. Injuries and rotation notes only as the archive actually gives them - if none are given, skip that item rather than inventing one.`,
+    task: `Write the Notebook, as Theo Whitfield (second beat writer). ${CRAFT.notebook}\n\nUse only GAME FACTS / STRETCH FACTS below for any number. Injuries and rotation notes only as the archive actually gives them - if none are given, skip that item rather than inventing one. A closing "what's next" line may name the team's next scheduled game from NEXT UP below (date and opponent only - it's a schedule, not a result, so never guess who wins).`,
     schema: () => obj({ byline: str('"Theo Whitfield"'), body: arr(str(), 'short paragraphs/items, 200-300 words total') }),
     maxTokens: 2000,
   },
@@ -44,7 +44,7 @@ Use only GAME FACTS below. The box score, final, and quarter line are exactly as
   // Column: the week's big opinion piece, Dorian Fairbanks.
   column: {
     tier: 'main',
-    task: `Write the Column, as Dorian Fairbanks (national columnist). ${CRAFT.column}\n\nUse only STRETCH FACTS / LEAGUE FACTS below for any number, record or result.`,
+    task: `Write the Column, as Dorian Fairbanks (national columnist). ${CRAFT.column}\n\nUse only STRETCH FACTS / LEAGUE FACTS below for any number, record or result. May look ahead to the team's next scheduled game from NEXT UP (date and opponent only, never a predicted score).`,
     schema: () => obj({ headline: str('under 90 characters'), byline: str('"Dorian Fairbanks"'), body: arr(str(), 'paragraphs, 400-600 words total') }),
     maxTokens: 2500,
   },
@@ -109,7 +109,7 @@ Use only GAME FACTS below. The box score, final, and quarter line are exactly as
   // The Ten-Day: streaming guest show, the league episode (not Ryan's segment).
   tenDay: {
     tier: 'main',
-    task: `Write this edition's episode of The Ten-Day, hosted by Jace Rudd. ${CRAFT.tenDay}\n\nFull structure (docs/MEDIA-RESEARCH.md section 8): a title, an open (4-8 lines), 3 league guest segments (10-14 lines each) plus 1 short program segment (4-6 lines, never Charles Lee), clips (5 moments, 2-5 lines each), locks (5 picks against the next stretch), calls (3-4 fan callers, 3-6 lines each), and a signoff. Every number any guest, caller or Jace himself states must come from LEAGUE FACTS / STRETCH FACTS - including anything Jace exaggerates for a bit, which a guest or the crew must correct with the real number on the next line.`,
+    task: `Write this edition's episode of The Ten-Day, hosted by Jace Rudd. ${CRAFT.tenDay}\n\nFull structure (docs/MEDIA-RESEARCH.md section 8): a title, an open (4-8 lines), 3 league guest segments (10-14 lines each) plus 1 short program segment (4-6 lines, never Charles Lee), clips (5 moments, 2-5 lines each), locks (5 picks against the next stretch), calls (3-4 fan callers, 3-6 lines each), and a signoff. Every number any guest, caller or Jace himself states must come from LEAGUE FACTS / STRETCH FACTS - including anything Jace exaggerates for a bit, which a guest or the crew must correct with the real number on the next line. The locks must pick against real games on NEXT STRETCH'S LEAGUE SLATE below - every matchup named is one that's actually scheduled, never invented.`,
     schema: () => obj({
       title: str(), host: str('"Jace Rudd"'),
       open: arr(lineSchema(), '4-8 lines'),

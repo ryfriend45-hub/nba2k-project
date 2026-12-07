@@ -103,13 +103,29 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     return true;
   }
 
+  // The team's whole scheduled season (teamSchedule: result where played, upcoming
+  // otherwise) plus the league's slate on the next game day - pure archive reads,
+  // no edition needed, so the Schedule tab works even before the first one is written.
+  async function buildSchedule(team) {
+    const a = await openArchive(dataDir());
+    try {
+      const season = a.one('SELECT season FROM syncs ORDER BY id DESC LIMIT 1')?.season;
+      if (!season) return null;
+      const games = a.teamSchedule(season, team);
+      const next = games.find((g) => !g.result);
+      return { team, season, games, nextDate: next?.date ?? null, nextDaySlate: next ? a.leagueSlate(season, [next.date]) : [] };
+    } finally { a.close(); }
+  }
+
   async function getState(editionNumber) {
-    if (demo) return { editions: [demo.edition.number ?? 1], current: demo.edition.number ?? 1, edition: demo.edition, hasExportsDir: false, hasApiKey: false, demo: true, status: { ...status } };
+    if (demo) return { editions: [demo.edition.number ?? 1], current: demo.edition.number ?? 1, edition: demo.edition, schedule: demo.edition.schedule ?? null, hasExportsDir: false, hasApiKey: false, demo: true, status: { ...status } };
     const numbers = listEditionNumbers();
     const n = editionNumber ?? numbers.at(-1) ?? null;
     const found = n ? readEdition(n) : null;
-    return { editions: numbers, current: n, edition: found?.edition ?? null, dateRange: found?.dateRange ?? null,
-      hasExportsDir: !!getConfig().exportsDir, hasApiKey: hasApiKey(), demo: false, status: { ...status } };
+    const cfg = getConfig();
+    const schedule = cfg.exportsDir ? await buildSchedule(cfg.team ?? 'CHA') : null;
+    return { editions: numbers, current: n, edition: found?.edition ?? null, dateRange: found?.dateRange ?? null, schedule,
+      hasExportsDir: !!cfg.exportsDir, hasApiKey: hasApiKey(), demo: false, status: { ...status } };
   }
 
   let watcher = null;

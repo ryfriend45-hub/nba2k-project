@@ -91,6 +91,37 @@ export function teamRecordLine(games, team, asOf) {
   return `${team}: no games recorded through ${asOf ?? 'now'}.`;
 }
 
+/** A team's next n scheduled games, schedule-only (date, opponent, home/away, national
+ *  TV, tentative) - grounds "next up" mentions in the notebook/column in a real game
+ *  instead of an invented one. Never a result: the schedule has none. */
+export function upcomingLines(team, rows) {
+  if (!rows.length) return `NEXT UP (schedule only, never a result)\nNo scheduled games found for ${team}.`;
+  const lines = [`NEXT UP (schedule only, never a result) - ${team}'s next ${rows.length} scheduled game(s):`];
+  for (const r of rows) {
+    const home = r.home === team;
+    const opp = home ? r.away_name : r.home_name;
+    const tv = JSON.parse(r.national_tv ?? '[]');
+    lines.push(`  ${r.date}: ${home ? 'vs' : 'at'} ${opp}${tv.length ? ` (${tv.join('/')})` : ''}${r.tentative ? ' - tentative' : ''}.`);
+  }
+  return lines.join('\n');
+}
+
+/** The league-wide slate (any team) for a set of dates - for The Ten-Day's locks,
+ *  which must pick against real upcoming games, never invented matchups. */
+export function slateLines(rows) {
+  if (!rows.length) return 'NEXT STRETCH\'S LEAGUE SLATE (schedule only, never a result)\nNo scheduled games found.';
+  const lines = ['NEXT STRETCH\'S LEAGUE SLATE (schedule only, never a result):'];
+  const byDate = Map.groupBy(rows, (r) => r.date);
+  for (const [date, games] of byDate) {
+    lines.push(`  ${date}:`);
+    for (const g of games) {
+      const tv = g.nationalTv ?? [];
+      lines.push(`    ${g.awayName} at ${g.homeName}${tv.length ? ` (${tv.join('/')})` : ''}${g.tentative ? ' - tentative' : ''}.`);
+    }
+  }
+  return lines.join('\n');
+}
+
 /** Who's eligible for the Rookie Ladder: players.draft_year matching this season's
  *  draft class who've actually logged a game by asOf - so the desk knows the field
  *  without having to infer it from LEAGUE FACTS' box scores itself. */

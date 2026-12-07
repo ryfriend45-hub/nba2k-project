@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createService } from '../src/core/service.js';
 import { setClientForTests } from '../src/gen/claude.js';
+import { openArchive } from '../src/archive.js';
 import { tmpDir, writeFourGameExport, fakeGenerator } from './helpers.js';
 
 function makeService(config, overrides = {}) {
@@ -49,6 +50,35 @@ test('service.run: syncs then writes an edition once there is one worth of games
   assert.ok(state.edition.frontPage.lead);
   assert.equal(state.edition.number, 1);
   assert.equal(state.hasExportsDir, true);
+  // AAA isn't on the real NBA schedule seed, so the block exists but is empty -
+  // the Schedule tab's shape is there even before any game's been seeded for it.
+  assert.deepEqual(state.schedule, { team: 'AAA', season: '2026-27', games: [], nextDate: null, nextDaySlate: [] });
+});
+
+test('service.getState: schedule block has a played game\'s real final, the next unplayed one, and that day\'s league slate', async () => {
+  const { exportsDir, dataDir } = await writeFourGameExport();
+  const { service } = makeService({ dataDir, exportsDir, team: 'AAA', models: { main: 'claude-sonnet-5' } });
+  setClientForTests(fakeGenerator());
+  await service.run();
+  setClientForTests(null);
+
+  const a = await openArchive(dataDir);
+  a.seedSchedule({ season: '2026-27', games: [
+    { date: '2026-10-20', away: { abbr: 'AAA', name: 'Alpha Owls' }, home: { abbr: 'BBB', name: 'Beta Bears' }, nationalTv: [], tentative: false },
+    { date: '2026-11-05', away: { abbr: 'AAA', name: 'Alpha Owls' }, home: { abbr: 'BBB', name: 'Beta Bears' }, nationalTv: [], tentative: false },
+    { date: '2026-11-05', away: { abbr: 'CCC', name: 'Gamma Giants' }, home: { abbr: 'BBB', name: 'Beta Bears' }, nationalTv: ['TNT'], tentative: false },
+  ] });
+  await a.save();
+  a.close();
+
+  const state = await service.getState();
+  assert.equal(state.schedule.games.length, 2);
+  assert.deepEqual(state.schedule.games[0].result, { gameId: 'G1', awayPts: 10, homePts: 12, overtimes: 0 });
+  assert.equal(state.schedule.games[1].result, null);
+  assert.equal(state.schedule.nextDate, '2026-11-05');
+  // Real NBA games auto-seeded by syncLeague fall on the same date too; check ours are there.
+  const invented = state.schedule.nextDaySlate.filter((g) => g.away === 'AAA' || g.away === 'CCC');
+  assert.deepEqual(invented.map((g) => `${g.away}@${g.home}`).sort(), ['AAA@BBB', 'CCC@BBB']);
 });
 
 test('service.run: not ready with too few games, and getState then has no editions', async () => {

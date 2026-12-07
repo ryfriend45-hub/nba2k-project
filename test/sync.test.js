@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { syncLeague, latestSnapshot } from '../src/sync.js';
 import { openArchive } from '../src/archive.js';
 import { readPlayers } from '../src/ingest/sigil.js';
-import { tmpDir, writeExport, player, season, playersDoc } from './helpers.js';
+import { tmpDir, writeExport, writeFourGameExport, player, season, playersDoc } from './helpers.js';
 
 const fx = path.join(import.meta.dirname, 'fixtures');
 const week1 = async (dir) => {
@@ -166,5 +166,43 @@ test('schedule check flags a game off the schedule and a firm game that never ha
   assert.deepEqual(c.unscheduled, ['2026-10-23 BBB@AAA']);
   assert.deepEqual(c.missing, ['2026-10-21 BBB@AAA'], 'the tentative Cup-window game is not reported missing');
   assert.equal(a.upcoming('2026-27', 'AAA', '2026-10-20').length, 2);
+  a.close();
+});
+
+test('teamSchedule: a played game shows its real final, an unplayed one shows as upcoming, a tentative one is marked', async () => {
+  const { exportsDir, dataDir } = await writeFourGameExport();
+  await syncLeague({ exportsDir, dataDir });
+  const a = await openArchive(dataDir);
+  // The real archived games (G1-G4) plus one unplayed game and one tentative one -
+  // none of this is real NBA data, same invented AAA/BBB/CCC teams as the archive.
+  a.seedSchedule({ season: '2026-27', games: [
+    { date: '2026-10-20', away: { abbr: 'AAA', name: 'Alpha Owls' }, home: { abbr: 'BBB', name: 'Beta Bears' }, nationalTv: [], tentative: false },
+    { date: '2026-10-22', away: { abbr: 'BBB', name: 'Beta Bears' }, home: { abbr: 'AAA', name: 'Alpha Owls' }, nationalTv: [], tentative: false },
+    { date: '2026-10-24', away: { abbr: 'AAA', name: 'Alpha Owls' }, home: { abbr: 'CCC', name: 'Gamma Giants' }, nationalTv: [], tentative: false },
+    { date: '2026-10-24', away: { abbr: 'BBB', name: 'Beta Bears' }, home: { abbr: 'DDD', name: 'Delta Ducks' }, nationalTv: ['TNT'], tentative: false },
+    { date: '2026-11-05', away: { abbr: 'AAA', name: 'Alpha Owls' }, home: { abbr: 'BBB', name: 'Beta Bears' }, nationalTv: [], tentative: false },
+    { date: '2026-12-08', away: { abbr: 'AAA', name: 'Alpha Owls' }, home: { abbr: 'BBB', name: 'Beta Bears' }, nationalTv: [], tentative: true },
+  ] });
+
+  const aaa = a.teamSchedule('2026-27', 'AAA');
+  assert.deepEqual(aaa.map((g) => g.date), ['2026-10-20', '2026-10-22', '2026-10-24', '2026-11-05', '2026-12-08']);
+  // G1: AAA 10 @ BBB 12 - played, real final.
+  assert.deepEqual(aaa[0].result, { gameId: 'G1', awayPts: 10, homePts: 12, overtimes: 0 });
+  // G2: BBB 9 @ AAA 11 (OT) - played, real final.
+  assert.deepEqual(aaa[1].result, { gameId: 'G2', awayPts: 9, homePts: 11, overtimes: 1 });
+  // G3: AAA 100 @ CCC 95 - played, real final.
+  assert.deepEqual(aaa[2].result, { gameId: 'G3', awayPts: 100, homePts: 95, overtimes: 0 });
+  // Nothing played yet on 2026-11-05: upcoming, not a result.
+  assert.equal(aaa[3].result, null);
+  // The Cup-window game is tentative and still unplayed.
+  assert.equal(aaa[4].tentative, true);
+  assert.equal(aaa[4].result, null);
+
+  // The league-wide slate for a date includes every team's game that day, not just
+  // AAA's - real NBA games auto-seeded by syncLeague included alongside it.
+  const slate = a.leagueSlate('2026-27', ['2026-10-24']);
+  assert.deepEqual(slate.filter((g) => g.away === 'AAA' || g.away === 'BBB').map((g) => `${g.away}@${g.home}`).sort(), ['AAA@CCC', 'BBB@DDD']);
+  assert.deepEqual(slate.find((g) => g.away === 'BBB').nationalTv, ['TNT']);
+  assert.deepEqual(a.leagueSlate('2026-27', []), []);
   a.close();
 });

@@ -8,6 +8,7 @@
 // (content/edition-001.js), clearly marked as a demo.
 (function () {
   let E = null;
+  let SCHED = null;
   let isDemo = true;
   const $ = (sel) => document.querySelector(sel);
   const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
@@ -364,6 +365,57 @@
     return root;
   }
 
+  // The Schedule tab: the team's whole scheduled season (real final where played,
+  // "Next up"/"Upcoming" otherwise) plus the league's slate on the next game day -
+  // not a PressBox tab (CFB has no such schedule), built on its existing .panel/
+  // table.t components per docs/START-HERE.md's open schedule-wiring task.
+  function renderSchedule() {
+    const root = el('div');
+    if (isDemo) root.appendChild(el('div', 'demo-badge', 'Sample edition — set your export folder in Settings for the real paper'));
+    const panel = el('div', 'panel');
+    if (!SCHED?.games?.length) {
+      panel.appendChild(el('h2', null, 'Schedule'));
+      panel.appendChild(el('p', 'note', 'No scheduled games found yet - sync your exports first.'));
+      root.appendChild(panel);
+      return root;
+    }
+    panel.appendChild(el('h2', null, `${SCHED.team} schedule <span class="label">${SCHED.season}</span>`));
+    const rows = SCHED.games.map((g) => {
+      const home = g.home === SCHED.team;
+      const oppAbbr = home ? g.away : g.home;
+      const oppName = home ? g.awayName : g.homeName;
+      const tv = g.nationalTv?.length ? ` <span class="muted">${g.nationalTv.join('/')}</span>` : '';
+      let right;
+      if (g.result) {
+        const mine = home ? g.result.homePts : g.result.awayPts;
+        const theirs = home ? g.result.awayPts : g.result.homePts;
+        right = `<b class="b">${mine > theirs ? 'W' : 'L'} ${mine}-${theirs}</b>${g.result.overtimes ? ' <span class="muted">OT</span>' : ''}`;
+      } else {
+        right = g.date === SCHED.nextDate ? '<span class="label">Next up</span>' : '<span class="muted">Upcoming</span>';
+      }
+      const mine = g.date === SCHED.nextDate ? ' me' : '';
+      return `<tr class="${mine}"><td class="muted">${g.date}</td><td>${home ? 'vs' : 'at'} <span class="tn">${teamChip(oppAbbr)}${oppName}</span>${tv}</td><td>${right}</td></tr>`;
+    }).join('');
+    const table = el('table', 't');
+    table.innerHTML = `<thead><tr><th>Date</th><th>Opponent</th><th>Result</th></tr></thead><tbody>${rows}</tbody>`;
+    panel.appendChild(table);
+    root.appendChild(panel);
+
+    if (SCHED.nextDaySlate?.length) {
+      const slate = el('div', 'panel');
+      slate.appendChild(el('h2', null, `League slate <span class="label">${SCHED.nextDate}</span>`));
+      const srows = SCHED.nextDaySlate.map((g) => {
+        const tv = g.nationalTv?.length ? ` <span class="muted">${g.nationalTv.join('/')}</span>` : '';
+        return `<tr><td><span class="tn">${teamChip(g.away)}${g.awayName}</span></td><td class="muted">at</td><td><span class="tn">${teamChip(g.home)}${g.homeName}</span>${tv}</td></tr>`;
+      }).join('');
+      const t2 = el('table', 't');
+      t2.innerHTML = `<tbody>${srows}</tbody>`;
+      slate.appendChild(t2);
+      root.appendChild(slate);
+    }
+    return root;
+  }
+
   function renderRankings() {
     const panel = el('div', 'panel');
     panel.appendChild(el('h2', null, 'The Fairbanks 30 <span class="label">' + E.fairbanks30.byline + '</span>'));
@@ -627,6 +679,7 @@
 
   const TABS = [
     ['Home', renderHome],
+    ['Schedule', renderSchedule],
     ['Rankings', renderRankings],
     ['Shows', renderShows],
     ['Storylines', renderStorylines],
@@ -843,6 +896,7 @@
     const reachable = !!window.boxscore || state !== null;
     isDemo = !state?.edition;
     E = state?.edition ? { ...state.edition, number: state.current ?? state.edition.number, dateRange: state.dateRange ?? state.edition.dateRange } : window.EDITION;
+    SCHED = state?.edition ? (state.schedule ?? null) : (window.EDITION.schedule ?? null);
 
     renderTicker();
     renderWriterRail();

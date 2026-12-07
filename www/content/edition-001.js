@@ -10,6 +10,35 @@ window.EDITION = {
   dateRange: 'October 20–23, 2026',
   cadenceNote: 'An edition runs every 3-4 Hornets games played, not a calendar week (docs/STYLE-GUIDE.md section 0). Edition 1 covers the Hornets’ first two games because that’s all that’s been played and synced so far.',
 
+  // The Hornets' real 2026-27 schedule (seeds/schedule-2026-27.json), the first two
+  // games joined to their real finals (the same two box scores as the ticker/hero
+  // above); everything after is upcoming, not invented - this is what
+  // service.getState's schedule block actually looks like, shown here for the demo.
+  schedule: {
+    team: 'CHA', season: '2026-27',
+    games: [
+      { date: '2026-10-21', away: 'CHA', home: 'BKN', awayName: 'Charlotte Hornets', homeName: 'Brooklyn Nets', tipoffUtc: '2026-10-21T23:30Z', nationalTv: [], tentative: false, result: { gameId: '202610210BKN', awayPts: 108, homePts: 115, overtimes: 0 } },
+      { date: '2026-10-23', away: 'ATL', home: 'CHA', awayName: 'Atlanta Hawks', homeName: 'Charlotte Hornets', tipoffUtc: '2026-10-23T23:00Z', nationalTv: [], tentative: false, result: { gameId: '202610230CHA', awayPts: 113, homePts: 118, overtimes: 1 } },
+      { date: '2026-10-24', away: 'MIA', home: 'CHA', awayName: 'Miami Heat', homeName: 'Charlotte Hornets', tipoffUtc: '2026-10-24T22:00Z', nationalTv: [], tentative: false, result: null },
+      { date: '2026-10-26', away: 'WAS', home: 'CHA', awayName: 'Washington Wizards', homeName: 'Charlotte Hornets', tipoffUtc: '2026-10-26T23:00Z', nationalTv: [], tentative: false, result: null },
+      { date: '2026-10-28', away: 'CHA', home: 'DET', awayName: 'Charlotte Hornets', homeName: 'Detroit Pistons', tipoffUtc: '2026-10-28T23:00Z', nationalTv: [], tentative: false, result: null },
+      { date: '2026-10-30', away: 'CHA', home: 'WAS', awayName: 'Charlotte Hornets', homeName: 'Washington Wizards', tipoffUtc: '2026-10-30T23:00Z', nationalTv: [], tentative: false, result: null },
+      { date: '2026-10-31', away: 'PHI', home: 'CHA', awayName: 'Philadelphia 76ers', homeName: 'Charlotte Hornets', tipoffUtc: '2026-10-31T22:00Z', nationalTv: ['NBA TV'], tentative: false, result: null },
+      { date: '2026-11-02', away: 'DET', home: 'CHA', awayName: 'Detroit Pistons', homeName: 'Charlotte Hornets', tipoffUtc: '2026-11-03T00:30Z', nationalTv: [], tentative: false, result: null },
+    ],
+    nextDate: '2026-10-24',
+    nextDaySlate: [
+      { date: '2026-10-24', away: 'MIA', home: 'CHA', awayName: 'Miami Heat', homeName: 'Charlotte Hornets', nationalTv: [], tentative: false },
+      { date: '2026-10-24', away: 'BKN', home: 'CLE', awayName: 'Brooklyn Nets', homeName: 'Cleveland Cavaliers', nationalTv: [], tentative: false },
+      { date: '2026-10-24', away: 'MIL', home: 'PHI', awayName: 'Milwaukee Bucks', homeName: 'Philadelphia 76ers', nationalTv: ['NBA TV'], tentative: false },
+      { date: '2026-10-24', away: 'WAS', home: 'CHI', awayName: 'Washington Wizards', homeName: 'Chicago Bulls', nationalTv: [], tentative: false },
+      { date: '2026-10-24', away: 'SA', home: 'DAL', awayName: 'San Antonio Spurs', homeName: 'Dallas Mavericks', nationalTv: [], tentative: false },
+      { date: '2026-10-24', away: 'HOU', home: 'ATL', awayName: 'Houston Rockets', homeName: 'Atlanta Hawks', nationalTv: [], tentative: false },
+      { date: '2026-10-24', away: 'NO', home: 'DEN', awayName: 'New Orleans Pelicans', homeName: 'Denver Nuggets', nationalTv: [], tentative: false },
+      { date: '2026-10-24', away: 'GS', home: 'PHX', awayName: 'Golden State Warriors', homeName: 'Phoenix Suns', nationalTv: ['NBA TV'], tentative: false },
+    ],
+  },
+
   // Every score below is one already checked by src/gen/verify-edition-001.js.
   ticker: [
     { away: 'ATL', awayPts: 113, home: 'CHA', homePts: 118, note: 'OT' },

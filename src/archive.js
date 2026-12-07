@@ -177,6 +177,33 @@ export async function openArchive(dir) {
       return all(`SELECT date, away, home, away_name, home_name, tipoff_utc, national_tv, tentative FROM schedule
                   WHERE season = ? AND (away = ? OR home = ?) AND date > ? ORDER BY date LIMIT ?`, [season, team, team, after, n]);
     },
+    /** A team's whole scheduled season, each game joined to its final where it's been
+     *  played (by date+matchup, since the schedule has no game id). Powers the
+     *  Schedule tab: every game in date order, result or upcoming. */
+    teamSchedule(season, team) {
+      const sched = all(`SELECT date, away, home, away_name, home_name, tipoff_utc, national_tv, tentative FROM schedule
+                  WHERE season = ? AND (away = ? OR home = ?) ORDER BY date`, [season, team, team]);
+      const played = all('SELECT game_id, date, away, home, away_pts, home_pts, overtimes FROM games WHERE season = ?', [season]);
+      const key = (d, a, h) => `${d} ${a}@${h}`;
+      const byKey = new Map(played.map((g) => [key(g.date, g.away, g.home), g]));
+      return sched.map((g) => {
+        const final = byKey.get(key(g.date, g.away, g.home));
+        return {
+          date: g.date, away: g.away, home: g.home, awayName: g.away_name, homeName: g.home_name,
+          tipoffUtc: g.tipoff_utc, nationalTv: JSON.parse(g.national_tv ?? '[]'), tentative: !!g.tentative,
+          result: final ? { gameId: final.game_id, awayPts: final.away_pts, homePts: final.home_pts, overtimes: final.overtimes } : null,
+        };
+      });
+    },
+    /** Every scheduled game (any team) on a set of dates - the league's slate for a
+     *  team's next stretch, grounding The Ten-Day's locks in real upcoming games. */
+    leagueSlate(season, dates) {
+      if (!dates.length) return [];
+      return all(`SELECT date, away, home, away_name, home_name, tipoff_utc, national_tv, tentative FROM schedule
+                  WHERE season = ? AND date IN (${dates.map(() => '?').join(',')}) ORDER BY date, tipoff_utc`, [season, ...dates])
+        .map((g) => ({ date: g.date, away: g.away, home: g.home, awayName: g.away_name, homeName: g.home_name,
+          nationalTv: JSON.parse(g.national_tv ?? '[]'), tentative: !!g.tentative }));
+    },
     /** Every archived game of a season, in the shape readGames gives. */
     seasonGames(season) {
       return all('SELECT * FROM games WHERE season = ? ORDER BY date, game_id', [season]).map((r) => ({
