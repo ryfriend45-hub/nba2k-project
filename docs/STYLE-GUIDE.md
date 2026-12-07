@@ -3,6 +3,17 @@
 Adapts PressBox's `gen/style.js` / `gen/craft.js` for basketball (handoff, section 3).
 Draft for the owner to edit; nothing here is final.
 
+## 0. Cadence (revised December 2026)
+
+An edition is triggered **every 3-4 Hornets games played**, not a calendar week.
+CFB's weekly cadence doesn't fit the NBA's faster pace — the Hornets average
+about 3.15 games a week over an 82-game season, so this usually lands close to
+"weekly" anyway, but it stays anchored to what's actually happened instead of
+the calendar: it won't force an edition during a light week (All-Star break,
+an early-season bye) and won't cram too much into one during a heavy one (a
+back-to-back-laden stretch). Supersedes the "a paper a week" decision in
+`HANDOFF.md` section 1. Every "weekly" below means "every edition."
+
 ## 1. Shared voice rules (apply to every piece)
 
 - Plain, modern sports-media sentences. No parody, no purple prose. Short paragraphs.
@@ -22,14 +33,14 @@ Draft for the owner to edit; nothing here is final.
 | Piece | Who | Length | Cadence |
 |---|---|---|---|
 | Front-page game story (marquee) | Priya Sandoval | 500-700 words | marquee games only |
-| Front-page game story (routine) | Priya Sandoval | 250-350 words | folded into the weekly paper |
-| Notebook | Theo Whitfield | 200-300 words | weekly: rotation/injury notes + one feature angle |
-| Column | Dorian Fairbanks | 400-600 words | weekly |
-| The Fairbanks 30 (power rankings) | Dorian Fairbanks | 1-2 sentences x 30 teams + movement arrows | weekly |
-| MVP Ladder / Rookie Ladder | Nadia Brightwater | top 10, 1 sentence of case each | weekly from week 3 |
-| *The Rebuttal* transcript | Dana Whitlock, Rodney Albrecht, Simone Batiste, Nadia | 800-1,200 words | weekly |
-| *The Night Shift* transcript | Gil Ferraro, Mabry, Okonkwo, Sorensen | 800-1,000 words | weekly, after the week's biggest night |
-| *The Ten-Day* league episode | Jace Rudd | ~1,800-2,800 words (~70-100 lines) | weekly |
+| Front-page game story (routine) | Priya Sandoval | 250-350 words | folded into the edition |
+| Notebook | Theo Whitfield | 200-300 words | every edition: rotation/injury notes + one feature angle |
+| Column | Dorian Fairbanks | 400-600 words | every edition |
+| The Fairbanks 30 (power rankings) | Dorian Fairbanks | 1-2 sentences x 30 teams + movement arrows | every edition |
+| MVP Ladder / Rookie Ladder | Nadia Brightwater | top 10, 1 sentence of case each | every edition from the 3rd on |
+| *The Rebuttal* transcript | Dana Whitlock, Rodney Albrecht, Simone Batiste, Nadia | 800-1,200 words | every edition |
+| *The Night Shift* transcript | Gil Ferraro, Mabry, Okonkwo, Sorensen | 800-1,000 words | every edition, after the stretch's biggest night |
+| *The Ten-Day* league episode | Jace Rudd | ~1,800-2,800 words (~70-100 lines) | every edition |
 | *The Ten-Day* guest segment (Ryan Friend) | Jace Rudd + Ryan | 6 Q&As + ~10 wrap lines, built separately from the league episode | big moments only |
 | Preview | Priya Sandoval | 200-300 words | marquee games only |
 | Season in Review / Finals / draft-lottery edition | full newsroom | 800-1,200 words | once per occasion |
@@ -59,7 +70,7 @@ these categories must trace to an archived fact or it's cut:
 ## 5. Continuity
 
 - Canon carries forward a season; nothing written sees canon from its own future
-  (handoff rule 6). A storyline resolves, goes quiet, or carries into next week by
+  (handoff rule 6). A storyline resolves, goes quiet, or carries into the next edition by
   what the writers were actually given.
 - Backstories (`docs/BACKSTORIES.md`) are canon once approved: later pieces should
   be consistent with them, not re-invent a character's history.

@@ -52,17 +52,18 @@ takes are logged and settled later as receipts, and every line passes the fact g
 
 ## 3. Proposed newsroom
 
-Grouped by what they produce. The cadence is the owner's: a paper a week, with a
-postgame package only for marquee games.
+Grouped by what they produce. The cadence (revised December 2026, `docs/STYLE-GUIDE.md`
+section 0): an edition every 3-4 Hornets games, not a calendar week, with a postgame
+package only for marquee games. "Every week" below means "every edition."
 
 ### The paper
 
-| Voice (placeholder) | Role | Every week | Big moments |
+| Voice (placeholder) | Role | Every edition | Big moments |
 |---|---|---|---|
-| **Beat writer** (lead) | covers the owner's team | front page: the week's games, the press conference, the storylines | marquee postgame story, playoff series, draft night |
+| **Beat writer** (lead) | covers the owner's team | front page: the stretch's games, the press conference, the storylines | marquee postgame story, playoff series, draft night |
 | **Second beat writer** | the same team, notes and features | *Notebook*: rotation, minutes, injuries (as the data gives them), a player feature | the deadline from inside the building |
-| **National columnist** | the league's big picture | the column, and **Power Rankings** (1-30, movement, record, net rating from the box scores, last week, next week) | All-Star, deadline, season in review |
-| **Analytics writer** | numbers | the **MVP Ladder** and **Rookie Ladder** (top 10, weekly, from week 3) | awards picks with the case for each |
+| **National columnist** | the league's big picture | the column, and **Power Rankings** (1-30, movement, record, net rating from the box scores, last edition, next edition) | All-Star, deadline, season in review |
+| **Analytics writer** | numbers | the **MVP Ladder** and **Rookie Ladder** (top 10, every edition, from the 3rd on) | awards picks with the case for each |
 
 ### Two debate shows
 
@@ -160,8 +161,8 @@ ugliest box-score lines, named so it can be called back to week to week), bets.
 CFB's Tanner Voss show — structure in section 8). Host **Jace Rudd**, who lasted one
 ten-day contract in the league and turned it into a show: loud, joyful, a crew of fans
 on set, nicknames for everyone, loses his mind over dunks and upsets, roasts that are
-affectionate. 3 league guests plus a short program segment every week (never Charles
-Lee), clips, locks against next week's slate, fan calls. Ryan Friend gets the special
+affectionate. 3 league guests plus a short program segment every edition (never Charles
+Lee), clips, locks against the next stretch's slate, fan calls. Ryan Friend gets the special
 guest-appearance slot at big moments — Tanner Voss's coach format, ported to the
 owner's player instead of the coach, since the owner is the player here.
 
@@ -255,7 +256,8 @@ first — roasts are affectionate, not mean. Short turns, interruptions. He can
 exaggerate a number for a bit; a guest or the crew corrects it with the real
 one.
 
-**Weekly episode structure** (about the whole league and the week ahead):
+**Episode structure** (about the whole league and the stretch ahead; every
+edition, per the revised cadence in `docs/STYLE-GUIDE.md` section 0):
 
 1. **Title:** loud, a bit dumb, memorable.
 2. **Open:** 4-8 lines of host/crew riffing, maybe a fake sponsor (never a
@@ -271,11 +273,11 @@ one.
    once with a smile → the line that gets clipped. One segment per show gets
    **rapid fire** (4-6 either-or); one gets **the bit** (an on-air bet). Each
    segment carries 4-6 live-chat reaction lines.
-4. **Clips:** 5 best moments of the week, 2-5 lines word-for-word, a title, a
-   view count.
-5. **Locks:** 5 picks against next week's slate (max 1 on the Hornets), a
-   score plus the gut reason, sometimes fading the line — settled the
-   following week as Hit/Miss, the same ledger mechanic as the rest of the
+4. **Clips:** 5 best moments of the stretch, 2-5 lines word-for-word, a title,
+   a view count.
+5. **Locks:** 5 picks against the next stretch's slate (max 1 on the Hornets),
+   a score plus the gut reason, sometimes fading the line — settled the
+   following edition as Hit/Miss, the same ledger mechanic as the rest of the
    paper's storylines.
 6. **Calls:** 3-4 fan callers ("Dave, Charlotte, Hornets fan"), 3-6 lines each
    — one hot take, one gets hung up on (dial tone); a wrong caller stat is
@@ -284,7 +286,7 @@ one.
 7. **Signoff.**
 
 Rules: every result, record, rank or stat traces to the archive; no real media
-people or brands; Charles Lee never appears on the regular weekly show.
+people or brands; Charles Lee never appears on the regular show.
 
 **Ryan Friend's guest appearance** (ported from the coach's sitdown format —
 in the NBA version it's the owner's player, not the coach, who gets this

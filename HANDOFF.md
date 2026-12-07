@@ -19,8 +19,8 @@ This is the starting brief for a **new project in a new repo**: PressBox's livin
 | Decision | Choice |
 |---|---|
 | Real people | **Removed (decided December 2026, full removal).** Real NBA players and coaches get the same creative freedom as the invented cast: fully invented quotes, personalities and storylines, on-court and off. The invented media cast still replaces real media people (that part wasn't changed). |
-| Whose press room | **Both, by occasion**: the head coach after games and at the weekly availability; the GM at the trade deadline, draft night, free agency and coaching changes. |
-| Paper cadence | **A paper a week**, a full postgame press conference only for marquee games (rivals, national TV, playoffs, a big night), a short postgame item for the rest. |
+| Whose press room | **Both, by occasion**: the head coach after games and at each edition's availability; the GM at the trade deadline, draft night, free agency and coaching changes. |
+| Paper cadence | **Revised (December 2026).** An edition triggers **every 3-4 Hornets games played**, not a calendar week — CFB's weekly cadence doesn't fit the NBA's faster pace (3-4 games/team a week, 82 a season). The Hornets average ~3.15 games/week, so this usually lands close to "weekly" anyway, but stays anchored to what's actually happened rather than the calendar (no forced edition in a light week, no overstuffed one in a heavy week). Full details and the reasoning: `docs/STYLE-GUIDE.md` section 0. A full postgame press conference only for marquee games (rivals, national TV, playoffs, a big night), a short postgame item for the rest. |
 | Platform | NBA 2K27 on PC (Steam). No community tools. Plays his own games and sims stretches; autosave on. |
 
 | Data (Step 0 result) | The MyNBA save is encrypted. Data comes from **Sigil 2K27** (Daex's free tool) reading the running game with EAC off: its player JSON and box-score CSVs. Daex gave permission to build a reader from Sigil. See `docs/DATA-SPIKE.md`. |
@@ -73,7 +73,7 @@ Paths are PressBox's (`src/...`).
 
 | PressBox | NBA version |
 |---|---|
-| Weekly paper, one game a week | **Papers by stretch, not by game.** An NBA team plays 3-4 games a week and 82 a season. One paper per game is too many (and too expensive). Ask the owner; suggested: a paper per week, a postgame press conference only for marquee games (rivals, national TV, playoff games, a big night), and a quick postgame item for the rest. |
+| Weekly paper, one game a week | **Papers by stretch, not by game.** An NBA team plays 3-4 games a week and 82 a season. One paper per game is too many (and too expensive). **Decided (December 2026):** an edition every 3-4 Hornets games played, not a calendar week — see section 1's "Paper cadence" row — a postgame press conference only for marquee games (rivals, national TV, playoff games, a big night), and a quick postgame item for the rest. |
 | Postgame/weekly press conference | Postgame after the games that get one; a weekly media availability otherwise; trade-deadline and draft-night pressers. |
 | AP poll, CFP | **Standings, seeds, the play-in, power rankings.** The columnist's power rankings already exist. |
 | Playoff predictor (`predict/playoff.js`) | Seed and series odds: best-of-seven series, the play-in, home court. |
