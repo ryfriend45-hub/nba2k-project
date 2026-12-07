@@ -215,6 +215,40 @@ export function heroGameDetail(rawGame, lines) {
   };
 }
 
+// The rival-rookie storyline: Ryan Friend (CHA, pick 18) and Kingston Flemings
+// (ATL, pick 8), the same 2026 draft, ten picks apart (HANDOFF.md section 1
+// "Rival rookie"; docs/MEDIA-RESEARCH.md section 7). Pure arithmetic over the
+// archive, like playerTracker: no desk, no model call, nothing for the fact
+// gate to touch. The draft slots are the owner's own decided facts, not read
+// from the archive - Sigil's export has no draft pick/round for a created
+// player (Friend shows 0/0; checked against the real roster export).
+const RIVAL_ROOKIES = { friend: { name: 'Ryan Friend', team: 'CHA', pick: 18 }, flemings: { name: 'Kingston Flemings', team: 'ATL', pick: 8 } };
+export function friendVsFlemings(archive, season, asOf, { friend = RIVAL_ROOKIES.friend, flemings = RIVAL_ROOKIES.flemings } = {}) {
+  const games = archive.seasonGames(season).filter((g) => !asOf || g.date <= asOf);
+  const dateOf = new Map(games.map((g) => [g.id, g.date]));
+  const gameIds = new Set(dateOf.keys());
+  const side = (who) => {
+    const lines = archive.all('SELECT * FROM player_game_lines WHERE name = ?', [who.name])
+      .filter((l) => gameIds.has(l.game_id)).sort((a, b) => (dateOf.get(a.game_id) ?? '').localeCompare(dateOf.get(b.game_id) ?? ''));
+    if (!lines.length) return null;
+    const avg = (k) => Math.round((lines.reduce((t, l) => t + (l[k] ?? 0), 0) / lines.length) * 10) / 10;
+    return { name: who.name, team: who.team, pick: who.pick, gamesPlayed: lines.length,
+      averages: { pts: avg('pts'), reb: avg('reb'), ast: avg('ast') } };
+  };
+  const friendSide = side(friend), flemingsSide = side(flemings);
+  if (!friendSide && !flemingsSide) return null;
+  const lineFor = (gameId, name) => {
+    const l = archive.all('SELECT pts, reb, ast, min FROM player_game_lines WHERE game_id = ? AND name = ?', [gameId, name])[0];
+    return l ? { pts: l.pts, reb: l.reb, ast: l.ast, min: l.min } : null;
+  };
+  const meetings = games.filter((g) => (g.away.abbr === friend.team && g.home.abbr === flemings.team) || (g.away.abbr === flemings.team && g.home.abbr === friend.team))
+    .map((g) => ({
+      date: g.date, awayAbbr: g.away.abbr, homeAbbr: g.home.abbr, awayPts: g.away.pts, homePts: g.home.pts,
+      friend: lineFor(g.id, friend.name), flemings: lineFor(g.id, flemings.name),
+    }));
+  return { friend: friendSide, flemings: flemingsSide, meetings };
+}
+
 // ---- Stage 2: generate every piece, gate every draft, assemble the edition ----
 // archive: openArchive() result. games: prepareEdition()'s `games` (the
 // season-games shape). config: loadConfig()'s result (models, cache).
@@ -289,6 +323,11 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   // Ryan Friend's own tracker (HANDOFF.md section 1): pure arithmetic over the
   // archive, not a desk - no model call, nothing for the fact gate to check.
   edition.playerTracker = playerTracker(archive, season, config?.focusPlayer ?? 'Ryan Friend', asOf);
+
+  // The Friend/Flemings rival-rookie storyline (HANDOFF.md section 1): same shape,
+  // pure arithmetic, nothing invented. null once there's nothing to show yet.
+  const rivalRookies = friendVsFlemings(archive, season, asOf);
+  edition.storylines = rivalRookies ? { friendVsFlemings: rivalRookies } : null;
 
   // Home-page dashboard data (PressBox's standingsCard/nextCard/leaderCards):
   // pure arithmetic over the archive, same as matchupContext/playerTracker.

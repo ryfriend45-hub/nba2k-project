@@ -5,7 +5,7 @@ import path from 'node:path';
 import { syncLeague } from '../src/sync.js';
 import { openArchive } from '../src/archive.js';
 import { setClientForTests } from '../src/gen/claude.js';
-import { prepareEdition, publishEdition, applyFixes, gateSection, matchupContext, nextGameContext, leagueLeaders, heroGameDetail } from '../src/pipeline.js';
+import { prepareEdition, publishEdition, applyFixes, gateSection, matchupContext, nextGameContext, leagueLeaders, heroGameDetail, friendVsFlemings } from '../src/pipeline.js';
 import { buildIndex } from '../src/gen/verify.js';
 import { tmpDir, writeFourGameExport, fakeGenerator } from './helpers.js';
 
@@ -109,6 +109,37 @@ test('heroGameDetail: no game means no detail, not a throw', () => {
   assert.equal(heroGameDetail(null, []), null);
 });
 
+test('friendVsFlemings: season averages and every head-to-head meeting, by invented stand-ins for the real pair', async () => {
+  const a = await archiveFourGames();
+  const rivals = friendVsFlemings(a, '2026-27', '2026-10-26', {
+    friend: { name: 'Ann Invented', team: 'AAA', pick: 18 },
+    flemings: { name: 'Cy Fiction', team: 'BBB', pick: 8 },
+  });
+  assert.deepEqual(rivals.friend, { name: 'Ann Invented', team: 'AAA', pick: 18, gamesPlayed: 4, averages: { pts: 16, reb: 3.8, ast: 5.8 } });
+  assert.deepEqual(rivals.flemings, { name: 'Cy Fiction', team: 'BBB', pick: 8, gamesPlayed: 2, averages: { pts: 10.5, reb: 5, ast: 1 } });
+  // Only G1/G2 are AAA-vs-BBB; G3/G4 are AAA-vs-CCC and don't count as a meeting.
+  assert.equal(rivals.meetings.length, 2);
+  assert.deepEqual(rivals.meetings[0], {
+    date: '2026-10-20', awayAbbr: 'AAA', homeAbbr: 'BBB', awayPts: 10, homePts: 12,
+    friend: { pts: 8, reb: 3, ast: 4, min: 30 }, flemings: { pts: 12, reb: 5, ast: 1, min: 40 },
+  });
+  assert.deepEqual(rivals.meetings[1], {
+    date: '2026-10-22', awayAbbr: 'BBB', homeAbbr: 'AAA', awayPts: 9, homePts: 11,
+    friend: { pts: 11, reb: 3, ast: 4, min: 30 }, flemings: { pts: 9, reb: 5, ast: 1, min: 40 },
+  });
+  a.close();
+});
+
+test('friendVsFlemings: neither player has a game yet returns null, not a throw', async () => {
+  const a = await archiveFourGames();
+  const rivals = friendVsFlemings(a, '2026-27', '2026-10-26', {
+    friend: { name: 'Nobody Here', team: 'AAA', pick: 18 },
+    flemings: { name: 'Nobody Else', team: 'BBB', pick: 8 },
+  });
+  assert.equal(rivals, null);
+  a.close();
+});
+
 test('applyFixes: replaces a flagged claim with the copy desk\'s correction, and skips dismissed issues', () => {
   const draft = { body: ['Ann Invented scored 99 points in the opener.'] };
   const { corrected } = applyFixes(draft, [{ claim: 'Ann Invented scored 99 points in the opener.', fix: 'Ann Invented scored 8 points in the opener.', why: 'archive has 8' }]);
@@ -183,6 +214,7 @@ test('publishEdition: the whole pipeline runs end to end against a mocked model'
   assert.equal(edition.shows.ryanSegment.qas.length, 6);
   assert.equal(edition.awards, undefined); // edition 1: no ladders yet
   assert.equal(edition.playerTracker, null); // default focusPlayer 'Ryan Friend' has no games in this fixture
+  assert.equal(edition.storylines, null); // the real Ryan Friend/Kingston Flemings have no games in this fixture either
   assert.ok(edition.standings.League.length >= 2); // no CONFERENCE entry for AAA/BBB/CCC, so they land in 'League'
   // syncLeague auto-seeds the real 2026-27 schedule (seeds/schedule-2026-27.json),
   // so the default team 'CHA' always has a real next game, independent of the fixture.

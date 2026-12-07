@@ -346,16 +346,19 @@ window.EDITION = {
     milestones: ["NBA debut: 40 points, the most by any Hornets player through the season's first two games."]
   },
 
+  // The Friend/Flemings rival-rookie storyline (HANDOFF.md section 1) in the
+  // same shape src/pipeline.js friendVsFlemings computes for real: season
+  // averages from the real archived lines (Friend's NBA debut, Flemings'
+  // first two games including the ORL blowout), plus the one real meeting so far.
   storylines: {
     friendVsFlemings: {
-      title: 'Pick 8 vs. Pick 18: Friend and Flemings',
-      intro: "The same draft, ten picks apart, two completely different reports. The first head-to-head is already in the books.",
-      rows: [
-        { player: 'Ryan Friend', team: 'Charlotte Hornets', pick: '18', line: '40 PTS, 7 REB, 8 AST, 37 MIN, 17-31 FG, 6 TOV' },
-        { player: 'Kingston Flemings', team: 'Atlanta Hawks', pick: '8', line: '7 PTS, 8 REB, 17 MIN' }
+      friend: { name: 'Ryan Friend', team: 'CHA', pick: 18, gamesPlayed: 1, averages: { pts: 40, reb: 7, ast: 8 } },
+      flemings: { name: 'Kingston Flemings', team: 'ATL', pick: 8, gamesPlayed: 2, averages: { pts: 13, reb: 6, ast: 1 } },
+      meetings: [
+        { date: '2026-10-23', awayAbbr: 'ATL', homeAbbr: 'CHA', awayPts: 113, homePts: 118,
+          friend: { pts: 40, reb: 7, ast: 8, min: 37 }, flemings: { pts: 7, reb: 8, ast: 1, min: 17 } },
       ],
-      note: "Charlotte won the game, 118-113 in overtime. The two will meet again — this is the first data point in a storyline that runs all season."
-    }
+    },
   },
 
   lore: [

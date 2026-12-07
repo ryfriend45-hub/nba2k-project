@@ -310,7 +310,7 @@
     hd.onclick = () => jumpToTab('Storylines');
     panel.appendChild(hd);
     const ul = el('ul', 'heads');
-    const li = el('li', null, `<small>Open</small>${s.title}`);
+    const li = el('li', null, `<small>Open</small>Pick ${s.flemings.pick} vs. pick ${s.friend.pick}: ${s.flemings.name} and ${s.friend.name}`);
     li.onclick = () => jumpToTab('Storylines');
     ul.appendChild(li);
     panel.appendChild(ul);
@@ -577,6 +577,9 @@
     return root;
   }
 
+  // The Friend/Flemings rival-rookie storyline (HANDOFF.md section 1): real
+  // season averages and every head-to-head meeting so far, pure arithmetic
+  // from src/pipeline.js friendVsFlemings - nothing invented here, no desk.
   function renderStorylines() {
     const s = E.storylines?.friendVsFlemings;
     if (!s) {
@@ -585,18 +588,40 @@
       return panel;
     }
     const panel = el('div', 'panel');
-    panel.appendChild(el('div', 'kicker', 'RIVAL ROOKIES &middot; CHA AT ATL &middot; OCT 23'));
-    panel.appendChild(el('h1', 'hed', s.title));
-    panel.appendChild(el('p', 'dek', s.intro));
+    panel.appendChild(el('div', 'kicker', `RIVAL ROOKIES &middot; ${s.friend.team} vs ${s.flemings.team}`));
+    panel.appendChild(el('h1', 'hed', `Pick ${s.flemings.pick} vs. pick ${s.friend.pick}: ${s.flemings.name} and ${s.friend.name}`));
+    panel.appendChild(el('p', 'dek', 'The same draft, ten picks apart - a running head-to-head followed all season.'));
+
     const grid = el('div', 'stat-grid');
-    for (const r of s.rows) {
+    for (const who of [s.friend, s.flemings]) {
       const box = el('div', 'stat-box');
-      box.appendChild(el('div', 'label', r.player.toUpperCase() + ' &middot; PICK ' + r.pick));
-      box.appendChild(el('div', 'value', r.line));
+      box.appendChild(el('div', 'label', `${who.name.toUpperCase()} &middot; PICK ${who.pick}`));
+      box.appendChild(el('div', 'value', `${who.averages.pts}/${who.averages.reb}/${who.averages.ast}`));
       grid.appendChild(box);
     }
     panel.appendChild(grid);
-    panel.appendChild(el('p', 'note', s.note));
+    panel.appendChild(el('p', 'note', `PTS/REB/AST per game this season, over ${s.friend.gamesPlayed} and ${s.flemings.gamesPlayed} game(s) played.`));
+
+    if (s.meetings.length) {
+      panel.appendChild(el('h2', null, 'Head-to-head'));
+      for (const m of s.meetings) {
+        const winner = m.homePts > m.awayPts ? m.homeAbbr : m.awayAbbr;
+        const row = el('div', 'mvline');
+        const dateEl = el('span', 'n', m.date);
+        dateEl.style.cssText = 'width:72px;font-size:14px';
+        row.appendChild(dateEl);
+        const who = el('div', 'who');
+        who.appendChild(el('b', null, `${teamChip(m.awayAbbr)}${m.awayAbbr} ${m.awayPts} @ ${teamChip(m.homeAbbr)}${m.homeAbbr} ${m.homePts}`));
+        const parts = [];
+        if (m.friend) parts.push(`${s.friend.name}: ${m.friend.pts} pts, ${m.friend.reb} reb, ${m.friend.ast} ast`);
+        if (m.flemings) parts.push(`${s.flemings.name}: ${m.flemings.pts} pts, ${m.flemings.reb} reb, ${m.flemings.ast} ast`);
+        who.appendChild(el('p', null, `${parts.join(' &middot; ')} &mdash; ${winner} won.`));
+        row.appendChild(who);
+        panel.appendChild(row);
+      }
+    } else {
+      panel.appendChild(el('p', 'note', `${s.friend.team} and ${s.flemings.team} haven't met yet this season.`));
+    }
     return panel;
   }
 
