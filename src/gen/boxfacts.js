@@ -90,3 +90,17 @@ export function teamRecordLine(games, team, asOf) {
   }
   return `${team}: no games recorded through ${asOf ?? 'now'}.`;
 }
+
+/** Who's eligible for the Rookie Ladder: players.draft_year matching this season's
+ *  draft class who've actually logged a game by asOf - so the desk knows the field
+ *  without having to infer it from LEAGUE FACTS' box scores itself. */
+export function rookiesLine(archive, season, asOf) {
+  const [draftYear] = String(season).split('-').map(Number);
+  if (!Number.isFinite(draftYear)) return 'No rookie class on record for this season.';
+  const gameIds = archive.seasonGames(season).filter((g) => !asOf || g.date <= asOf).map((g) => g.id);
+  if (!gameIds.length) return `No rookies (draft class ${draftYear}) have logged a game yet this season.`;
+  const played = new Set(archive.all(`SELECT DISTINCT name FROM player_game_lines WHERE game_id IN (${gameIds.map(() => '?').join(',')})`, gameIds).map((r) => r.name));
+  const rows = archive.all('SELECT name, team FROM players WHERE draft_year = ?', [draftYear]).filter((r) => played.has(r.name));
+  if (!rows.length) return `No rookies (draft class ${draftYear}) have logged a game yet this season.`;
+  return `Rookies eligible for the Rookie Ladder (draft class ${draftYear}, by games actually played): ${rows.map((r) => `${r.name} (${r.team})`).join(', ')}.`;
+}

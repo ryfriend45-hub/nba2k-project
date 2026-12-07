@@ -42,6 +42,13 @@ export const claimsByPiece = {
     { type: 'teamStat', gameId: '202610230CHA', side: 'home', stat: 'Defensive rebounds', value: 51 },
   ],
 
+  // Ryan Friend's own tracker (HANDOFF.md section 1): the same single game as
+  // gameStoryMarquee above, checked again on its own so the tracker stays
+  // correct even if that piece's claims ever change.
+  playerTracker: [
+    { type: 'statline', gameId: '202610230CHA', playerId: 10622, min: 37, pts: 40, reb: 7, ast: 8, tov: 6 }, // Ryan Friend
+  ],
+
   fairbanks30: [
     record('NY', 2, 0), record('WAS', 2, 0), record('GS', 2, 0), record('MIN', 2, 0),
     record('NO', 2, 0), record('SA', 2, 0), record('SAC', 2, 0),

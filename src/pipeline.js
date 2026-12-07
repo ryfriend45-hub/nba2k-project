@@ -10,7 +10,12 @@
 import { generate } from './gen/claude.js';
 import { buildIndex, verifySection, cutSentences, houseStyle } from './gen/verify.js';
 import { DESKS } from './gen/desks.js';
-import { gameFacts, standingsLines } from './gen/boxfacts.js';
+import { gameFacts, standingsLines, rookiesLine } from './gen/boxfacts.js';
+import { playerTracker } from './gen/tracker.js';
+
+// MVP/Rookie ladders start once there's enough of the season to rank
+// (docs/STYLE-GUIDE.md section 2: "every edition from the 3rd on").
+const LADDER_START_EDITION = 3;
 
 const str = (d) => ({ type: 'string', ...(d && { description: d }) });
 const arr = (items, d, bounds = {}) => ({ type: 'array', items, ...(d && { description: d }), ...(bounds.min != null && { minItems: bounds.min }) });
@@ -101,7 +106,8 @@ export function prepareEdition({ archive, season, team, asOfLast = null }) {
   const since = asOfLast ? games.filter((g) => g.date > asOfLast) : games;
   if (since.length < 3) return { ready: false, reason: `only ${since.length} ${team} game(s) since the last edition (needs 3-4)`, games: since };
   const take = since.slice(0, 4);
-  return { ready: true, games: take, asOf: take.at(-1).date, dateRange: [take[0].date, take.at(-1).date] };
+  const number = Number(archive.getMeta('last_edition_number') ?? 0) + 1;
+  return { ready: true, games: take, asOf: take.at(-1).date, dateRange: [take[0].date, take.at(-1).date], number };
 }
 
 // ---- Stage 2: generate every piece, gate every draft, assemble the edition ----
@@ -109,7 +115,7 @@ export function prepareEdition({ archive, season, team, asOfLast = null }) {
 // season-games shape). config: loadConfig()'s result (models, cache).
 // ryanAnswers: the owner's own words for this stretch's Ten-Day guest segment,
 // if he's on this edition (docs/STYLE-GUIDE.md section 4: never invented).
-export async function publishEdition({ archive, season, games, asOf, config, ryanAnswers = [] }) {
+export async function publishEdition({ archive, season, games, asOf, config, number = null, ryanAnswers = [] }) {
   const idx = buildIndex(archive, { season, asOf });
   const usage = [];
   const ctx = { usage, cacheDir: config?.cacheDir, ttl: config?.cache?.ttl ?? '1h', responseCache: config?.cache?.responses !== false };
@@ -157,6 +163,17 @@ export async function publishEdition({ archive, season, games, asOf, config, rya
     const interviewFacts = `RYAN'S INTERVIEW ANSWERS (his own words - never invented, shortening allowed)\n${ryanAnswers.map((a, i) => `${i + 1}. ${a}`).join('\n')}`;
     edition.shows.ryanSegment = await run('tenDayRyan', { facts: [marqueeFacts, interviewFacts], task: DESKS.tenDayRyan.task, schema: DESKS.tenDayRyan.schema(), maxTokens: DESKS.tenDayRyan.maxTokens });
   }
+
+  if (Number(number) >= LADDER_START_EDITION) {
+    edition.awards = {};
+    edition.awards.mvpLadder = await run('mvpLadder', { facts: [stretchFacts, leagueFacts], task: DESKS.ladder.task('mvp'), schema: DESKS.ladder.schema(), maxTokens: DESKS.ladder.maxTokens });
+    const rookies = rookiesLine(archive, season, asOf);
+    edition.awards.rookieLadder = await run('rookieLadder', { facts: [stretchFacts, leagueFacts, rookies], task: DESKS.ladder.task('rookie'), schema: DESKS.ladder.schema(), maxTokens: DESKS.ladder.maxTokens });
+  }
+
+  // Ryan Friend's own tracker (HANDOFF.md section 1): pure arithmetic over the
+  // archive, not a desk - no model call, nothing for the fact gate to check.
+  edition.playerTracker = playerTracker(archive, season, config?.focusPlayer ?? 'Ryan Friend', asOf);
 
   return { edition, usage, reports };
 }

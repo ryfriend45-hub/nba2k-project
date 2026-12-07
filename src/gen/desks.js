@@ -65,6 +65,23 @@ Use only GAME FACTS below. The box score, final, and quarter line are exactly as
     maxTokens: 6000,
   },
 
+  // MVP/Rookie Ladder, Nadia Brightwater. kind: 'mvp' | 'rookie'. Starts every
+  // edition from the 3rd on (docs/STYLE-GUIDE.md section 2); pipeline.js gates it.
+  ladder: {
+    tier: 'main',
+    task: (kind) => `Write the ${kind === 'rookie' ? 'Rookie Ladder' : 'MVP Ladder'}, as Nadia Brightwater (analytics writer). ${CRAFT.ladder}\n\n${kind === 'rookie' ? 'Only players on the ROOKIES list below are eligible - do not rank anyone not on that list.' : 'Any player in LEAGUE FACTS / STRETCH FACTS is eligible.'} Every number in every entry\'s case must come from LEAGUE FACTS / STRETCH FACTS below. Rank exactly 10, 1 to 10, no ties, no duplicates.`,
+    schema: () => obj({
+      byline: str('"Nadia Brightwater"'),
+      kind: oneOf('MVP', 'Rookie'),
+      note: str('one sentence framing this edition\'s board'),
+      entries: arr(obj({
+        rank: int('1-10'), name: str(), team: str('3-letter abbreviation as in FACTS'),
+        blurb: str('one sentence: the case, anchored in a real number from this stretch'),
+      }), 'exactly 10, ranks 1-10 with no repeats', { min: 10, max: 10 }),
+    }),
+    maxTokens: 2000,
+  },
+
   // The Rebuttal: morning debate show.
   rebuttal: {
     tier: 'main',

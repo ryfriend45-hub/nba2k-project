@@ -289,6 +289,18 @@ window.EDITION = {
     }
   },
 
+  // Ryan Friend's own tracker (HANDOFF.md section 1): one game logged so far,
+  // the same numbers checked above - no averages worth a graph yet, but the
+  // shape the tracker will fill in as more games sync. MVP/Rookie ladders
+  // don't start until edition 3 (docs/STYLE-GUIDE.md section 2), so there's
+  // no `awards` key yet either.
+  playerTracker: {
+    name: 'Ryan Friend', team: 'CHA', gamesPlayed: 1, role: 'starter',
+    averages: { min: 37, pts: 40, reb: 7, ast: 8, stl: null, blk: null, tov: 6 },
+    latest: { date: '2026-10-23', opp: 'ATL', line: '37 min, 40 pts, 7 reb, 8 ast, 6 tov' },
+    milestones: ["NBA debut: 40 points, the most by any Hornets player through the season's first two games."]
+  },
+
   storylines: {
     friendVsFlemings: {
       title: 'Pick 8 vs. Pick 18: Friend and Flemings',

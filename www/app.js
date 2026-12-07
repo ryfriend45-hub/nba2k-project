@@ -216,6 +216,67 @@
     return panel;
   }
 
+  function renderPlayerStats() {
+    const t = E.playerTracker;
+    const panel = el('div', 'panel');
+    if (!t) {
+      panel.appendChild(el('p', 'note', 'No tracked games yet.'));
+      return panel;
+    }
+    panel.appendChild(el('div', 'kicker', 'PLAYER TRACKER'));
+    panel.appendChild(el('h1', 'hed', t.name + ' <span class="label">' + t.team + '</span>'));
+    panel.appendChild(el('p', 'dek', t.gamesPlayed + ' game' + (t.gamesPlayed === 1 ? '' : 's') + ' played this season &middot; ' + t.role));
+    const grid = el('div', 'stat-grid');
+    for (const [k, label] of [['min', 'MIN'], ['pts', 'PTS'], ['reb', 'REB'], ['ast', 'AST'], ['stl', 'STL'], ['blk', 'BLK'], ['tov', 'TOV']]) {
+      const v = t.averages[k];
+      if (v == null) continue;
+      const box = el('div', 'stat-box');
+      box.appendChild(el('div', 'label', label + ' / GAME'));
+      box.appendChild(el('div', 'value', String(v)));
+      grid.appendChild(box);
+    }
+    panel.appendChild(grid);
+    panel.appendChild(el('p', 'note', 'Most recent: ' + t.latest.date + ' vs. ' + t.latest.opp + ' — ' + t.latest.line + '.'));
+    if (t.milestones.length) {
+      const ul = el('ul');
+      for (const m of t.milestones) ul.appendChild(el('li', null, m));
+      panel.appendChild(ul);
+    }
+    return panel;
+  }
+
+  function renderLadder(key, title) {
+    const ladder = E.awards?.[key];
+    if (!ladder) return null;
+    const panel = el('div', 'panel');
+    panel.appendChild(el('h2', null, title + ' <span class="label">' + ladder.byline + '</span>'));
+    panel.appendChild(el('p', 'note', ladder.note));
+    for (const e of ladder.entries) {
+      const row = el('div', 'mvline');
+      row.appendChild(el('span', 'n', String(e.rank)));
+      const who = el('div', 'who');
+      who.appendChild(el('b', null, e.name + ' <span class="rec" style="margin-left:8px">' + e.team + '</span>'));
+      who.appendChild(el('p', null, e.blurb));
+      row.appendChild(who);
+      panel.appendChild(row);
+    }
+    return panel;
+  }
+
+  function renderAwards() {
+    const mvp = renderLadder('mvpLadder', 'MVP Ladder');
+    const rookie = renderLadder('rookieLadder', 'Rookie Ladder');
+    if (!mvp && !rookie) {
+      const panel = el('div', 'panel');
+      panel.appendChild(el('p', 'note', 'The MVP and Rookie ladders start with the third edition, once there\'s enough of the season to rank.'));
+      return panel;
+    }
+    const root = el('div');
+    if (mvp) root.appendChild(mvp);
+    if (rookie) root.appendChild(rookie);
+    return root;
+  }
+
   function renderLore() {
     const root = el('div');
     for (const c of E.lore) {
@@ -232,6 +293,8 @@
     ['Rankings', renderRankings],
     ['Shows', renderShows],
     ['Storylines', renderStorylines],
+    ['Player Stats', renderPlayerStats],
+    ['Awards', renderAwards],
     ['Lore', renderLore],
   ];
 

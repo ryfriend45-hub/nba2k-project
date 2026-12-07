@@ -127,11 +127,12 @@ function fakeGenerator() {
 
 test('publishEdition: the whole pipeline runs end to end against a mocked model', async () => {
   const a = await archiveFourGames();
-  const { ready, games, asOf } = prepareEdition({ archive: a, season: '2026-27', team: 'AAA' });
+  const { ready, games, asOf, number } = prepareEdition({ archive: a, season: '2026-27', team: 'AAA' });
   assert.equal(ready, true);
+  assert.equal(number, 1); // first edition ever - too early for the ladders (STYLE-GUIDE.md: from the 3rd on)
   setClientForTests(fakeGenerator());
   const { edition, usage, reports } = await publishEdition({
-    archive: a, season: '2026-27', games, asOf,
+    archive: a, season: '2026-27', games, asOf, number,
     config: { models: { main: 'claude-sonnet-5' } },
     ryanAnswers: ['I felt good out there.', 'We know what we have to do.'],
   });
@@ -149,7 +150,26 @@ test('publishEdition: the whole pipeline runs end to end against a mocked model'
   assert.ok(edition.shows.ryanSegment);
   assert.equal(edition.shows.tenDay.guests.length, 3);
   assert.equal(edition.shows.ryanSegment.qas.length, 6);
+  assert.equal(edition.awards, undefined); // edition 1: no ladders yet
+  assert.equal(edition.playerTracker, null); // default focusPlayer 'Ryan Friend' has no games in this fixture
   assert.ok(usage.length > 0);
   // Placeholder text has no real numbers in it, so nothing should have been flagged.
   for (const r of Object.values(reports)) assert.equal(r.flagged, 0, JSON.stringify(r));
+});
+
+test('publishEdition: MVP/Rookie ladders start on the 3rd edition, and the focus player\'s tracker is always deterministic (no model call)', async () => {
+  const a = await archiveFourGames();
+  const { games, asOf } = prepareEdition({ archive: a, season: '2026-27', team: 'AAA' });
+  setClientForTests(fakeGenerator());
+  const { edition } = await publishEdition({
+    archive: a, season: '2026-27', games, asOf, number: 3,
+    config: { models: { main: 'claude-sonnet-5' }, focusPlayer: 'Ann Invented' },
+  });
+  setClientForTests(null);
+  a.close();
+
+  assert.equal(edition.awards.mvpLadder.entries.length, 10);
+  assert.equal(edition.awards.rookieLadder.entries.length, 10);
+  assert.equal(edition.playerTracker.name, 'Ann Invented');
+  assert.equal(edition.playerTracker.gamesPlayed, 4);
 });

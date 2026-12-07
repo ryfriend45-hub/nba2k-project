@@ -8,6 +8,8 @@ import { setApiKey } from './gen/claude.js';
 const DEFAULTS = {
   dataDir: null,
   team: 'CHA',
+  focusPlayer: 'Ryan Friend', // HANDOFF.md section 1: the owner's own tracker
+
   models: {
     main: 'claude-sonnet-5',   // every desk (sharing one cached FACTS is cheaper than a second model's cache)
     fast: 'claude-haiku-5-5',  // only if a desk is set to the fast model

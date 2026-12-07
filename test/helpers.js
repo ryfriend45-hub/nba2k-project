@@ -7,14 +7,14 @@ export const tmpDir = (name) => fs.mkdtemp(path.join(os.tmpdir(), `courtside-${n
 
 const TEAM_NAMES = { AAA: 'Alpha Owls', BBB: 'Beta Bears' };
 const field = (key, shown, value = shown) => ({ key, mark: '00000000', value, shown });
-export function player({ id, name, team = null, salary = '$10.00M', injury = 'Healthy', injuryDays = '0 days', seasons = [] }) {
+export function player({ id, name, team = null, salary = '$10.00M', injury = 'Healthy', injuryDays = '0 days', seasons = [], draftYear = '2021' }) {
   return {
     subject: { index: id, name, first_name: name.split(' ')[0], last_name: name.split(' ')[1], player_id: id,
       ...(team ? { team: { abbrev: team, name: TEAM_NAMES[team] } } : {}), season: 2027, age_from: 2026 },
     blocks: {
       Player: { fields: [
         field('Player/Vitals/Position', 'PG'), field('Player/Vitals/Birth Year', '1999'), field('Player/Vitals/Years Pro', '5'),
-        field('Player/Vitals/Draft Year', '2021'), field('Player/Vitals/Round Drafted', '1'), field('Player/Vitals/Draft Pick', '7'),
+        field('Player/Vitals/Draft Year', draftYear), field('Player/Vitals/Round Drafted', '1'), field('Player/Vitals/Draft Pick', '7'),
         field('Player/Vitals/Is Generated', 'no'), field('Player/Derived/Overall', '80.5'),
         field('Player/Contract/Salary year 1', salary), field('Player/Contract/Salary year 2', salary),
         field('Player/Contract/Salary year 3', '$0.00M'), field('Player/Contract/Years Left', '2'),
