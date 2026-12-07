@@ -346,20 +346,23 @@ window.EDITION = {
     milestones: ["NBA debut: 40 points, the most by any Hornets player through the season's first two games."]
   },
 
-  // The Friend/Flemings rival-rookie storyline (HANDOFF.md section 1) in the
-  // same shape src/pipeline.js friendVsFlemings computes for real: season
-  // averages from the real archived lines (Friend's NBA debut, Flemings'
-  // first two games including the ORL blowout), plus the one real meeting so far.
-  storylines: {
-    friendVsFlemings: {
-      friend: { name: 'Ryan Friend', team: 'CHA', pick: 18, gamesPlayed: 1, averages: { pts: 40, reb: 7, ast: 8 } },
-      flemings: { name: 'Kingston Flemings', team: 'ATL', pick: 8, gamesPlayed: 2, averages: { pts: 13, reb: 6, ast: 1 } },
-      meetings: [
-        { date: '2026-10-23', awayAbbr: 'ATL', homeAbbr: 'CHA', awayPts: 113, homePts: 118,
-          friend: { pts: 40, reb: 7, ast: 8, min: 37 }, flemings: { pts: 7, reb: 8, ast: 1, min: 17 } },
+  // The Friend/Flemings rival-rookie storyline (HANDOFF.md section 1), exactly
+  // what src/pipeline.js rivalRookieStoryline() writes from the real archive:
+  // Friend's debut line, Flemings' first two games (incl. the ORL blowout), the
+  // one real meeting so far, and the next real meeting from the schedule seed.
+  storylines: [
+    {
+      id: 'rival-rookies', status: 'open', heat: null,
+      title: 'Pick 8 vs. pick 18: Kingston Flemings and Ryan Friend',
+      summary: 'The same draft, 10 picks apart. Ryan Friend is averaging 40 points, 7 rebounds and 8 assists over 1 game; Kingston Flemings is averaging 13 points, 6 rebounds and 1 assist over 2 games.',
+      next: 'CHA at ATL, 2026-11-20.',
+      teams: ['CHA', 'ATL'], players: ['Ryan Friend', 'Kingston Flemings'], openedIn: '2026-10-21',
+      history: [
+        { label: '2026-10-23', beat: 'CHA won 118-113. Ryan Friend 40 pts, 7 reb, 8 ast; Kingston Flemings 7 pts, 8 reb, 1 ast.',
+          games: [{ date: '2026-10-23', away: 'ATL', awayPts: 113, home: 'CHA', homePts: 118 }] },
       ],
     },
-  },
+  ],
 
   lore: [
     {

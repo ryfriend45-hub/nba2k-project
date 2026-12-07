@@ -12,6 +12,9 @@
   let isDemo = true;
   const $ = (sel) => document.querySelector(sel);
   const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // PressBox's heat(): five bars, n lit (web/index.html).
+  const heat = (n) => `<span class="heat" aria-label="Heat ${n} of 5">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
 
   // Real team colors for the .chip badge (background, text) - keyed by the
   // abbreviations CONFERENCE uses in src/ingest/sigil.js.
@@ -301,18 +304,23 @@
   }
 
   // Home's right-rail "Storylines" teaser - PressBox's storylines panel.
+  // PressBox's Home "Storylines" card: the four hottest active stories,
+  // <small>status + heat</small> then the title (web/index.html RENDER.home).
   function renderStorylinesTeaser() {
-    const s = E.storylines?.friendVsFlemings;
-    if (!s) return null;
+    const stories = (Array.isArray(E.storylines) ? E.storylines : [])
+      .filter((x) => x.status === 'open' || x.status === 'advanced').sort((a, b) => (b.heat ?? 0) - (a.heat ?? 0)).slice(0, 4);
+    if (!stories.length) return null;
     const panel = el('div', 'panel');
-    const hd = el('h2', null, 'Storylines <span class="label">All &rarr;</span>');
+    const hd = el('h2', 'golink', 'Storylines<span class="label">All →</span>');
     hd.style.cursor = 'pointer';
     hd.onclick = () => jumpToTab('Storylines');
     panel.appendChild(hd);
     const ul = el('ul', 'heads');
-    const li = el('li', null, `<small>Open</small>Pick ${s.flemings.pick} vs. pick ${s.friend.pick}: ${s.flemings.name} and ${s.friend.name}`);
-    li.onclick = () => jumpToTab('Storylines');
-    ul.appendChild(li);
+    for (const x of stories) {
+      const li = el('li', 'clicky', `<small>${esc(x.status)}${heat(x.heat)}</small>${esc(x.title)}`);
+      li.onclick = () => jumpToTab('Storylines');
+      ul.appendChild(li);
+    }
     panel.appendChild(ul);
     return panel;
   }
@@ -577,52 +585,45 @@
     return root;
   }
 
-  // The Friend/Flemings rival-rookie storyline (HANDOFF.md section 1): real
-  // season averages and every head-to-head meeting so far, pure arithmetic
-  // from src/pipeline.js friendVsFlemings - nothing invented here, no desk.
+  // PressBox's real Storylines page (web/index.html RENDER.storylines and
+  // storyCard()), ported line for line. Left out, each because this project
+  // doesn't have what it needs yet: the "On the radar" strip (PressBox's
+  // signals engine), the heat sparkline (heat history), "Around the league"
+  // (a league-stories desk) and Edit/Close/Add to lore (a storyline ledger to
+  // save to) - in demo mode PressBox hides those buttons too.
+  let storyFilter = 'active';
+  const STORY_STATUS_LABEL = (s) => (s === 'dormant' ? 'gone quiet' : s);
+  function storyCard(x, open) {
+    const hist = (x.history ?? []).slice().reverse();
+    const pills = (games) => games.map((g) => `<span class="pill mini">${esc(g.date)} · ${esc(g.away)} ${g.awayPts}-${g.homePts} ${esc(g.home)}</span>`).join('');
+    return `<article class="story-card v2 ${x.status === 'open' || x.status === 'advanced' ? '' : 'quiet'}" data-story="${esc(x.id)}">
+    <div class="sc-top"><span class="status">${esc(STORY_STATUS_LABEL(x.status))}</span>${heat(x.heat ?? 1)}<span class="label sc-since">${x.openedIn ? `Since ${esc(x.openedIn)}` : ''}</span></div>
+    <h3>${esc(x.title)}</h3><p>${esc(x.summary)}</p>
+    ${x.next ? `<p class="sc-next"><b>${x.status === 'resolved' ? 'How it ended' : 'Next'}</b>${esc(x.next)}</p>` : ''}
+    ${(x.teams?.length || x.players?.length) ? `<div class="sc-who">${(x.teams ?? []).slice(0, 6).map((t) => `<span class="tcell">${teamChip(t)}${esc(t)}</span>`).join('')}${(x.players ?? []).slice(0, 5).map((n) => `<span class="pill mini">${esc(n)}</span>`).join('')}</div>` : ''}
+    ${hist.length ? `<details ${open ? 'open' : ''}><summary>Timeline · ${hist.length} meeting${hist.length > 1 ? 's' : ''}</summary><ol class="timeline">${hist.map((h) => `<li><span class="label">${esc(h.label)}</span>
+        <p>${esc(h.beat)}</p>
+        ${pills(h.games ?? [])}</li>`).join('')}</ol></details>` : ''}
+  </article>`;
+  }
   function renderStorylines() {
-    const s = E.storylines?.friendVsFlemings;
-    if (!s) {
-      const panel = el('div', 'panel');
-      panel.appendChild(el('p', 'note', 'No tracked storylines yet for this edition.'));
-      return panel;
-    }
-    const panel = el('div', 'panel');
-    panel.appendChild(el('div', 'kicker', `RIVAL ROOKIES &middot; ${s.friend.team} vs ${s.flemings.team}`));
-    panel.appendChild(el('h1', 'hed', `Pick ${s.flemings.pick} vs. pick ${s.friend.pick}: ${s.flemings.name} and ${s.friend.name}`));
-    panel.appendChild(el('p', 'dek', 'The same draft, ten picks apart - a running head-to-head followed all season.'));
-
-    const grid = el('div', 'stat-grid');
-    for (const who of [s.friend, s.flemings]) {
-      const box = el('div', 'stat-box');
-      box.appendChild(el('div', 'label', `${who.name.toUpperCase()} &middot; PICK ${who.pick}`));
-      box.appendChild(el('div', 'value', `${who.averages.pts}/${who.averages.reb}/${who.averages.ast}`));
-      grid.appendChild(box);
-    }
-    panel.appendChild(grid);
-    panel.appendChild(el('p', 'note', `PTS/REB/AST per game this season, over ${s.friend.gamesPlayed} and ${s.flemings.gamesPlayed} game(s) played.`));
-
-    if (s.meetings.length) {
-      panel.appendChild(el('h2', null, 'Head-to-head'));
-      for (const m of s.meetings) {
-        const winner = m.homePts > m.awayPts ? m.homeAbbr : m.awayAbbr;
-        const row = el('div', 'mvline');
-        const dateEl = el('span', 'n', m.date);
-        dateEl.style.cssText = 'width:72px;font-size:14px';
-        row.appendChild(dateEl);
-        const who = el('div', 'who');
-        who.appendChild(el('b', null, `${teamChip(m.awayAbbr)}${m.awayAbbr} ${m.awayPts} @ ${teamChip(m.homeAbbr)}${m.homeAbbr} ${m.homePts}`));
-        const parts = [];
-        if (m.friend) parts.push(`${s.friend.name}: ${m.friend.pts} pts, ${m.friend.reb} reb, ${m.friend.ast} ast`);
-        if (m.flemings) parts.push(`${s.flemings.name}: ${m.flemings.pts} pts, ${m.flemings.reb} reb, ${m.flemings.ast} ast`);
-        who.appendChild(el('p', null, `${parts.join(' &middot; ')} &mdash; ${winner} won.`));
-        row.appendChild(who);
-        panel.appendChild(row);
+    const wrap = el('div');
+    const draw = () => {
+      const all = Array.isArray(E.storylines) ? E.storylines : [];
+      if (!all.length) {
+        wrap.innerHTML = `<div class="narrow"><div class="kicker">Storylines</div><h1 class="hed">The season's running stories</h1><p class="note">Storylines open when coverage is written: the writers pick up the events above and follow them edition to edition, season to season.</p></div>`;
+        return;
       }
-    } else {
-      panel.appendChild(el('p', 'note', `${s.friend.team} and ${s.flemings.team} haven't met yet this season.`));
-    }
-    return panel;
+      const groups = { active: all.filter((x) => x.status === 'open' || x.status === 'advanced'), quiet: all.filter((x) => x.status === 'dormant'), resolved: all.filter((x) => x.status === 'resolved') };
+      const list = (groups[storyFilter] ?? groups.active).slice().sort((a, b) => (b.heatScore ?? (b.heat ?? 0) * 20) - (a.heatScore ?? (a.heat ?? 0) * 20));
+      wrap.innerHTML = `<div class="story-page"><div class="kicker">Storylines</div><h1 class="hed" style="margin:6px 0 4px">The season's running stories</h1>
+      <p class="dek" style="margin-bottom:14px">Open-ended threads the writers follow edition to edition and season to season. Untouched stories cool off and go quiet.</p>
+      <div class="feed-filters" style="margin-top:14px">${[['active', 'Active'], ['quiet', 'Gone quiet'], ['resolved', 'Resolved']].map(([k, l]) => `<button data-story-filter="${k}" aria-pressed="${storyFilter === k}">${l} <span>${groups[k].length}</span></button>`).join('')}</div>
+      ${list.map((x, i) => storyCard(x, i < 2 && storyFilter === 'active')).join('') || '<p class="note">Nothing here yet.</p>'}</div>`;
+      wrap.querySelectorAll('[data-story-filter]').forEach((b) => { b.onclick = () => { storyFilter = b.dataset.storyFilter; draw(); }; });
+    };
+    draw();
+    return wrap;
   }
 
   function renderPlayerStats() {

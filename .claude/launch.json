@@ -6,6 +6,12 @@
       "runtimeExecutable": "node",
       "runtimeArgs": ["src/cli.js", "serve"],
       "port": 4832
+    },
+    {
+      "name": "pressbox-reference-demo",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["C:/Users/rfrie/AppData/Local/Temp/cfb-ref/src/cli.js", "serve", "--demo", "--port", "4818"],
+      "port": 4818
     }
   ]
 }

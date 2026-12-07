@@ -30,7 +30,8 @@ html { background: var(--bg); color: var(--ink); }
 body { margin: 0; font: 15px/1.5 var(--sans); background: var(--bg); color: var(--ink); transition: background .15s, color .15s; }
 a { color: inherit; }
 button, select { font: inherit; color: inherit; }
-.wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 0 20px; }
+main.wrap { padding-top: 18px; padding-bottom: 70px; }
 .muted { color: var(--ink-3); }
 .label { font: 700 11px/1 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
 .note { color: var(--ink-3); font-size: 14px; margin: 6px 0 0; }
@@ -261,5 +262,45 @@ table.t td.b { font-weight: 700; color: var(--ink); }
 table.compare { width: 100%; border-collapse: collapse; margin: 10px 0; }
 table.compare th, table.compare td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); font-size: 14px; }
 table.compare th { font: 700 11px var(--cond); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); }
+
+/* Storylines - copied verbatim from PressBox web/index.html (the Storylines,
+   story-card.v2, feed-filters, pill, tcell, narrow and heads rules). */
+.heads li small { display: block; font: 700 10px var(--cond); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 3px; }
+.heads li.clicky { cursor: pointer; }
+.heads li.clicky:hover { color: var(--accent); }
+.tcell { display: inline-flex; align-items: center; gap: 8px; }
+.pill { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-width: 120px; }
+.narrow { max-width: 820px; margin: 0 auto; }
+.feed-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.feed-filters button { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; font: 700 13px var(--cond); letter-spacing: .03em; color: var(--ink); }
+.feed-filters button span { color: var(--ink-3); margin-left: 3px; }
+.feed-filters button[aria-pressed=true] { background: var(--accent); color: #0b0d12; border-color: var(--accent); }
+.feed-filters button[aria-pressed=true] span { color: #0b0d12; }
+.heat { display: inline-flex; gap: 2px; margin-left: 8px; vertical-align: middle; }
+.heat i { width: 12px; height: 4px; background: var(--line); border-radius: 1px; }
+.heat i.on { background: var(--accent); }
+.story-card { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.story-card .status { font: 800 11px var(--cond); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.story-card h3 { font: 700 22px/1.2 var(--serif); margin: 6px 0; }
+.story-card p { margin: 0; color: var(--ink-2); }
+.story-card ol { color: var(--ink-3); font-size: 14px; margin: 8px 0 0; }
+.story-card.quiet { opacity: .6; }
+.story-page { max-width: 900px; margin: 0 auto; }
+.story-card.v2 { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 12px; }
+.story-card.v2.quiet { opacity: .75; }
+.sc-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sc-top .heat { margin-left: 0; }
+.sc-top .arc { font: 700 11px var(--cond); letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; color: var(--ink-2); }
+.sc-since { margin-left: auto; }
+.sc-next { margin-top: 8px !important; font-size: 14px; }
+.sc-next b { font: 700 11px var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-right: 8px; }
+.sc-who { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; font: 700 14px var(--cond); }
+.pill.mini { min-width: 0; padding: 3px 8px; font: 600 12px var(--cond); display: inline-block; margin: 4px 6px 0 0; }
+.story-card details { margin-top: 12px; }
+.story-card summary { cursor: pointer; font: 700 12px var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+.timeline { list-style: none; margin: 10px 0 0; padding: 0 0 0 16px; border-left: 2px solid var(--line); }
+.timeline li { position: relative; padding: 0 0 14px 6px; }
+.timeline li::before { content: ""; position: absolute; left: -23px; top: 3px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.timeline p { color: var(--ink) !important; margin: 3px 0 !important; }
 
 @media (max-width: 1100px) { .sg { min-width: 150px; } }

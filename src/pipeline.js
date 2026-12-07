@@ -230,13 +230,13 @@ export function friendVsFlemings(archive, season, asOf, { friend = RIVAL_ROOKIES
   const side = (who) => {
     const lines = archive.all('SELECT * FROM player_game_lines WHERE name = ?', [who.name])
       .filter((l) => gameIds.has(l.game_id)).sort((a, b) => (dateOf.get(a.game_id) ?? '').localeCompare(dateOf.get(b.game_id) ?? ''));
-    if (!lines.length) return null;
     const avg = (k) => Math.round((lines.reduce((t, l) => t + (l[k] ?? 0), 0) / lines.length) * 10) / 10;
     return { name: who.name, team: who.team, pick: who.pick, gamesPlayed: lines.length,
-      averages: { pts: avg('pts'), reb: avg('reb'), ast: avg('ast') } };
+      firstGame: lines.length ? dateOf.get(lines[0].game_id) : null,
+      averages: lines.length ? { pts: avg('pts'), reb: avg('reb'), ast: avg('ast') } : null };
   };
   const friendSide = side(friend), flemingsSide = side(flemings);
-  if (!friendSide && !flemingsSide) return null;
+  if (!friendSide.gamesPlayed && !flemingsSide.gamesPlayed) return null;
   const lineFor = (gameId, name) => {
     const l = archive.all('SELECT pts, reb, ast, min FROM player_game_lines WHERE game_id = ? AND name = ?', [gameId, name])[0];
     return l ? { pts: l.pts, reb: l.reb, ast: l.ast, min: l.min } : null;
@@ -246,7 +246,44 @@ export function friendVsFlemings(archive, season, asOf, { friend = RIVAL_ROOKIES
       date: g.date, awayAbbr: g.away.abbr, homeAbbr: g.home.abbr, awayPts: g.away.pts, homePts: g.home.pts,
       friend: lineFor(g.id, friend.name), flemings: lineFor(g.id, flemings.name),
     }));
-  return { friend: friendSide, flemings: flemingsSide, meetings };
+  // The next scheduled meeting (schedule only, never a result): what answers the
+  // storyline next, PressBox's storyCard "Next" line.
+  const next = archive.upcoming(season, friend.team, asOf ?? '', 82).find((r) => r.away === flemings.team || r.home === flemings.team);
+  const firsts = [friendSide.firstGame, flemingsSide.firstGame].filter(Boolean).sort();
+  return {
+    friend: friendSide, flemings: flemingsSide, meetings, openedOn: firsts[0],
+    nextMeeting: next ? { date: next.date, away: next.away, home: next.home, tentative: !!next.tentative } : null,
+  };
+}
+
+// friendVsFlemings in the shape of one entry of PressBox's storyline ledger
+// (web/index.html storyCard(): status, heat, title, summary, next, teams,
+// players, openedIn, history). Every sentence is built from the numbers above;
+// nothing here is written by a model. heat stays null: PressBox computes heat
+// from its signals engine, which this project doesn't have yet.
+export function rivalRookieStoryline(r) {
+  if (!r) return null;
+  const { friend: a, flemings: b } = r;
+  const n = (v, word) => `${v} ${word}${v === 1 ? '' : 's'}`;
+  const so = (p) => (p.gamesPlayed
+    ? `${p.name} is averaging ${n(p.averages.pts, 'point')}, ${n(p.averages.reb, 'rebound')} and ${n(p.averages.ast, 'assist')} over ${n(p.gamesPlayed, 'game')}`
+    : `${p.name} hasn't played yet`);
+  const lineOf = (name, l) => (l ? `${name} ${l.pts} pts, ${l.reb} reb, ${l.ast} ast` : `${name} didn't play`);
+  return {
+    id: 'rival-rookies', status: 'open', heat: null,
+    title: `Pick ${b.pick} vs. pick ${a.pick}: ${b.name} and ${a.name}`,
+    summary: `The same draft, ${Math.abs(a.pick - b.pick)} picks apart. ${so(a)}; ${so(b)}.`,
+    next: r.nextMeeting ? `${r.nextMeeting.away} at ${r.nextMeeting.home}, ${r.nextMeeting.date}${r.nextMeeting.tentative ? ' (tentative)' : ''}.` : null,
+    teams: [a.team, b.team], players: [a.name, b.name], openedIn: r.openedOn,
+    history: r.meetings.map((m) => {
+      const awayWon = m.awayPts > m.homePts;
+      return {
+        label: m.date,
+        beat: `${awayWon ? m.awayAbbr : m.homeAbbr} won ${Math.max(m.awayPts, m.homePts)}-${Math.min(m.awayPts, m.homePts)}. ${lineOf(a.name, m.friend)}; ${lineOf(b.name, m.flemings)}.`,
+        games: [{ date: m.date, away: m.awayAbbr, awayPts: m.awayPts, home: m.homeAbbr, homePts: m.homePts }],
+      };
+    }),
+  };
 }
 
 // ---- Stage 2: generate every piece, gate every draft, assemble the edition ----
@@ -326,8 +363,8 @@ export async function publishEdition({ archive, season, games, asOf, config, num
 
   // The Friend/Flemings rival-rookie storyline (HANDOFF.md section 1): same shape,
   // pure arithmetic, nothing invented. null once there's nothing to show yet.
-  const rivalRookies = friendVsFlemings(archive, season, asOf);
-  edition.storylines = rivalRookies ? { friendVsFlemings: rivalRookies } : null;
+  const rivalRookies = rivalRookieStoryline(friendVsFlemings(archive, season, asOf));
+  edition.storylines = rivalRookies ? [rivalRookies] : [];
 
   // Home-page dashboard data (PressBox's standingsCard/nextCard/leaderCards):
   // pure arithmetic over the archive, same as matchupContext/playerTracker.
