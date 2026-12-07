@@ -1,0 +1,18 @@
+// The only doorway between the window and the app. The window can ask for
+// these things and nothing else: no file access, no Node, no keys.
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('boxscore', {
+  getState: (editionNumber) => ipcRenderer.invoke('state:get', editionNumber),
+  sync: () => ipcRenderer.invoke('sync:run'),
+  run: (opts) => ipcRenderer.invoke('edition:run', opts),
+  usageReport: () => ipcRenderer.invoke('usage:report'),
+  getSettings: () => ipcRenderer.invoke('settings:get'),
+  setSettings: (patch) => ipcRenderer.invoke('settings:set', patch),
+  chooseExports: () => ipcRenderer.invoke('settings:chooseExports'),
+  onStatus: (fn) => {
+    const handler = (_e, s) => fn(s);
+    ipcRenderer.on('status', handler);
+    return () => ipcRenderer.removeListener('status', handler);
+  },
+});

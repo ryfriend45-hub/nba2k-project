@@ -1,0 +1,71 @@
+# Builds The Box Score's Windows installer on a real Windows machine and
+# publishes it as a GitHub Release ("The Box Score (latest build)"), replaced
+# on every push. Ported from PressBox's .github/workflows/windows-app.yml.
+# The tests run on Windows too, as a check of the app's Windows paths; they
+# don't block the installer.
+name: Windows app
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['main', 'claude/**']
+    tags: ['v*']
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  installer:
+    runs-on: windows-latest
+    # contents: write lets it publish the installer as a release; actions:
+    # write lets it clear out old build downloads.
+    permissions:
+      actions: write
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The build's own stamp (Settings would show it), so the owner can tell which build he has.
+      - name: Stamp the build
+        run: |
+          node -e "require('fs').writeFileSync('src/build.json', JSON.stringify({ sha: process.env.GITHUB_SHA.slice(0, 7), at: new Date().toISOString() }))"
+      - run: npx electron-builder --win nsis --x64 --publish never
+      # The installer goes on the Releases page as "The Box Score (latest
+      # build)", replaced by every build. Release files don't count against
+      # the account's artifact storage, which is why PressBox moved off
+      # workflow artifacts for this.
+      - name: Publish the installer
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = 'the-box-score-latest'
+          $files = @(Get-ChildItem dist -Filter *.exe | ForEach-Object { $_.FullName })
+          if (-not $files.Count) { throw 'No installer was built.' }
+          gh release delete $tag --yes --cleanup-tag 2>$null
+          $notes = "Built from ${{ github.ref_name }} at ${{ github.sha }}. Download the .exe below and run it; your exports, archive and settings are left as they are."
+          gh release create $tag @files --prerelease --title 'The Box Score (latest build)' --notes $notes --target ${{ github.sha }}
+          if ($LASTEXITCODE -ne 0) { throw 'Publishing the release failed.' }
+          Write-Host "Published: https://github.com/${{ github.repository }}/releases/tag/$tag"
+      # Old build downloads only take up storage now: clear them out.
+      - name: Delete old build downloads
+        if: always()
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ids = @(gh api "repos/${{ github.repository }}/actions/artifacts?name=TheBoxScore-Windows&per_page=100" --paginate --jq '.artifacts[] | select(.expired == false) | .id')
+          foreach ($id in $ids) { gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id" | Out-Null }
+          Write-Host "Old build downloads deleted: $($ids.Count)."

@@ -20,9 +20,10 @@
     <div class="wrap top-row">
       <h1 class="brand">THE <span>BOX SCORE</span></h1>
       <div class="tools">
-        <select class="picker" disabled><option>Edition 1 &middot; Oct 20&ndash;23, 2026</option></select>
-        <button class="btn quiet" disabled title="More editions land here once edition 2 ships">Papers</button>
+        <select class="picker" id="editionPicker" disabled><option>Edition 1 &middot; Oct 20&ndash;23, 2026</option></select>
+        <button class="btn quiet" id="settingsToggle">Settings</button>
         <button class="btn quiet" id="darkToggle">Light</button>
+        <div class="panel settings-panel" id="settingsPanel" style="display:none"></div>
       </div>
       <nav class="tabs"></nav>
     </div>

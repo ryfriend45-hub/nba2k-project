@@ -1,0 +1,144 @@
+// The app's single entry point for everything the UI can ask for. The desktop
+// app calls it over IPC (electron/main.mjs); the browser dev server calls it
+// over HTTP (src/server.js). Same code - ported from PressBox's
+// src/core/service.js pattern, at the scope this project actually has: sync,
+// generate-when-ready, and read back what's been written. None of PressBox's
+// CFB-only machinery (recruiting, lore, Hall of Fame, playoff predictor,
+// coaching changes, DynastyOS portraits/logos) applies - out of scope per
+// HANDOFF.md section 0.
+import fs from 'node:fs';
+import path from 'node:path';
+import { openArchive } from '../archive.js';
+import { syncLeague } from '../sync.js';
+import { prepareEdition, publishEdition } from '../pipeline.js';
+import { hasApiKey, summarizeUsage } from '../gen/claude.js';
+
+export function createService({ getConfig, storeRoot, demo = null, onStatus = () => {}, onReady = () => {} }) {
+  const status = { running: false, message: 'Idle', lastError: null };
+  const emit = (message) => { status.message = message; onStatus({ ...status }); };
+  const rootDir = () => (typeof storeRoot === 'function' ? storeRoot() : storeRoot);
+  const dataDir = () => getConfig().dataDir ?? path.join(rootDir(), 'league');
+  const editionsDir = () => path.join(rootDir(), 'editions');
+
+  let queued = false, recheck = false;
+  // Runs one pipeline step at a time and reports progress to the window.
+  async function job(fn) {
+    if (status.running) throw new Error('The Box Score is already working on an edition.');
+    status.running = true; status.lastError = null;
+    try { return await fn(); }
+    catch (err) { status.lastError = err.message; throw err; }
+    finally {
+      status.running = false;
+      emit(status.lastError ? `Couldn't finish: ${status.lastError}` : status.message);
+      if (queued) { queued = false; run().catch(() => {}); }
+      else if (recheck) { recheck = false; syncIfChanged().catch(() => {}); }
+    }
+  }
+
+  function listEditionNumbers() {
+    try { return fs.readdirSync(editionsDir()).filter((n) => /^edition-\d+\.json$/.test(n)).map((n) => Number(n.match(/\d+/)[0])).sort((a, b) => a - b); }
+    catch { return []; }
+  }
+  const editionFile = (n) => path.join(editionsDir(), `edition-${String(n).padStart(3, '0')}.json`);
+  function readEdition(n) {
+    try { return JSON.parse(fs.readFileSync(editionFile(n), 'utf8')); } catch { return null; }
+  }
+  function writeEdition(payload) {
+    fs.mkdirSync(editionsDir(), { recursive: true });
+    fs.writeFileSync(editionFile(payload.number), JSON.stringify(payload, null, 2));
+  }
+
+  async function sync({ force = false } = {}) {
+    const cfg = getConfig();
+    if (demo || !cfg.exportsDir) return { status: 'no-exports-dir' };
+    emit('Checking for new Sigil exports…');
+    const r = await syncLeague({ exportsDir: cfg.exportsDir, dataDir: dataDir(), userTeam: cfg.team, force });
+    emit(r.status === 'synced' ? `Synced through ${r.asOf}.` : 'Idle');
+    return r;
+  }
+
+  // Writes the next edition if there's one worth of games yet (prepareEdition's
+  // 3-4 game cadence, docs/STYLE-GUIDE.md section 0). Syncs first so a fresh
+  // export isn't missed.
+  async function run({ force = false } = {}) {
+    if (demo) throw new Error('Demo mode uses a sample edition. Choose your export folder in Settings to write real ones.');
+    const cfg = getConfig();
+    if (!cfg.exportsDir) throw new Error('Choose your Sigil export folder in Settings first.');
+    if (status.running) { queued = true; return { ready: false, reason: 'busy' }; }
+    return job(async () => {
+      const synced = await sync({ force: false });
+      if (synced.status === 'conflict') throw new Error("These exports don't match the archive - wrong league?");
+      const a = await openArchive(dataDir());
+      try {
+        const season = a.one('SELECT season FROM syncs ORDER BY id DESC LIMIT 1')?.season;
+        if (!season) return { ready: false, reason: 'Nothing synced yet.' };
+        const team = cfg.team ?? 'CHA';
+        const asOfLast = force ? null : a.getMeta('last_edition_asof');
+        emit('Checking whether there\'s an edition\'s worth of games yet…');
+        const prep = prepareEdition({ archive: a, season, team, asOfLast });
+        if (!prep.ready) { emit('Idle'); return { ready: false, reason: prep.reason }; }
+        emit(`Writing edition ${prep.number}…`);
+        const { edition, usage } = await publishEdition({ archive: a, season, games: prep.games, asOf: prep.asOf, config: cfg, number: prep.number });
+        edition.number = prep.number;
+        edition.dateRange = prep.dateRange;
+        writeEdition({ number: prep.number, dateRange: prep.dateRange, edition, usage: summarizeUsage(usage, cfg.pricing) });
+        a.setMeta('last_edition_asof', prep.asOf);
+        a.setMeta('last_edition_number', prep.number);
+        await a.save();
+        onReady({ title: `Edition ${prep.number} is ready`, body: `${prep.dateRange[0]} through ${prep.dateRange[1]}.`, editionNumber: prep.number });
+        emit('Idle');
+        return { ready: true, number: prep.number };
+      } finally { a.close(); }
+    });
+  }
+
+  // Sync only if the exports changed since the last sync; write a new edition if one's ready.
+  async function syncIfChanged() {
+    const cfg = getConfig();
+    if (demo || !cfg.exportsDir) return false;
+    if (status.running) { recheck = true; return false; }
+    const r = await sync({ force: false });
+    if (r.status !== 'synced') return false;
+    await run().catch((err) => { status.lastError = err.message; });
+    return true;
+  }
+
+  async function getState(editionNumber) {
+    if (demo) return { editions: [demo.edition.number ?? 1], current: demo.edition.number ?? 1, edition: demo.edition, hasExportsDir: false, hasApiKey: false, demo: true, status: { ...status } };
+    const numbers = listEditionNumbers();
+    const n = editionNumber ?? numbers.at(-1) ?? null;
+    const found = n ? readEdition(n) : null;
+    return { editions: numbers, current: n, edition: found?.edition ?? null, dateRange: found?.dateRange ?? null,
+      hasExportsDir: !!getConfig().exportsDir, hasApiKey: hasApiKey(), demo: false, status: { ...status } };
+  }
+
+  let watcher = null;
+  // Rebuilds when the exports folder changes (a new Sigil export was written),
+  // debounced so a multi-file export settles before syncing - PressBox's
+  // fs.watch-and-settle pattern (src/core/service.js watch()), aimed at a
+  // folder of files instead of one save file.
+  function watch() {
+    watcher?.close(); watcher = null;
+    const cfg = getConfig();
+    if (demo || !cfg.watch || !cfg.exportsDir || !fs.existsSync(cfg.exportsDir)) return;
+    let timer = null;
+    const settle = () => { timer = null; syncIfChanged().catch(() => {}); };
+    try {
+      watcher = fs.watch(cfg.exportsDir, (_e, name) => {
+        if (name && !/\.(csv|json)$/i.test(String(name))) return;
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(settle, 1500);
+      });
+      watcher.on('error', () => { watcher?.close(); watcher = null; });
+    } catch { watcher = null; }
+  }
+
+  // What the writing has cost, edition by edition (Settings > Budget, PressBox-style).
+  async function usageReport(limit = 12) {
+    if (demo) return { editions: [] };
+    const numbers = listEditionNumbers().slice(-limit);
+    return { editions: numbers.map((n) => { const u = readEdition(n)?.usage; return { number: n, cost: u?.cost ?? null, calls: u?.calls ?? null }; }) };
+  }
+
+  return { sync, run, syncIfChanged, getState, watch, usageReport, status: () => ({ ...status }) };
+}

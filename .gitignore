@@ -6,3 +6,7 @@ saves/
 MyLEAGUE*
 courtside.config.json
 data/
+# Electron build output and the CI-written build stamp (not real source).
+dist/
+src/build.json
+

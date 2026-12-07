@@ -1,11 +1,28 @@
-// Renders window.EDITION (www/content/edition-001.js) using PressBox's actual
-// component classes (.panel, .hed/.dek/.byline/.story, .leader, .mvline, .feed,
-// .chip, .sg) ported from CFB-project-pressbox-latest/web/index.html, not an
-// approximation of them.
+// Renders the current edition using PressBox's actual component classes
+// (.panel, .hed/.dek/.byline/.story, .leader, .mvline, .feed, .chip, .sg)
+// ported from CFB-project-pressbox-latest/web/index.html, not an
+// approximation of them. The edition itself comes from, in order: the
+// desktop app (window.boxscore, electron/preload.cjs), the dev server
+// (/api/state, src/server.js), or - if neither is reachable, e.g. this page
+// opened directly as a file - the bundled sample, window.EDITION
+// (content/edition-001.js), clearly marked as a demo.
 (function () {
-  const E = window.EDITION;
+  let E = null;
+  let isDemo = true;
   const $ = (sel) => document.querySelector(sel);
   const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
+
+  // window.boxscore: electron/preload.cjs. /api/state: src/server.js (dev mode,
+  // `npm start`). Neither reachable (a plain file:// open, no server): null.
+  async function loadState(editionNumber) {
+    if (window.boxscore) return window.boxscore.getState(editionNumber);
+    try {
+      const q = editionNumber ? `?edition=${editionNumber}` : '';
+      const res = await fetch('/api/state' + q);
+      if (res.ok) return await res.json();
+    } catch { /* no dev server either - fall back to the bundled demo */ }
+    return null;
+  }
 
   function renderStory(s, wrapCls) {
     const art = el('div', 'panel' + (wrapCls ? ' ' + wrapCls : ''));
@@ -19,9 +36,14 @@
     return art;
   }
 
+  // Evergreen explainer (docs/STYLE-GUIDE.md section 0) - the same for every
+  // edition, so it's not part of the generated edition data.
+  const CADENCE_NOTE = 'An edition runs every 3-4 Hornets games played, not a calendar week (docs/STYLE-GUIDE.md section 0).';
+
   function renderHome() {
     const root = el('div');
-    root.appendChild(el('div', 'cadence-note', E.cadenceNote));
+    if (isDemo) root.appendChild(el('div', 'demo-badge', 'Sample edition — set your export folder in Settings for the real paper'));
+    root.appendChild(el('div', 'cadence-note', E.cadenceNote ?? CADENCE_NOTE));
     root.appendChild(renderStory(E.frontPage.lead, 'lead'));
     root.appendChild(renderStory(E.frontPage.routine));
 
@@ -300,6 +322,9 @@
 
   function renderTicker() {
     const strip = $('.strip-scroll');
+    strip.innerHTML = '';
+    if (!E.ticker?.length) { $('.strip').style.display = 'none'; return; }
+    $('.strip').style.display = '';
     for (const g of E.ticker) {
       const card = el('div', 'sg' + (g.away === 'CHA' || g.home === 'CHA' ? ' mine' : ''));
       const awayWin = g.awayPts > g.homePts;
@@ -314,17 +339,17 @@
 
   function initDarkToggle() {
     const btn = $('#darkToggle');
+    if (btn.onclick) return; // only wire once - boot() re-runs on every edition switch
     btn.onclick = () => {
       document.body.classList.toggle('light');
       btn.textContent = document.body.classList.contains('light') ? 'Dark' : 'Light';
     };
   }
 
-  function init() {
-    renderTicker();
-    initDarkToggle();
+  function renderTabs() {
     const nav = $('nav.tabs');
     const main = $('main');
+    nav.innerHTML = ''; main.innerHTML = '';
     const panels = {};
     for (const [name, render] of TABS) {
       const btn = el('button', '', name);
@@ -345,5 +370,127 @@
     Object.values(panels)[0].style.display = 'block';
   }
 
-  document.addEventListener('DOMContentLoaded', init);
+  function renderPicker(state) {
+    const picker = $('#editionPicker');
+    const numbers = state?.editions?.length ? state.editions : [E?.number ?? 1];
+    const current = state?.current ?? E?.number ?? numbers.at(-1);
+    picker.innerHTML = '';
+    for (const n of numbers) {
+      const opt = document.createElement('option');
+      opt.value = n;
+      const dr = n === current ? (state?.dateRange ?? E?.dateRange) : null;
+      const drText = Array.isArray(dr) ? `${dr[0]}–${dr[1]}` : dr;
+      opt.textContent = `Edition ${n}` + (drText ? ` · ${drText}` : '') + (isDemo && n === current ? ' (sample)' : '');
+      opt.selected = n === current;
+      picker.appendChild(opt);
+    }
+    picker.disabled = numbers.length <= 1;
+    picker.onchange = () => boot(Number(picker.value));
+  }
+
+  // A minimal Settings panel: in the desktop app (window.boxscore) it can
+  // actually change things (export folder, team, API key) and trigger a sync
+  // or a write; in dev-server/static-file mode it's read-only.
+  function renderSettingsPanel(reachable, settings) {
+    const panel = $('#settingsPanel');
+    const hasElectron = !!window.boxscore;
+    panel.innerHTML = '';
+    panel.appendChild(el('h2', null, 'Settings'));
+
+    const exportsField = el('div', 'field');
+    exportsField.appendChild(el('label', null, 'Sigil export folder'));
+    exportsField.appendChild(el('div', 'note', settings?.exportsDir || 'Not set'));
+    if (hasElectron) {
+      const chooseBtn = el('button', 'btn quiet', 'Choose folder…');
+      chooseBtn.style.marginTop = '6px';
+      chooseBtn.onclick = async () => { await window.boxscore.chooseExports(); await boot(); };
+      exportsField.appendChild(chooseBtn);
+    }
+    panel.appendChild(exportsField);
+
+    const teamField = el('div', 'field');
+    teamField.appendChild(el('label', null, 'Team'));
+    const teamInput = document.createElement('input');
+    teamInput.type = 'text'; teamInput.value = settings?.team ?? 'CHA'; teamInput.disabled = !hasElectron;
+    teamField.appendChild(teamInput);
+    panel.appendChild(teamField);
+
+    const keyField = el('div', 'field');
+    keyField.appendChild(el('label', null, 'Anthropic API key'));
+    const keyInput = document.createElement('input');
+    keyInput.type = 'password'; keyInput.disabled = !hasElectron;
+    keyInput.placeholder = settings?.hasApiKey ? 'Key is set — leave blank to keep it' : 'sk-ant-...';
+    keyField.appendChild(keyInput);
+    panel.appendChild(keyField);
+
+    const status = el('p', 'status-line', hasElectron ? '' : reachable
+      ? 'Settings are read from courtside.config.json in this preview.'
+      : 'No desktop app or dev server reachable - showing the bundled sample edition.');
+
+    const row = el('div', 'row');
+    if (hasElectron) {
+      const saveBtn = el('button', 'btn', 'Save');
+      saveBtn.onclick = async () => {
+        await window.boxscore.setSettings({ team: teamInput.value.trim() || 'CHA', apiKey: keyInput.value ? keyInput.value.trim() : undefined });
+        status.textContent = 'Saved.';
+        await boot();
+      };
+      row.appendChild(saveBtn);
+    }
+    const syncBtn = el('button', 'btn quiet', 'Sync now');
+    syncBtn.disabled = !reachable;
+    syncBtn.onclick = async () => {
+      status.textContent = 'Syncing…';
+      if (hasElectron) await window.boxscore.sync(); else await fetch('/api/sync', { method: 'POST' }).catch(() => {});
+      status.textContent = 'Synced.';
+      await boot();
+    };
+    row.appendChild(syncBtn);
+
+    const runBtn = el('button', 'btn quiet', 'Write edition');
+    runBtn.disabled = !reachable;
+    runBtn.onclick = async () => {
+      status.textContent = 'Checking…';
+      let result = { ready: true };
+      if (hasElectron) result = await window.boxscore.run();
+      else await fetch('/api/run', { method: 'POST' }).catch(() => {});
+      status.textContent = result?.ready ? `Edition ${result.number ?? ''} written.`.trim() : (result?.reason ?? 'Not ready yet.');
+      await boot();
+    };
+    row.appendChild(runBtn);
+    panel.appendChild(row);
+    panel.appendChild(status);
+  }
+
+  function initSettingsToggle() {
+    const btn = $('#settingsToggle');
+    const panel = $('#settingsPanel');
+    if (btn.onclick) return;
+    btn.onclick = () => { panel.style.display = panel.style.display === 'none' ? 'block' : 'none'; };
+    document.addEventListener('click', (e) => {
+      if (panel.style.display === 'none') return;
+      if (panel.contains(e.target) || btn.contains(e.target)) return;
+      panel.style.display = 'none';
+    });
+  }
+
+  async function boot(editionNumber) {
+    const state = await loadState(editionNumber);
+    const reachable = !!window.boxscore || state !== null;
+    isDemo = !state?.edition;
+    E = state?.edition ? { ...state.edition, number: state.current ?? state.edition.number, dateRange: state.dateRange ?? state.edition.dateRange } : window.EDITION;
+
+    renderTicker();
+    initDarkToggle();
+    initSettingsToggle();
+    renderTabs();
+    renderPicker(state);
+
+    const settings = hasElectron() ? await window.boxscore.getSettings()
+      : reachable ? await fetch('/api/settings').then((r) => r.json()).catch(() => null) : null;
+    renderSettingsPanel(reachable, settings);
+  }
+  const hasElectron = () => !!window.boxscore;
+
+  document.addEventListener('DOMContentLoaded', () => boot());
 })();

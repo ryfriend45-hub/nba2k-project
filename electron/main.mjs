@@ -1,0 +1,132 @@
+// The Box Score desktop app. Everything that touches your exports, your
+// archive or your API key runs here, in the main process. The window only
+// draws the paper. Ported from PressBox's electron/main.mjs, scoped down:
+// no DynastyOS portraits/logos, no TTS, no lore/Hall of Fame/playoff predictor
+// - none of that applies here (HANDOFF.md section 0).
+import { app, BrowserWindow, ipcMain, dialog, safeStorage, shell, Notification } from 'electron';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createService } from '../src/core/service.js';
+import { setApiKey } from '../src/gen/claude.js';
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SETTINGS_FILE = () => path.join(app.getPath('userData'), 'settings.json');
+const DEFAULTS = {
+  exportsDir: null,
+  dataDir: null, // null: <userData>/league
+  team: 'CHA',
+  focusPlayer: 'Ryan Friend',
+  watch: true,
+  models: { main: 'claude-sonnet-5', fast: 'claude-haiku-5-5' },
+  cache: { ttl: '1h', responses: true },
+  apiKeyEncrypted: null,
+};
+
+let settings = { ...DEFAULTS };
+function loadSettings() {
+  try { settings = { ...DEFAULTS, ...JSON.parse(fs.readFileSync(SETTINGS_FILE(), 'utf8')) }; } catch { settings = { ...DEFAULTS }; }
+  setApiKey(readKey());
+}
+function saveSettings() {
+  fs.mkdirSync(path.dirname(SETTINGS_FILE()), { recursive: true });
+  fs.writeFileSync(SETTINGS_FILE(), JSON.stringify(settings, null, 2));
+}
+// The API key is encrypted with the operating system's keychain (Windows
+// DPAPI), never stored in plain text.
+function readKey() {
+  if (!settings.apiKeyEncrypted) return null;
+  try { return safeStorage.decryptString(Buffer.from(settings.apiKeyEncrypted, 'base64')); } catch { return null; }
+}
+function writeKey(key) {
+  if (!key) { settings.apiKeyEncrypted = null; setApiKey(null); return; }
+  if (!safeStorage.isEncryptionAvailable()) throw new Error("This computer can't encrypt the key securely, so it wasn't saved.");
+  settings.apiKeyEncrypted = safeStorage.encryptString(key.trim()).toString('base64');
+  setApiKey(key.trim());
+}
+const publicSettings = () => {
+  const { apiKeyEncrypted, ...rest } = settings;
+  return { ...rest, hasApiKey: !!apiKeyEncrypted };
+};
+const dataDir = () => settings.dataDir ?? path.join(app.getPath('userData'), 'league');
+
+// One Box Score at a time: two copies syncing into the same archive could clash.
+if (!app.requestSingleInstanceLock()) app.quit();
+if (process.platform === 'win32') app.setAppUserModelId('app.theboxscore.desktop');
+app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+
+let win;
+const service = createService({
+  getConfig: () => ({ ...settings, dataDir: dataDir() }),
+  storeRoot: () => app.getPath('userData'),
+  onStatus: (s) => win?.webContents.send('status', s),
+  onReady: notify,
+});
+
+// A Windows notification when an edition is ready, unless The Box Score is
+// already in front of you (Settings can turn these off).
+function notify({ title, body }) {
+  if (settings.notify === false || !Notification.isSupported() || win?.isFocused()) return;
+  const n = new Notification({ title, body, silent: false });
+  n.on('click', () => { if (!win) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); });
+  n.show();
+}
+
+function register() {
+  ipcMain.handle('state:get', (_e, editionNumber) => service.getState(editionNumber));
+  ipcMain.handle('sync:run', () => service.sync({ force: false }));
+  ipcMain.handle('edition:run', (_e, opts) => service.run(opts ?? {}));
+  ipcMain.handle('usage:report', () => service.usageReport());
+  ipcMain.handle('settings:get', () => publicSettings());
+  ipcMain.handle('settings:set', (_e, patch) => {
+    const { apiKey, ...rest } = patch ?? {};
+    const allowed = ['team', 'focusPlayer', 'watch', 'models', 'cache', 'notify'];
+    for (const k of allowed) if (k in rest) settings[k] = rest[k];
+    if (apiKey !== undefined) writeKey(apiKey);
+    saveSettings();
+    service.watch();
+    return publicSettings();
+  });
+  ipcMain.handle('settings:chooseExports', async () => {
+    const r = await dialog.showOpenDialog(win, { title: "Choose Sigil's export folder", buttonLabel: 'Use this folder', properties: ['openDirectory'] });
+    if (r.canceled || !r.filePaths[0]) return publicSettings();
+    settings.exportsDir = r.filePaths[0];
+    saveSettings();
+    service.watch();
+    service.syncIfChanged().catch(() => {});
+    return publicSettings();
+  });
+}
+
+function createWindow() {
+  win = new BrowserWindow({
+    width: 1400, height: 950, minWidth: 900, minHeight: 640,
+    backgroundColor: '#0b0e14',
+    title: 'The Box Score',
+    icon: path.join(ROOT, 'build', 'icon.png'),
+    webPreferences: {
+      preload: path.join(ROOT, 'electron', 'preload.cjs'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+  win.removeMenu();
+  // Links open in the real browser, never inside the app.
+  win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
+  win.loadFile(path.join(ROOT, 'www', 'index.html'));
+}
+
+// Test hook: a separate data folder. Unused in normal runs.
+if (process.env.COURTSIDE_USER_DATA) app.setPath('userData', process.env.COURTSIDE_USER_DATA);
+
+app.whenReady().then(async () => {
+  loadSettings();
+  register();
+  createWindow();
+  service.watch();
+  // Catch up on games played while the app was closed, or write the first edition.
+  // Nothing happens if the exports folder hasn't changed since the last sync.
+  if (settings.exportsDir) service.syncIfChanged().catch(() => {});
+});
+app.on('window-all-closed', () => app.quit());

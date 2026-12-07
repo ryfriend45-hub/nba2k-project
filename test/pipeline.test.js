@@ -7,34 +7,14 @@ import { openArchive } from '../src/archive.js';
 import { setClientForTests } from '../src/gen/claude.js';
 import { prepareEdition, publishEdition, applyFixes, gateSection } from '../src/pipeline.js';
 import { buildIndex } from '../src/gen/verify.js';
-import { tmpDir } from './helpers.js';
+import { tmpDir, writeFourGameExport, fakeGenerator } from './helpers.js';
 
 const fx = path.join(import.meta.dirname, 'fixtures');
 
-// Four AAA games so an edition is ready (needs 3-4): G1/G2 are the existing
-// two-game fixture (AAA vs BBB, split 1-1); G3/G4 add AAA vs CCC (a close win,
-// then a blowout win), so there's both a marquee-eligible and a routine game.
-const G3 = 'G3,2026-27,2026-10-24,7:00 PM,Regular season,,AAA,Alpha Owls,100,CCC,Gamma Giants,95,0,25,25,25,25,0,24,24,24,23,0,15000,0';
-const G4 = 'G4,2026-27,2026-10-26,7:00 PM,Regular season,,CCC,Gamma Giants,90,AAA,Alpha Owls,130,0,20,25,20,25,0,30,35,30,35,0,15000,1';
-const L3 = [
-  'G3,2026-27,2026-10-24,Regular season,,AAA,CCC,Away,W (+5),Ann Invented,1,ANN,1,34,8,14,.571,2,5,.400,2,3,.667,1,4,5,6,2,0,2,2,20,10',
-  'G3,2026-27,2026-10-24,Regular season,,CCC,AAA,Home,L (-5),Dee Charming,4,DEE,1,36,7,15,.467,0,3,.000,4,6,.667,3,7,10,2,0,1,3,3,18,-10',
-];
-const L4 = [
-  'G4,2026-27,2026-10-26,Regular season,,CCC,AAA,Away,L (-40),Dee Charming,4,DEE,1,28,5,13,.385,1,4,.250,3,4,.750,2,4,6,1,0,0,4,4,14,-25',
-  'G4,2026-27,2026-10-26,Regular season,,AAA,CCC,Home,W (+40),Ann Invented,1,ANN,1,32,10,18,.556,3,7,.429,2,2,1.000,0,4,4,9,1,0,2,1,25,25',
-];
-
 async function archiveFourGames() {
-  const ex = await tmpDir('ex'), data = await tmpDir('data');
-  await fs.mkdir(ex, { recursive: true });
-  const games = (await fs.readFile(path.join(fx, 'games.csv'), 'utf8')).trim() + '\n' + G3 + '\n' + G4 + '\n';
-  const lines = (await fs.readFile(path.join(fx, 'lines.csv'), 'utf8')).trim() + '\n' + L3.join('\n') + '\n' + L4.join('\n') + '\n';
-  await fs.writeFile(path.join(ex, '2026-27_games.csv'), games);
-  await fs.writeFile(path.join(ex, '2026-27_lines.csv'), lines);
-  await fs.writeFile(path.join(ex, 'players.json'), JSON.stringify({ format: 'sigil-2k27/players', players: [] }));
-  await syncLeague({ exportsDir: ex, dataDir: data });
-  return openArchive(data);
+  const { exportsDir, dataDir } = await writeFourGameExport();
+  await syncLeague({ exportsDir, dataDir });
+  return openArchive(dataDir);
 }
 
 test('prepareEdition: not ready with fewer than 3 games, ready and capped at 4 with more', async () => {
@@ -100,30 +80,6 @@ test('gateSection: cuts what the copy desk can\'t fix (no model configured)', as
   assert.doesNotMatch(section.body[0], /99 rebounds/);
   a.close();
 });
-
-// Fills any of our desks' JSON Schemas with a minimal, generically true value
-// (placeholder strings have no numbers in them, so they can never fail the
-// fact gate) - lets one test exercise every desk's schema without hand-typing
-// eight different fixture shapes.
-function fill(schema) {
-  if (schema.enum) return schema.enum[0];
-  if (schema.type === 'object') return Object.fromEntries(Object.entries(schema.properties).map(([k, s]) => [k, fill(s)]));
-  if (schema.type === 'array') return Array.from({ length: schema.minItems ?? 1 }, () => fill(schema.items));
-  if (schema.type === 'integer' || schema.type === 'number') return 1;
-  return 'A placeholder line with no numbers in it.';
-}
-function fakeGenerator() {
-  return {
-    messages: {
-      create: async (req) => {
-        const ask = req.messages[0].content;
-        const schemaJson = ask.slice(ask.indexOf('{'));
-        const schema = JSON.parse(schemaJson);
-        return { stop_reason: 'end_turn', usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: 'text', text: JSON.stringify(fill(schema)) }] };
-      },
-    },
-  };
-}
 
 test('publishEdition: the whole pipeline runs end to end against a mocked model', async () => {
   const a = await archiveFourGames();

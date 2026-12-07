@@ -5,6 +5,7 @@
 //   node src/cli.js game <game id> --data <folder>
 //   node src/cli.js next <team, e.g. PHI> --data <folder> [--n 5]
 //   node src/cli.js generate --data <folder> [--out <www/content folder>] [--ryan <answers.json>] [--force]
+//   node src/cli.js serve [--data <folder>] [--exports <folder>] [--team PHI] [--port 4832]
 import os from 'node:os';
 import path from 'node:path';
 import fs from 'node:fs/promises';
@@ -13,6 +14,7 @@ import { openArchive } from './archive.js';
 import { loadConfig } from './config.js';
 import { hasApiKey, summarizeUsage } from './gen/claude.js';
 import { prepareEdition, publishEdition } from './pipeline.js';
+import { startServer } from './server.js';
 
 const args = process.argv.slice(2);
 const cmd = args[0];
@@ -97,6 +99,9 @@ if (cmd === 'sync') {
     if (r.flagged) console.log(`  ${label}: ${r.flagged} flagged, ${r.fixed} fixed, ${r.cut.length} cut, ${r.unverified.length} left unverified.`);
   }
   a.close();
+} else if (cmd === 'serve') {
+  const config = loadConfig({ dataDir: opt('data'), exportsDir: opt('exports'), team: opt('team'), port: opt('port') ? Number(opt('port')) : undefined });
+  startServer({ config });
 } else {
-  console.log('usage: node src/cli.js sync --exports <folder> --data <folder> [--team PHI] [--force] | standings | game <id> | generate [--out <folder>] [--ryan <file>] [--force]');
+  console.log('usage: node src/cli.js sync --exports <folder> --data <folder> [--team PHI] [--force] | standings | game <id> | generate [--out <folder>] [--ryan <file>] [--force] | serve [--exports <folder>] [--port 4832]');
 }

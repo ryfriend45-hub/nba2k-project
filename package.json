@@ -2,14 +2,51 @@
   "name": "courtside",
   "version": "0.0.1",
   "private": true,
-  "description": "A living sports newspaper for an NBA 2K27 MyNBA franchise (working name)",
+  "description": "The Box Score: a living sports newspaper for an NBA 2K27 MyNBA franchise",
   "type": "module",
+  "main": "electron/main.mjs",
   "scripts": {
     "test": "node --test test/*.test.js",
-    "spike": "node src/spike.js"
+    "spike": "node src/spike.js",
+    "app": "electron .",
+    "start": "node src/cli.js serve",
+    "dist": "electron-builder --win"
+  },
+  "engines": {
+    "node": ">=20"
   },
   "dependencies": {
     "sql.js": "^1.17.0",
     "@anthropic-ai/sdk": "^0.68.0"
-  }
+  },
+  "devDependencies": {
+    "electron": "^44.4.5",
+    "electron-builder": "^26.15.3"
+  },
+  "build": {
+    "appId": "app.theboxscore.desktop",
+    "productName": "The Box Score",
+    "files": [
+      "electron/**",
+      "src/**",
+      "www/**",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "The Box Score",
+      "artifactName": "TheBoxScore-Setup-${version}.exe"
+    },
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    }
+  },
+  "author": "The Box Score"
 }

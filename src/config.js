@@ -1,14 +1,17 @@
-// Generation config: API key and model choice for the pipeline (src/pipeline.js).
-// Ported from PressBox's src/config.js. Reading or syncing the archive needs
-// none of this - only `node src/cli.js generate` does.
+// Generation config: API key, model choice, and (for the dev server / service.js)
+// where the exports and archive live. Ported from PressBox's src/config.js.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { setApiKey } from './gen/claude.js';
 
 const DEFAULTS = {
-  dataDir: null,
+  dataDir: null,       // null: ~/.courtside/league (or $COURTSIDE_HOME)
+  exportsDir: null,     // the folder Sigil writes its CSV/JSON exports to
   team: 'CHA',
   focusPlayer: 'Ryan Friend', // HANDOFF.md section 1: the owner's own tracker
+  port: 4832,
+  watch: true,          // service.js: sync again when the exports folder changes
 
   models: {
     main: 'claude-sonnet-5',   // every desk (sharing one cached FACTS is cheaper than a second model's cache)
@@ -25,6 +28,7 @@ export function loadConfig(cliArgs = {}) {
     ...DEFAULTS, ...fromFile, ...clean(cliArgs),
     models: { ...DEFAULTS.models, ...fromFile.models },
   };
+  cfg.dataDir = cfg.dataDir ?? process.env.COURTSIDE_HOME ?? path.join(os.homedir(), '.courtside', 'league');
   setApiKey(process.env.COURTSIDE_API_KEY || process.env.ANTHROPIC_API_KEY || fromFile.apiKey || null);
   return cfg;
 }
