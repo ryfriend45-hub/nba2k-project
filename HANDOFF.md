@@ -2,7 +2,7 @@
 
 This is the starting brief for a **new project in a new repo**: PressBox's living sports newspaper, rebuilt for an **NBA 2K MyNBA (MyLeague) franchise**. Read this first. Then read PressBox's own `HANDOFF.md` and `docs/COACHING-CHANGE.md` in the `ryfriend45-hub/CFB-project` repo for how the pieces work; this document says what to take, what to change, and what we learned the hard way.
 
-"CourtSide" is a placeholder. Ask the owner for the name.
+**New session? Read `docs/START-HERE.md` first**: the short version, the data flow, the context rules, and the open task (wiring the schedule into the app). The paper is named The Box Score.
 
 ## 0. Scope correction (December 2026) - read this before anything below
 
