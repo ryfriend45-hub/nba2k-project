@@ -12,6 +12,69 @@
   const $ = (sel) => document.querySelector(sel);
   const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
 
+  // Real team colors for the .chip badge (background, text) - keyed by the
+  // abbreviations CONFERENCE uses in src/ingest/sigil.js.
+  const TEAM_COLORS = {
+    ATL: ['#E03A3E', '#FFFFFF'], BOS: ['#007A33', '#FFFFFF'], BKN: ['#000000', '#FFFFFF'],
+    CHA: ['#1D1160', '#00788C'], CHI: ['#CE1141', '#FFFFFF'], CLE: ['#860038', '#FDBB30'],
+    DET: ['#C8102E', '#1D42BA'], IND: ['#002D62', '#FDBB30'], MIA: ['#98002E', '#F9A01B'],
+    MIL: ['#00471B', '#EEE1C6'], NY: ['#006BB6', '#F58426'], ORL: ['#0077C0', '#C4CED4'],
+    PHI: ['#006BB6', '#ED174C'], TOR: ['#CE1141', '#FFFFFF'], WAS: ['#002B5C', '#E31837'],
+    DAL: ['#00538C', '#FFFFFF'], DEN: ['#0E2240', '#FEC524'], GS: ['#1D428A', '#FFC72C'],
+    HOU: ['#CE1141', '#FFFFFF'], LAC: ['#C8102E', '#1D428A'], LAL: ['#552583', '#FDB927'],
+    MEM: ['#5D76A9', '#12173F'], MIN: ['#0C2340', '#78BE20'], NO: ['#0C2340', '#B4975A'],
+    OKC: ['#007AC1', '#EF3B24'], PHX: ['#1D1160', '#E56020'], POR: ['#E03A3E', '#FFFFFF'],
+    SAC: ['#5A2D81', '#63727A'], SA: ['#C4CED4', '#000000'], UTA: ['#002B5C', '#F9A01B'],
+  };
+  function teamChip(abbrev) {
+    const [bg, fg] = TEAM_COLORS[abbrev] ?? [];
+    const style = bg ? ` style="--c1:${bg};--c2:${fg}"` : '';
+    return `<span class="chip"${style}>${abbrev}</span>`;
+  }
+
+  // The paper's named staff (src/gen/desks.js task text) - a fixed color per
+  // person so the same face reads the same way everywhere (feed avatars, show
+  // tiles, the writer rail). Anyone else speaking (players, coaches, callers,
+  // invented guests) falls back to a neutral initials avatar.
+  const WRITERS = {
+    'Priya Sandoval': ['PS', '#00b2a9'], 'Theo Whitfield': ['TW', '#5b8def'], 'Dorian Fairbanks': ['DF', '#f2a93b'],
+    'Nadia Brightwater': ['NB', '#c76bf2'], 'Dana Whitlock': ['DW', '#f0597a'], 'Rodney Albrecht': ['RA', '#46c972'],
+    'Simone Batiste': ['SB', '#f27b50'], 'Gil Ferraro': ['GF', '#6f7ff0'], 'Terrance "T-Mab" Mabry': ['TM', '#e0c23c'],
+    'Benny Okonkwo': ['BO', '#3bc7e0'], 'Lukas Sorensen': ['LS', '#d9578c'], 'Jace Rudd': ['JR', '#8bd450'],
+  };
+  const SHOW_CAST = {
+    'The Rebuttal': ['Dana Whitlock', 'Rodney Albrecht', 'Simone Batiste', 'Nadia Brightwater'],
+    'The Night Shift': ['Gil Ferraro', 'Terrance "T-Mab" Mabry', 'Benny Okonkwo', 'Lukas Sorensen'],
+    'The Ten-Day': ['Jace Rudd'],
+    "Ryan's Ten-Day segment": ['Jace Rudd'],
+  };
+  // Dialogue (lines/qas/calls) is free-text from the model or the demo, so a
+  // speaker isn't always credited by full name (e.g. "Dana" instead of "Dana
+  // Whitlock") - index every name part, not just the full string, so the
+  // right person still gets their color.
+  const WRITER_TOKENS = (() => {
+    const map = {};
+    for (const [full, data] of Object.entries(WRITERS)) {
+      const clean = full.replace(/["']/g, '');
+      map[clean.toLowerCase()] = data;
+      for (const tok of clean.split(/\s+/)) if (tok.length > 1) map[tok.toLowerCase()] ??= data;
+    }
+    return map;
+  })();
+  function avatarFor(name) {
+    const key = String(name ?? '').trim();
+    const hit = WRITER_TOKENS[key.toLowerCase().replace(/["']/g, '')];
+    if (hit) return { initials: hit[0], color: hit[1] };
+    const initials = key.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+    return { initials: initials || '??', color: null };
+  }
+  function avatarEl(name, cls = 'avatar') {
+    const { initials, color } = avatarFor(name);
+    const d = el('div', cls, initials);
+    if (color) { d.style.setProperty('--av1', color); d.style.setProperty('--av-fg', '#07090d'); }
+    return d;
+  }
+
   // window.boxscore: electron/preload.cjs. /api/state: src/server.js (dev mode,
   // `npm start`). Neither reachable (a plain file:// open, no server): null.
   async function loadState(editionNumber) {
@@ -40,12 +103,38 @@
   // edition, so it's not part of the generated edition data.
   const CADENCE_NOTE = 'An edition runs every 3-4 Hornets games played, not a calendar week (docs/STYLE-GUIDE.md section 0).';
 
+  // The lead story's matchup box (src/pipeline.js matchupContext): every
+  // number here is read straight from the archive, never generated, so it's
+  // safe to show even though it isn't fact-gated prose.
+  function renderMatchup(m) {
+    if (!m) return null;
+    const awayWon = m.away.pts > m.home.pts;
+    const box = el('div', 'panel matchup');
+    const otLabel = m.overtimes > 1 ? ` ${m.overtimes}OT` : m.overtimes === 1 ? ' OT' : '';
+    const score = el('div', 'matchup-score');
+    score.innerHTML = `
+      <div class="matchup-team${awayWon ? ' w' : ''}">${teamChip(m.away.abbr)}<b>${m.away.name}</b></div>
+      <div class="matchup-final"><div class="pts">${m.away.pts}&ndash;${m.home.pts}</div><div class="label">FINAL${otLabel}</div></div>
+      <div class="matchup-team home${!awayWon ? ' w' : ''}">${teamChip(m.home.abbr)}<b>${m.home.name}</b></div>`;
+    box.appendChild(score);
+    const grid = el('div', 'stat-grid');
+    const stat = (label, value) => { const b = el('div', 'stat-box'); b.appendChild(el('div', 'label', label)); b.appendChild(el('div', 'value', value)); grid.appendChild(b); };
+    if (m.away.record) stat(`${m.away.abbr} RECORD`, m.away.record + (m.away.streak ? `, streak ${m.away.streak}` : ''));
+    if (m.home.record) stat(`${m.home.abbr} RECORD`, m.home.record + (m.home.streak ? `, streak ${m.home.streak}` : ''));
+    if (m.seriesThisSeason) stat('SERIES THIS SEASON', `${m.away.abbr} ${m.seriesThisSeason.away}-${m.seriesThisSeason.home} ${m.home.abbr}`);
+    if (m.lastMeeting) stat('LAST MEETING', `${m.lastMeeting.date}: ${m.lastMeeting.awayAbbr} ${m.lastMeeting.awayPts}-${m.lastMeeting.homePts} ${m.lastMeeting.homeAbbr}`);
+    if (grid.children.length) box.appendChild(grid);
+    return box;
+  }
+
   function renderHome() {
     const root = el('div');
     if (isDemo) root.appendChild(el('div', 'demo-badge', 'Sample edition — set your export folder in Settings for the real paper'));
     root.appendChild(el('div', 'cadence-note', E.cadenceNote ?? CADENCE_NOTE));
-    root.appendChild(renderStory(E.frontPage.lead, 'lead'));
-    root.appendChild(renderStory(E.frontPage.routine));
+    const matchup = renderMatchup(E.frontPage.matchup);
+    if (matchup) root.appendChild(matchup);
+    if (E.frontPage.lead) root.appendChild(renderStory(E.frontPage.lead, 'lead'));
+    if (E.frontPage.routine) root.appendChild(renderStory(E.frontPage.routine));
 
     const nb = el('div', 'panel');
     nb.appendChild(el('h2', null, 'Notebook <span class="label">' + E.notebook.byline + '</span>'));
@@ -72,7 +161,7 @@
       const row = el('div', 'mvline');
       row.appendChild(el('span', 'n', String(t.rank)));
       const who = el('div', 'who');
-      who.appendChild(el('b', null, t.team + ' <span class="rec" style="margin-left:8px">' + t.record + '</span>'));
+      who.appendChild(el('b', null, (t.abbr ? teamChip(t.abbr) : '') + t.team + ' <span class="rec">' + t.record + '</span>'));
       who.appendChild(el('p', null, t.blurb));
       row.appendChild(who);
       panel.appendChild(row);
@@ -84,7 +173,7 @@
     const ul = el('ul', 'feed');
     for (const l of lines) {
       const li = el('li');
-      li.appendChild(el('div', 'avatar', l.speaker.slice(0, 2)));
+      li.appendChild(avatarEl(l.speaker));
       const body = el('div');
       body.appendChild(el('div', 'who', l.speaker));
       body.appendChild(el('p', null, l.text));
@@ -201,15 +290,20 @@
       'The Rebuttal': renderRebuttal,
       'The Night Shift': renderNightShift,
       'The Ten-Day': renderTenDay,
-      "Ryan's Ten-Day segment": renderRyanSegment,
+      ...(E.shows?.ryanSegment ? { "Ryan's Ten-Day segment": renderRyanSegment } : {}),
     };
     let active = 'The Rebuttal';
     function draw() {
       select.innerHTML = '';
       for (const name of Object.keys(views)) {
-        const b = el('button', name === active ? 'active' : '', name);
-        b.onclick = () => { active = name; draw(); };
-        select.appendChild(b);
+        const tile = el('div', 'show-tile' + (name === active ? ' active' : ''));
+        if (name === active) tile.appendChild(el('span', 'on-air', '&#9679; On air'));
+        tile.appendChild(el('div', 'show-tile-name', name));
+        const cast = el('div', 'show-tile-cast');
+        for (const person of SHOW_CAST[name] ?? []) cast.appendChild(avatarEl(person, 'mini-avatar'));
+        tile.appendChild(cast);
+        tile.onclick = () => { active = name; draw(); };
+        select.appendChild(tile);
       }
       body.innerHTML = '';
       body.appendChild(views[active]());
@@ -221,7 +315,12 @@
   }
 
   function renderStorylines() {
-    const s = E.storylines.friendVsFlemings;
+    const s = E.storylines?.friendVsFlemings;
+    if (!s) {
+      const panel = el('div', 'panel');
+      panel.appendChild(el('p', 'note', 'No tracked storylines yet for this edition.'));
+      return panel;
+    }
     const panel = el('div', 'panel');
     panel.appendChild(el('div', 'kicker', 'RIVAL ROOKIES &middot; CHA AT ATL &middot; OCT 23'));
     panel.appendChild(el('h1', 'hed', s.title));
@@ -277,7 +376,7 @@
       const row = el('div', 'mvline');
       row.appendChild(el('span', 'n', String(e.rank)));
       const who = el('div', 'who');
-      who.appendChild(el('b', null, e.name + ' <span class="rec" style="margin-left:8px">' + e.team + '</span>'));
+      who.appendChild(el('b', null, teamChip(e.team) + e.name + ' <span class="rec">' + e.team + '</span>'));
       who.appendChild(el('p', null, e.blurb));
       row.appendChild(who);
       panel.appendChild(row);
@@ -300,6 +399,11 @@
   }
 
   function renderLore() {
+    if (!E.lore?.length) {
+      const panel = el('div', 'panel');
+      panel.appendChild(el('p', 'note', 'No lore entries yet.'));
+      return panel;
+    }
     const root = el('div');
     for (const c of E.lore) {
       const panel = el('div', 'panel');
@@ -328,12 +432,40 @@
     for (const g of E.ticker) {
       const card = el('div', 'sg' + (g.away === 'CHA' || g.home === 'CHA' ? ' mine' : ''));
       const awayWin = g.awayPts > g.homePts;
-      card.appendChild(el('div', 't' + (awayWin ? ' w' : ''), `<span class="chip">${g.away}</span>${g.away}`));
+      card.appendChild(el('div', 't' + (awayWin ? ' w' : ''), `${teamChip(g.away)}${g.away}`));
       card.appendChild(el('div', 's' + (awayWin ? ' w' : ''), String(g.awayPts)));
-      card.appendChild(el('div', 't' + (!awayWin ? ' w' : ''), `<span class="chip">${g.home}</span>${g.home}`));
+      card.appendChild(el('div', 't' + (!awayWin ? ' w' : ''), `${teamChip(g.home)}${g.home}`));
       card.appendChild(el('div', 's' + (!awayWin ? ' w' : ''), String(g.homePts)));
       card.appendChild(el('div', 'st', g.note ? 'FINAL/' + g.note : 'FINAL'));
       strip.appendChild(card);
+    }
+  }
+
+  // The persistent writer rail (right side on wide screens): every named
+  // staffer with a byline or cast credit in this edition, deduped, in a fixed
+  // order so the same face doesn't jump around between editions.
+  function collectWriters() {
+    const names = new Set();
+    // cast strings carry a role in parens for one name, e.g. "Dana Whitlock
+    // (moderator), Rodney Albrecht, ..." - strip it before matching.
+    const add = (s) => { if (!s) return; for (const n of String(s).split(',')) { const t = n.trim().replace(/\s*\([^)]*\)\s*$/, ''); if (t) names.add(t); } };
+    add(E.frontPage?.lead?.byline); add(E.frontPage?.routine?.byline);
+    add(E.notebook?.byline); add(E.column?.byline); add(E.fairbanks30?.byline);
+    add(E.awards?.mvpLadder?.byline); add(E.awards?.rookieLadder?.byline);
+    add(E.shows?.rebuttal?.cast); add(E.shows?.nightShift?.cast); add(E.shows?.tenDay?.host);
+    return Object.keys(WRITERS).filter((n) => names.has(n));
+  }
+  function renderWriterRail() {
+    const rail = $('#writerRail');
+    if (!rail) return;
+    rail.innerHTML = '';
+    const names = collectWriters();
+    if (!names.length) { rail.style.display = 'none'; return; }
+    rail.style.display = '';
+    for (const name of names) {
+      const dot = avatarEl(name, 'rail-dot');
+      dot.title = name;
+      rail.appendChild(dot);
     }
   }
 
@@ -481,6 +613,7 @@
     E = state?.edition ? { ...state.edition, number: state.current ?? state.edition.number, dateRange: state.dateRange ?? state.edition.dateRange } : window.EDITION;
 
     renderTicker();
+    renderWriterRail();
     initDarkToggle();
     initSettingsToggle();
     renderTabs();

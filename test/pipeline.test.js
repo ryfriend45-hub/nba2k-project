@@ -5,7 +5,7 @@ import path from 'node:path';
 import { syncLeague } from '../src/sync.js';
 import { openArchive } from '../src/archive.js';
 import { setClientForTests } from '../src/gen/claude.js';
-import { prepareEdition, publishEdition, applyFixes, gateSection } from '../src/pipeline.js';
+import { prepareEdition, publishEdition, applyFixes, gateSection, matchupContext } from '../src/pipeline.js';
 import { buildIndex } from '../src/gen/verify.js';
 import { tmpDir, writeFourGameExport, fakeGenerator } from './helpers.js';
 
@@ -36,6 +36,32 @@ test('prepareEdition: not ready with fewer than 3 games, ready and capped at 4 w
   assert.equal(ready.ready, true);
   assert.equal(ready.games.length, 4);
   assert.equal(ready.asOf, '2026-10-26');
+  a.close();
+});
+
+test('matchupContext: first meeting of the season has no series or last-meeting box, a rematch does', async () => {
+  const a = await archiveFourGames();
+  const first = matchupContext(a, '2026-27', 'G1', '2026-10-20');
+  assert.equal(first.away.abbr, 'AAA');
+  assert.equal(first.home.abbr, 'BBB');
+  assert.equal(first.away.record, '0-1'); // G1 is AAA's only game so far, and they lost it
+  assert.equal(first.seriesThisSeason, null);
+  assert.equal(first.lastMeeting, null);
+
+  const rematch = matchupContext(a, '2026-27', 'G2', '2026-10-22');
+  assert.equal(rematch.away.abbr, 'BBB'); // G2: BBB at AAA
+  assert.equal(rematch.home.abbr, 'AAA');
+  assert.deepEqual(rematch.seriesThisSeason, { away: 1, home: 0 }); // BBB won G1, the only prior meeting
+  assert.equal(rematch.lastMeeting.date, '2026-10-20');
+  assert.equal(rematch.lastMeeting.awayAbbr, 'AAA');
+  assert.equal(rematch.lastMeeting.awayPts, 10);
+  assert.equal(rematch.lastMeeting.homePts, 12);
+  a.close();
+});
+
+test('matchupContext: an unknown game id returns null instead of throwing', async () => {
+  const a = await archiveFourGames();
+  assert.equal(matchupContext(a, '2026-27', 'nope', '2026-10-20'), null);
   a.close();
 });
 
@@ -97,6 +123,8 @@ test('publishEdition: the whole pipeline runs end to end against a mocked model'
 
   assert.ok(edition.frontPage.lead);
   assert.ok(edition.frontPage.routine);
+  assert.ok(edition.frontPage.matchup);
+  assert.equal(edition.frontPage.matchup.away.abbr, 'AAA');
   assert.ok(edition.notebook);
   assert.ok(edition.column);
   assert.equal(edition.fairbanks30.teams.length, 30);

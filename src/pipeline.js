@@ -12,6 +12,7 @@ import { buildIndex, verifySection, cutSentences, houseStyle } from './gen/verif
 import { DESKS } from './gen/desks.js';
 import { gameFacts, standingsLines, rookiesLine } from './gen/boxfacts.js';
 import { playerTracker } from './gen/tracker.js';
+import { standings, CONFERENCE } from './ingest/sigil.js';
 
 // MVP/Rookie ladders start once there's enough of the season to rank
 // (docs/STYLE-GUIDE.md section 2: "every edition from the 3rd on").
@@ -110,6 +111,35 @@ export function prepareEdition({ archive, season, team, asOfLast = null }) {
   return { ready: true, games: take, asOf: take.at(-1).date, dateRange: [take[0].date, take.at(-1).date], number };
 }
 
+// The lead story's matchup box (team records, streaks, this season's series,
+// the last meeting) - pure arithmetic over the archive, like playerTracker:
+// no desk, no model call, so the fact gate never needs to touch it, and the
+// UI can show it without risking an invented number.
+export function matchupContext(archive, season, gameId, asOf) {
+  const seasonGames = archive.seasonGames(season).filter((g) => g.date <= asOf);
+  const game = seasonGames.find((g) => g.id === gameId);
+  if (!game) return null;
+  const table = standings(seasonGames, (abbr) => CONFERENCE[abbr] ?? 'League');
+  const row = (abbr) => Object.values(table).flat().find((t) => t.abbr === abbr);
+  const away = row(game.away.abbr), home = row(game.home.abbr);
+  const meetings = seasonGames.filter((g) => g.id !== game.id
+    && ((g.away.abbr === game.away.abbr && g.home.abbr === game.home.abbr)
+      || (g.away.abbr === game.home.abbr && g.home.abbr === game.away.abbr)));
+  let awayWins = 0, homeWins = 0;
+  for (const g of meetings) {
+    const winner = g.home.pts > g.away.pts ? g.home.abbr : g.away.abbr;
+    if (winner === game.away.abbr) awayWins++; else homeWins++;
+  }
+  const last = meetings.at(-1);
+  return {
+    away: { abbr: game.away.abbr, name: game.away.name, pts: game.away.pts, record: away ? `${away.w}-${away.l}` : null, streak: away?.streak ?? null },
+    home: { abbr: game.home.abbr, name: game.home.name, pts: game.home.pts, record: home ? `${home.w}-${home.l}` : null, streak: home?.streak ?? null },
+    overtimes: game.overtimes,
+    seriesThisSeason: meetings.length ? { away: awayWins, home: homeWins } : null,
+    lastMeeting: last ? { date: last.date, awayAbbr: last.away.abbr, awayPts: last.away.pts, homeAbbr: last.home.abbr, homePts: last.home.pts } : null,
+  };
+}
+
 // ---- Stage 2: generate every piece, gate every draft, assemble the edition ----
 // archive: openArchive() result. games: prepareEdition()'s `games` (the
 // season-games shape). config: loadConfig()'s result (models, cache).
@@ -148,6 +178,7 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   const edition = { frontPage: {}, shows: {} };
   if (marqueeRow) {
     edition.frontPage.lead = await run('gameStoryMarquee', { facts: [marqueeFacts], task: DESKS.gameStory.task('marquee'), schema: DESKS.gameStory.schema(), maxTokens: DESKS.gameStory.maxTokens });
+    edition.frontPage.matchup = matchupContext(archive, season, marqueeRow.game_id, asOf);
   }
   if (routineRows.length) {
     const routineFacts = routineRows.map((g) => gameFacts(g, linesFor(g.game_id), { depth: 3 })).join('\n\n');

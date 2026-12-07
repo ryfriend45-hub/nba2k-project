@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "box-score-dev",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["src/cli.js", "serve"],
+      "port": 4832
+    }
+  ]
+}
