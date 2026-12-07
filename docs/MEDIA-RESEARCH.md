@@ -149,15 +149,19 @@ any team that can't rebound"); **Simone Batiste** (the believer, all-in on young
 and stars); Nadia Brightwater brings the number. Receipts, lightning round, final take.
 
 **Show 2: *The Night Shift*** (late-night studio show). Host **Gil Ferraro** keeps it
-moving; three invented former players: **Terrance "T-Mab" Mabry** (a big man from the
+moving; three invented former players who actually played together once, not just
+three personalities thrown together: **Terrance "T-Mab" Mabry** (a big man from the
 physical era; nothing modern impresses him), **Benny Okonkwo** (a 3-and-D wing,
 plays it straight, the straight man to Mabry), **Lukas Sorensen** (a stretch big from
-Europe, dry humor, loves passing). Best nights, the ugly-lines segment, bets.
+Europe, dry humor, loves passing). Best nights, then **"Graveyard Shift"** (the week's
+ugliest box-score lines, named so it can be called back to week to week), bets.
 
 **Show 3: *The Ten-Day*** (streaming guest show, the Tanner Voss show for the NBA).
 Host **Jace Rudd**, who lasted one ten-day contract in the league and turned it into a
 show: loud, joyful, a crew of fans on set, nicknames for everyone, loses his mind over
-dunks and upsets. Your coach or a player comes on as a guest; the poke, rapid fire, a bet.
+dunks and upsets. Opens reacting to the week's loudest thing before the guest segment.
+Your coach or a player comes on as a guest and is expected to push back on Jace, not
+just answer him; the poke, rapid fire, a bet.
 
 ## 7. The team, the rival, and the local voices (owner, December 2026)
 
@@ -215,6 +219,37 @@ only). Confirms and sharpens what sections 2-3 already proposed.
   actually played, if only for ten days) matches why these shows work: the host
   has really been in the room.
 
+### *The Night Shift*, specifically (Inside the NBA, Run It Back, The Starters)
+
+- **Inside the NBA**: four-person desk (host plus three ex-players), segments
+  separated by short breaks, and — the big one — a **named, recurring bit** for
+  the low point of the week (their version is a blooper reel), which gets
+  callbacks across episodes rather than being reinvented each time. Reviewers
+  credit the show's pull specifically to **authenticity** over a tight script.
+- **Run It Back** (FanDuel TV): the closest real analog to *The Night Shift*'s
+  actual premise — a panel of ex-players (not media figures) reacting to the
+  day's NBA news, usually with a guest.
+- **The Starters**: segments broken up by short musical stingers, plus a
+  standing lightning-round segment.
+- **Applied to *The Night Shift*:** give the ugly-lines segment a real,
+  recurring name instead of a generic label, so it can be called back to —
+  proposed: **"Graveyard Shift."** Keep segment transitions short (a one-line
+  bit or callback, not a full reset) between best-nights, Graveyard Shift, and
+  the bet.
+
+### *The Ten-Day*, specifically (Gil's Arena)
+
+- Shot on a basketball-themed home set, built every episode around **reacting
+  to the last night (or week)'s actual games**, with a rotating cast of guests
+  who **push back and argue with the host** rather than just agreeing — looser
+  and longer-form than a TV studio show. The host's own credibility (a real
+  NBA background, however short) is the thing that makes the loud opinions
+  land instead of reading as outsider hot-takery.
+- **Applied to *The Ten-Day*:** open each episode reacting to the single
+  loudest thing from the week (a game, a stat line, a trade) before the guest
+  segment, and let the guest (Ryan Friend or the owner's coach, when they're
+  on) push back on Jace rather than just answer his questions.
+
 ## Sources (formats only)
 
 - [The life of an NBA beat writer (Yahoo)](https://ca.sports.yahoo.com/news/life-nba-beat-writer-100448462.html)
@@ -240,3 +275,9 @@ formats come from search summaries.
 - [Darius Miles and Quentin Richardson reflect on their Knuckleheads podcast run (SI)](https://www.si.com/media/darius-miles-quentin-richardson-reflect-on-their-knuckleheads-podcast-run)
 - [Podcast P with Paul George (Audible)](https://www.audible.fr/podcast/Podcast-P-with-Paul-George/episodes/B0C5DV3KMB)
 - [Mind the Game (iHeart)](https://www.iheart.com/podcast/867-mind-the-game-with-lebron-160325265)
+- [Inside the NBA (Wikipedia)](https://Www.Wikipedia.org/wiki/Inside_the_NBA)
+- [The reason people love Inside the NBA is its authenticity (Awful Announcing)](https://awfulannouncing.com/nba/the-reason-people-love-inside-the-nba-is-its-authenticity.html)
+- [Gil's Arena (Apple Podcasts)](https://podcasts.apple.com/us/podcast/id1689097415)
+- [Underdog Fantasy Launches Basketball Insider Show Gil's Arena (Business Wire)](https://www.businesswire.com/news/home/20230222005863/en/Underdog-Fantasy-Launches-Basketball-Insider-Show-Gils-Arena)
+- [The Starters (Wikipedia, via No Dunks)](https://wikipedia.com/wiki/No_Dunks)
+- [Run It Back episode listing (Audible)](https://audible.co.jp/podcast/Run-It-Back/episodes/B0BJF5S5VH)
