@@ -181,6 +181,40 @@ Also decided: the real-people rule is **removed**. Real NBA players and coaches 
 Flemings included) get the same creative freedom as the invented cast — fully invented
 quotes, personalities and storylines, on-court and off.
 
+## 8. Deeper format research (December 2026)
+
+Studied for format only — real show/outlet names and real personalities are never
+used in *The Box Score* (the real-people rule for media stays: invented cast
+only). Confirms and sharpens what sections 2-3 already proposed.
+
+- **Debate shows (First Take, First Things First):** both run as a moderated,
+  multi-panelist roundtable, not a strict two-person duel — First Take pairs its
+  lead with a rotating second voice per weekday, and First Things First runs a
+  standing three-plus panel. *The Rebuttal* already fits this better than a
+  one-on-one format: Dana Whitlock moderating Rodney Albrecht, Simone Batiste and
+  Nadia Brightwater (the fact-checker) as a small panel is the right shape, not a
+  forced duel every segment.
+- **Power rankings (Bleacher Report):** numbered 1-30, a short blurb per team, and
+  **a previous-rank line alongside the current one** (reporting varies on calling
+  it out as its own labeled field vs. folding it into the blurb) — movement reads
+  as a number-to-number jump, not just an arrow. *The Fairbanks 30* should show
+  **last week's rank next to this week's**, not only a movement arrow.
+- **Game stories:** no citable sportswriting-craft source turned up, but the
+  pattern is well established and matches the handoff's own plan: lede with the
+  result, margin and the single biggest development; a nut graf on why it matters
+  (streak, standings, a storyline); body in rough chronological order with the
+  stats that explain the result; a forward-looking close. `docs/STYLE-GUIDE.md`
+  section 1-2 already reflects this.
+- **Player podcasts (Knuckleheads, Podcast P, Mind the Game):** the format that
+  works is two people with real history together (longtime friends/teammates,
+  not just a host and a stranger), fully unguarded, leaning on nostalgia and
+  career stories over hot takes, often with a timestamped run of loose topics
+  rather than a tight structure. *The Night Shift*'s three invented former
+  players should lean into this — genuine old-teammate chemistry and shared
+  history, not just banter — and *The Ten-Day*'s credibility hook (Jace Rudd
+  actually played, if only for ten days) matches why these shows work: the host
+  has really been in the room.
+
 ## Sources (formats only)
 
 - [The life of an NBA beat writer (Yahoo)](https://ca.sports.yahoo.com/news/life-nba-beat-writer-100448462.html)
@@ -193,3 +227,16 @@ quotes, personalities and storylines, on-court and off.
 
 nba.com pages were not readable from the session (not on the allowed hosts); their
 formats come from search summaries.
+
+**Added December 2026 (section 8):**
+
+- [First Take (Wikipedia)](https://en.Wikipedia.com/wiki/ESPN_First_Take)
+- [Michael Irvin, Tim Tebow, HBCU Wednesdays & More — An Inside Look at First Take's New Format (ESPN Press Room)](https://espnpressroom.com/?p=68702)
+- [First Things First (Wikipedia)](https://wikipedia.com/wiki/First_Things_First_(TV_series))
+- [Fox Sports Rolls Out FS1's New-Look Daily Studio Show Lineup](https://foxsports.com/presspass/?p=29270)
+- [Bleacher Report NBA Power Rankings: Spurs and Cavs Surge, Lakers Confront Disaster](https://bleacherreport.com/articles/25400900-new-nba-power-rankings-spurs-and-cavs-surge-lakers-confront-disaster)
+- [NBC Sports: NBA Stock Up, Stock Down](https://www.nbcsports.com/nba/news/nba-stock-up-stock-down-oct-26-pistons-rockets-timberwolves-climb-while-heat-knicks-fall)
+- [Knuckleheads with Quentin Richardson & Darius Miles (Apple Podcasts)](https://podcasts.apple.com/us/podcast/id1452698284)
+- [Darius Miles and Quentin Richardson reflect on their Knuckleheads podcast run (SI)](https://www.si.com/media/darius-miles-quentin-richardson-reflect-on-their-knuckleheads-podcast-run)
+- [Podcast P with Paul George (Audible)](https://www.audible.fr/podcast/Podcast-P-with-Paul-George/episodes/B0C5DV3KMB)
+- [Mind the Game (iHeart)](https://www.iheart.com/podcast/867-mind-the-game-with-lebron-160325265)
