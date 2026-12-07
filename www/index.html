@@ -7,13 +7,30 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="masthead">
-    <div class="date-range"></div>
-    <h1>The Box Score</h1>
-    <div class="tagline">Charlotte Hornets &middot; every 3-4 games, never a calendar week</div>
+  <div class="ticker-bar">
+    <div class="ticker-label">SCORES<br><span>OCT 20&ndash;23</span></div>
+    <div class="ticker-strip"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="wordmark">THE <span class="accent">BOX</span><span class="accent2">SCORE</span></div>
+    <div class="context-row">
+      <select class="edition-picker" disabled>
+        <option>Edition 1 &middot; Oct 20&ndash;23, 2026</option>
+      </select>
+      <button class="chip" disabled title="More editions land here once edition 2 ships">Papers</button>
+      <button class="chip" id="rewriteBtn" disabled title="Not wired up yet">Rewrite</button>
+      <button class="chip" id="darkToggle">Light</button>
+      <button class="chip" disabled>Settings</button>
+    </div>
   </header>
+
   <nav class="tabs"></nav>
-  <main></main>
+
+  <div class="layout">
+    <main></main>
+    <aside class="staff-rail"></aside>
+  </div>
 
   <script src="content/edition-001.js"></script>
   <script src="app.js"></script>

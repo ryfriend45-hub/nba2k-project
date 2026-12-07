@@ -10,6 +10,26 @@ window.EDITION = {
   dateRange: 'October 20–23, 2026',
   cadenceNote: 'An edition runs every 3-4 Hornets games played, not a calendar week (docs/STYLE-GUIDE.md section 0). Edition 1 covers the Hornets’ first two games because that’s all that’s been played and synced so far.',
 
+  // Every score below is one already checked by src/gen/verify-edition-001.js.
+  ticker: [
+    { away: 'ATL', awayPts: 113, home: 'CHA', homePts: 118, note: 'OT' },
+    { away: 'CHA', awayPts: 108, home: 'BKN', homePts: 115 },
+    { away: 'OKC', awayPts: 101, home: 'SA', homePts: 140 },
+    { away: 'HOU', awayPts: 102, home: 'SA', homePts: 103 },
+    { away: 'NO', awayPts: 133, home: 'UTA', homePts: 94 },
+    { away: 'CLE', awayPts: 114, home: 'PHI', homePts: 131 },
+    { away: 'POR', awayPts: 107, home: 'SAC', homePts: 113 },
+    { away: 'MIN', awayPts: 131, home: 'ORL', homePts: 118 },
+  ],
+
+  staff: [
+    { initials: 'PS', name: 'Priya Sandoval', color: '#19c3c3' },
+    { initials: 'TW', name: 'Theo Whitfield', color: '#9b7bff' },
+    { initials: 'DF', name: 'Dorian Fairbanks', color: '#ff9f43' },
+    { initials: 'JR', name: 'Jace Rudd', color: '#ff5a5f', badge: 1 },
+    { initials: 'GP', name: 'Gus Pemberton', color: '#4fb8ff' },
+  ],
+
   frontPage: {
     lead: {
       kicker: 'OVERTIME, SPECTRUM CENTER',

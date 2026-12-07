@@ -9,7 +9,7 @@
     const art = el('article', 'story' + (extraCls ? ' ' + extraCls : ''));
     art.appendChild(el('div', 'kicker', s.kicker));
     art.appendChild(el('h2', null, s.headline));
-    if (s.dek) art.appendChild(el('p', 'dek', s.dek));
+    if (s.dek) art.appendChild(el('div', 'dek', s.dek));
     art.appendChild(el('div', 'byline', 'By ' + s.byline));
     for (const p of s.body) art.appendChild(el('p', null, p));
     return art;
@@ -167,16 +167,18 @@
   function renderStorylines() {
     const root = el('div');
     const s = E.storylines.friendVsFlemings;
-    const card = el('div', 'storyline-card');
+    const card = el('div', 'eyebrow-card');
+    card.appendChild(el('div', 'eyebrow', 'RIVAL ROOKIES &middot; CHA AT ATL &middot; OCT 23'));
     card.appendChild(el('h2', null, s.title));
     card.appendChild(el('p', null, s.intro));
-    const table = el('table', 'compare');
-    const head = el('tr', null, '<th>Player</th><th>Team</th><th>Pick</th><th>Oct 23 line</th>');
-    table.appendChild(head);
+    const grid = el('div', 'stat-grid');
     for (const r of s.rows) {
-      table.appendChild(el('tr', null, `<td>${r.player}</td><td>${r.team}</td><td>#${r.pick}</td><td>${r.line}</td>`));
+      const box = el('div', 'stat-box');
+      box.appendChild(el('div', 'label', r.player.toUpperCase() + ' &middot; PICK ' + r.pick));
+      box.appendChild(el('div', 'value', r.line));
+      grid.appendChild(box);
     }
-    card.appendChild(table);
+    card.appendChild(grid);
     card.appendChild(el('p', 'dek', s.note));
     root.appendChild(card);
     return root;
@@ -202,9 +204,44 @@
     ['Lore', renderLore],
   ];
 
+  function renderTicker() {
+    const strip = $('.ticker-strip');
+    for (const g of E.ticker) {
+      const card = el('div', 'ticker-game');
+      const awayWin = g.awayPts > g.homePts;
+      card.appendChild(el('div', 'row' + (awayWin ? ' win' : ''), `<span>${g.away}</span><span>${g.awayPts}</span>`));
+      card.appendChild(el('div', 'row' + (!awayWin ? ' win' : ''), `<span>${g.home}</span><span>${g.homePts}</span>`));
+      card.appendChild(el('div', 'final', g.note ? 'FINAL/' + g.note : 'FINAL'));
+      strip.appendChild(card);
+    }
+  }
+
+  function renderStaffRail() {
+    const rail = $('aside.staff-rail');
+    for (const p of E.staff) {
+      const wrap = el('div');
+      const av = el('div', 'avatar', p.initials);
+      av.style.background = p.color;
+      av.title = p.name;
+      if (p.badge) av.appendChild(el('div', 'badge', String(p.badge)));
+      wrap.appendChild(av);
+      wrap.appendChild(el('div', 'avatar-label', p.name.split(' ')[0]));
+      rail.appendChild(wrap);
+    }
+  }
+
+  function initDarkToggle() {
+    const btn = $('#darkToggle');
+    btn.onclick = () => {
+      document.body.classList.toggle('light');
+      btn.textContent = document.body.classList.contains('light') ? 'Dark' : 'Light';
+    };
+  }
+
   function init() {
-    $('.masthead h1').textContent = E.paper;
-    $('.masthead .date-range').textContent = 'Edition ' + E.number + ' — ' + E.dateRange;
+    renderTicker();
+    renderStaffRail();
+    initDarkToggle();
     const nav = $('nav.tabs');
     const main = $('main');
     const panels = {};
