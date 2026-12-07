@@ -250,11 +250,17 @@ test('publishEdition: MVP/Rookie ladders start on the 3rd edition, and the focus
   const { edition } = await publishEdition({
     archive: a, season: '2026-27', games, asOf, number: 3,
     config: { models: { main: 'claude-sonnet-5' }, focusPlayer: 'Ann Invented' },
+    // The last edition's MVP board, to measure each name's move against (PressBox's lastWeekRank).
+    previous: { awards: { mvpLadder: { entries: [{ rank: 4, name: 'A placeholder line with no numbers in it.' }] } } },
   });
   setClientForTests(null);
   a.close();
 
   assert.equal(edition.awards.mvpLadder.entries.length, 10);
+  assert.equal(edition.awards.mvpLadder.entries[0].lastRank, 4); // the fake desk names everyone the placeholder
+  assert.equal(edition.awards.rookieLadder.entries[0].lastRank, null); // no previous rookie board: new to it
+  assert.ok(edition.honors.length > 0); // default team CHA: the record book's Charlotte honors
+  assert.equal(edition.seasonAwards, null);
   assert.equal(edition.awards.rookieLadder.entries.length, 10);
   assert.equal(edition.playerTracker.name, 'Ann Invented');
   assert.equal(edition.playerTracker.gamesPlayed, 4);

@@ -83,7 +83,10 @@ if (cmd === 'sync') {
   const ryanAnswers = ryanFile ? JSON.parse(await fs.readFile(ryanFile, 'utf8')) : [];
   config.cacheDir = config.cacheDir ?? path.join(dataDir, 'gen-cache');
   const players = (await latestSnapshot(dataDir).catch(() => null))?.players ?? [];
-  const { edition, usage, reports } = await publishEdition({ archive: a, season, games: prep.games, asOf: prep.asOf, config, number: prep.number, ryanAnswers, players });
+  // The last edition this command wrote, for the ladders' rank movement (null if none, or not one of ours).
+  const prevFile = path.join(opt('out') ?? path.join('www', 'content'), `edition-${String(prep.number - 1).padStart(3, '0')}.js`);
+  const previous = await fs.readFile(prevFile, 'utf8').then((t) => JSON.parse(t.replace(/^window\.EDITION = /, '').replace(/;\s*$/, ''))).catch(() => null);
+  const { edition, usage, reports } = await publishEdition({ archive: a, season, games: prep.games, asOf: prep.asOf, config, number: prep.number, ryanAnswers, players, previous });
   edition.number = prep.number;
   edition.dateRange = prep.dateRange;
   const outDir = opt('out') ?? path.join('www', 'content');

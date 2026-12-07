@@ -13,6 +13,7 @@ import { DESKS } from './gen/desks.js';
 import { gameFacts, standingsLines, rookiesLine, upcomingLines, slateLines } from './gen/boxfacts.js';
 import { playerTracker } from './gen/tracker.js';
 import { playerCard, leagueLeaders, teamLeaders } from './gen/players.js';
+import { franchiseHonors, seasonAwards } from './gen/honors.js';
 import { standings, CONFERENCE } from './ingest/sigil.js';
 
 // MVP/Rookie ladders start once there's enough of the season to rank
@@ -267,7 +268,8 @@ export function rivalRookieStoryline(r) {
 // if he's on this edition (docs/STYLE-GUIDE.md section 4: never invented).
 // players: the latest roster snapshot's players (sync.js latestSnapshot), for
 // bio fields the box scores don't carry: position, height, overall.
-export async function publishEdition({ archive, season, games, asOf, config, number = null, ryanAnswers = [], players = [] }) {
+// previous: the last edition (its ladders give this one's rank movement).
+export async function publishEdition({ archive, season, games, asOf, config, number = null, ryanAnswers = [], players = [], previous = null }) {
   const idx = buildIndex(archive, { season, asOf });
   const usage = [];
   const ctx = { usage, cacheDir: config?.cacheDir, ttl: config?.cache?.ttl ?? '1h', responseCache: config?.cache?.responses !== false };
@@ -358,6 +360,24 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   edition.nextGame = nextGameContext(archive, season, team, asOf);
   edition.leaders = leagueLeaders(archive, season, asOf, team, { positions });
   edition.teamLeaders = teamLeaders(archive, season, team, asOf, { positions });
+
+  // PressBox's Heisman watch shows each name's move since last week; ours is
+  // the move since the last edition's ladder (lastRank null: new to the board).
+  for (const key of ['mvpLadder', 'rookieLadder']) {
+    const board = edition.awards?.[key];
+    if (!board?.entries) continue;
+    const before = previous?.awards?.[key]?.entries ?? [];
+    for (const e of board.entries) {
+      e.position = positions.get(e.name) ?? null;
+      e.lastRank = before.find((x) => x.name === e.name)?.rank ?? null;
+    }
+  }
+
+  // PressBox's "Program honors" and "The awards" (gen/honors.js): the record
+  // book plus the save's own award records, no model call.
+  const roster = players.filter((p) => p.team === team).map((p) => p.name);
+  edition.honors = franchiseHonors(archive, team, { roster, positions });
+  edition.seasonAwards = seasonAwards(archive, season, team, { positions });
 
   return { edition, usage, reports };
 }

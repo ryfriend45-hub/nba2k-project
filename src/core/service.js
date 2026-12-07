@@ -79,7 +79,7 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
         if (!prep.ready) { emit('Idle'); return { ready: false, reason: prep.reason }; }
         emit(`Writing edition ${prep.number}…`);
         const players = (await latestSnapshot(dataDir()).catch(() => null))?.players ?? [];
-        const { edition, usage } = await publishEdition({ archive: a, season, games: prep.games, asOf: prep.asOf, config: cfg, number: prep.number, players });
+        const { edition, usage } = await publishEdition({ archive: a, season, games: prep.games, asOf: prep.asOf, config: cfg, number: prep.number, players, previous: readEdition(prep.number - 1)?.edition ?? null });
         edition.number = prep.number;
         edition.dateRange = prep.dateRange;
         writeEdition({ number: prep.number, dateRange: prep.dateRange, edition, usage: summarizeUsage(usage, cfg.pricing) });

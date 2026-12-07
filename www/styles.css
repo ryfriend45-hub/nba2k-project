@@ -130,11 +130,12 @@ select.picker { background: var(--panel-2); color: var(--ink); border: 1px solid
 .mini-avatar:first-child { margin-left: 0; }
 
 /* ---- Ranked lines (Fairbanks 30) ---- */
-.mvline { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid color-mix(in oklab, var(--line) 70%, transparent); }
+.mvline { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid color-mix(in oklab, var(--line) 70%, transparent); }
 .mvline:last-child { border-bottom: 0; }
-.mvline .n { font: 800 22px var(--cond); width: 28px; color: var(--accent); flex: none; }
+.mvline .n { font: 800 22px var(--cond); width: 28px; color: var(--accent); }
 .mvline .who { flex: 1; min-width: 0; }
-.mvline .who b { display: flex; align-items: center; gap: 8px; font: 700 16px var(--cond); flex-wrap: wrap; }
+.mvline .who b { display: block; font: 700 15px var(--cond); }
+.mvline .who span { font-size: 12px; color: var(--ink-3); }
 .mvline .who b .chip { width: 22px; height: 22px; font-size: 9px; }
 .mvline .who span.rec { font-size: 12px; color: var(--ink-3); }
 .mvline .who p { font-size: 14px; color: var(--ink-2); margin: 4px 0 0; }
@@ -363,3 +364,25 @@ table.compare th { font: 700 11px var(--cond); text-transform: uppercase; letter
 .ldr-list li:last-child { border-bottom: 0; }
 .ldr-list li.mine b { color: var(--accent); } .ldr-list .n { color: var(--ink-3); font: 700 12px var(--cond); } .ldr-list b { display: block; font: 600 13px/1.15 var(--cond); text-transform: uppercase; } .ldr-list span { font-size: 10px; color: var(--ink-3); } .ldr-list em { font: 700 14px var(--cond); font-style: normal; }
 @media (max-width: 520px) { .ldr-grid { grid-template-columns: 1fr; } }
+
+/* ---- Awards: PressBox web/index.html, verbatim (Heisman watch .mvline/.mv, awardsHtml .wa-row/.wa-chips, honorsHtml) ---- */
+.mv { font: 700 12px var(--cond); } .mv.up { color: var(--win); } .mv.dn { color: var(--loss); }
+.mvline.mine { background: rgba(45,212,191,.08); border-radius: 6px; }
+.wa-row { display: flex; gap: 8px; align-items: flex-start; padding: 7px 0; border-top: 1px solid var(--line); }
+.wa-row.mine b { color: var(--accent); }
+.wa-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.wa-chips > span { font-size: 13px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; }
+.wa-chips.up > span b { color: var(--good, #3ccf8e); } .wa-chips.down > span b { color: var(--bad, #ef6b6b); }
+.honor-line { margin: 10px 0 0; line-height: 1.7; } .honor-line .label { display: block; margin-bottom: 2px; }
+.honor-season { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+.honor-season:first-of-type { border-top: 0; }
+.hs-year { font: 700 30px/1 var(--display); color: var(--ink-2); }
+.hs-year small { display: block; font: 700 10px var(--cond); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); margin-top: 4px; }
+.honor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.honor { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); }
+.honor[data-player] { cursor: pointer; } .honor[data-player]:hover { border-color: var(--accent); }
+.honor.gold { border-color: color-mix(in oklab, #e0b43a 70%, transparent); background: linear-gradient(135deg, color-mix(in oklab, #e0b43a 14%, var(--panel-2)), var(--panel-2)); }
+.honor .avatar { width: 38px; height: 38px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--panel); border: 1px solid var(--line); font: 700 16px var(--display); color: var(--ink-2); }
+.honor-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.honor-list span { font: 600 12px var(--cond); letter-spacing: .03em; padding: 2px 8px; border-radius: 999px; background: color-mix(in oklab, var(--accent) 12%, var(--panel)); color: var(--ink); }
+.honor-list span.trophy { background: #e0b43a; color: #1a1406; }

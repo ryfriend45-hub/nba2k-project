@@ -731,35 +731,49 @@
     return wrap;
   }
 
-  function renderLadder(key, title) {
+  // A writers' ladder - PressBox's "Heisman watch" panel (The Wire's rail):
+  // rank, chip, name, team · position, the case, and the move since the last
+  // edition's ladder (src/pipeline.js sets lastRank; null = new to the board).
+  function ladderHtml(key, title) {
     const ladder = E.awards?.[key];
-    if (!ladder) return null;
-    const panel = el('div', 'panel');
-    panel.appendChild(el('h2', null, title + ' <span class="label">' + ladder.byline + '</span>'));
-    panel.appendChild(el('p', 'note', ladder.note));
-    for (const e of ladder.entries) {
-      const row = el('div', 'mvline');
-      row.appendChild(el('span', 'n', String(e.rank)));
-      const who = el('div', 'who');
-      who.appendChild(el('b', null, teamChip(e.team) + e.name + ' <span class="rec">' + e.team + '</span>'));
-      who.appendChild(el('p', null, e.blurb));
-      row.appendChild(who);
-      panel.appendChild(row);
-    }
-    return panel;
+    if (!ladder?.entries?.length) return '';
+    const rows = ladder.entries.map((h) => {
+      const mv = h.lastRank == null ? '<span class="mv up">NEW</span>' : h.lastRank > h.rank ? `<span class="mv up">▲${h.lastRank - h.rank}</span>` : h.lastRank < h.rank ? `<span class="mv dn">▼${h.rank - h.lastRank}</span>` : '<span class="muted">–</span>';
+      return `<div class="mvline${h.team === TEAM ? ' mine' : ''}"><span class="n">${h.rank}</span>${teamChip(h.team)}<div class="who"><b>${esc(h.name)}</b><span>${esc(h.team)}${h.position ? ` · ${esc(h.position)}` : ''}</span>${h.blurb ? `<div class="muted" style="font-size:13px;margin-top:3px">${esc(h.blurb)}</div>` : ''}</div>${mv}</div>`;
+    }).join('');
+    return `<div class="panel"><h2>${title}<span class="label">${esc(ladder.byline)}'s ranking</span></h2>${rows}</div>`;
+  }
+
+  // PressBox's awardsHtml(): this season's winners once the save announces them.
+  function seasonAwardsHtml() {
+    const w = E.seasonAwards;
+    if (!w) return '';
+    const row = (x) => `<div class="wa-row${x.ours ? ' mine' : ''}">${x.team ? teamChip(x.team) : ''}<div><b>${esc(x.label)}</b><div class="muted" style="font-size:13px">${esc(x.name)}${x.position ? ` · ${esc(x.position)}` : ''}${x.team ? ` · ${esc(x.team)}` : ''}</div></div></div>`;
+    const nat = w.national.slice().sort((a, b) => b.ours - a.ours).map(row).join('');
+    const team = w.teams.map((g) => `<div class="label" style="margin-top:12px">${esc(g.label)}</div><div class="wa-chips">${g.players.map((p) => `<span><b>${esc(p.name)}</b> <span class="muted">${esc(p.position ?? '')}</span></span>`).join('')}</div>`).join('');
+    return `<section class="panel wa"><h2>The awards<span class="label">Announced · from your save</span></h2>${nat}${w.teams.length ? '<div class="label" style="margin-top:14px">The Hornets\' honors</div>' : ''}${team}</section>`;
+  }
+
+  // PressBox's honorsHtml() ("Program honors"): every award won in a Hornets
+  // uniform, season by season (src/gen/honors.js franchiseHonors).
+  function honorsHtml() {
+    const honors = E.honors ?? [];
+    if (!honors.length) return '';
+    const seasons = [...new Set(honors.map((a) => a.season))].sort((a, b) => b.localeCompare(a));
+    const person = (x) => `<div class="honor ${x.big ? 'gold' : ''}"><span class="avatar">${esc(x.name[0] ?? '?')}</span>
+      <div><b>${esc(x.name)}</b>${x.position ? ` <span class="muted">${esc(x.position)}</span>` : ''}${x.onRoster ? '<span class="label" style="display:block;color:var(--accent);margin-top:2px">Still on the roster</span>' : ''}
+      <div class="honor-list">${x.list.map((a) => `<span class="${a.award === 'MVP' ? 'trophy' : ''}">${a.award === 'MVP' ? '🏆 ' : ''}${esc(a.label)}</span>`).join('')}</div></div></div>`;
+    const group = (list) => { const m = new Map(); for (const a of list) (m.get(a.name) ?? m.set(a.name, { name: a.name, position: a.position, onRoster: a.onRoster, big: false, list: [] }).get(a.name)).list.push(a); for (const x of m.values()) x.big = x.list.some((a) => a.big); return [...m.values()].sort((x, y) => y.big - x.big || y.list.length - x.list.length); };
+    return `<div class="panel" id="honors" style="margin-top:16px"><h2>Franchise honors<span class="label">${honors.length} award${honors.length === 1 ? '' : 's'} since ${esc(seasons.at(-1))}</span></h2>
+    ${seasons.map((y) => `<div class="honor-season"><div class="hs-year">${Number(y.slice(0, 4)) + 1}<small>${esc(y)} season</small></div><div class="honor-grid">${group(honors.filter((a) => a.season === y)).map(person).join('')}</div></div>`).join('')}
+  </div>`;
   }
 
   function renderAwards() {
-    const mvp = renderLadder('mvpLadder', 'MVP Ladder');
-    const rookie = renderLadder('rookieLadder', 'Rookie Ladder');
-    if (!mvp && !rookie) {
-      const panel = el('div', 'panel');
-      panel.appendChild(el('p', 'note', 'The MVP and Rookie ladders start with the third edition, once there\'s enough of the season to rank.'));
-      return panel;
-    }
     const root = el('div');
-    if (mvp) root.appendChild(mvp);
-    if (rookie) root.appendChild(rookie);
+    const ladders = ladderHtml('mvpLadder', 'MVP ladder') + ladderHtml('rookieLadder', 'Rookie ladder');
+    root.innerHTML = `${ladders ? `<div class="grid row2">${ladders}</div>` : '<div class="panel"><p class="note">The MVP and Rookie ladders start with the third edition, once there\'s enough of the season to rank.</p></div>'}
+      ${seasonAwardsHtml() ? `<div style="margin-top:16px">${seasonAwardsHtml()}</div>` : ''}${honorsHtml()}`;
     return root;
   }
 
