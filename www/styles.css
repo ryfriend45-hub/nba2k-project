@@ -392,3 +392,27 @@ table.compare th { font: 700 11px var(--cond); text-transform: uppercase; letter
 .honor-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
 .honor-list span { font: 600 12px var(--cond); letter-spacing: .03em; padding: 2px 8px; border-radius: 999px; background: color-mix(in oklab, var(--accent) 12%, var(--panel)); color: var(--ink); }
 .honor-list span.trophy { background: #e0b43a; color: #1a1406; }
+
+/* ---- Lore editor: PressBox web/index.html, verbatim ---- */
+.lore-page textarea, .lore-page input:not([type=checkbox]), .lore-page select, #card textarea, #card input { background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; font: 15px/1.45 var(--sans); }
+.lore-page textarea { width: 100%; resize: vertical; }
+.lore-tools { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin: 10px 0; }
+.lore-tools input[type=search] { flex: 1; }
+.lore-fact, .lore-cast { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+.lore-fact.rec { border-color: color-mix(in oklab, var(--accent) 50%, var(--line)); }
+.lore-fact.open { border-color: color-mix(in oklab, var(--loss) 50%, var(--line)); }
+.lore-fact textarea + textarea { margin-top: 6px; }
+.lf-meta, .lc-top { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+.lf-season { width: 90px; }
+.lc-top input { flex: 1; min-width: 120px; }
+.lf-del { margin-left: auto; background: none; border: 1px solid var(--line); color: var(--ink-3); border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 13px; }
+.lf-del:hover { color: var(--loss); border-color: var(--loss); }
+.lore-save { position: sticky; bottom: 12px; display: flex; gap: 10px; align-items: center; justify-content: flex-end; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-top: 16px; }
+.lore-save span { margin-right: auto; color: var(--ink-3); font-size: 14px; }
+.lore-save.dirty { border-color: var(--accent); }
+.lore-save.dirty span { color: var(--accent); }
+.field { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.field h3 { font: 700 17px var(--cond); margin: 0 0 6px; letter-spacing: .02em; }
+.field .hint { color: var(--ink-2); font-size: 14px; margin: 0 0 10px; }
+.check { display: flex; gap: 8px; align-items: center; margin-top: 10px; color: var(--ink-2); font-size: 14px; }
+.keytag, .gradetag { font: 800 11px var(--cond); letter-spacing: .1em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; background: var(--accent); color: #0b0d12; }

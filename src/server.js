@@ -48,6 +48,8 @@ export function startServer({ config, demo = null }) {
         service.run().catch(() => {});
         return send(202, { ok: true });
       }
+      if (req.method === 'GET' && url.pathname === '/api/lore') return send(200, await service.getLore());
+      if (req.method === 'POST' && url.pathname === '/api/lore') return send(200, await service.saveLore(await readBody()));
       if (req.method === 'GET' && url.pathname === '/api/usage') return send(200, await service.usageReport());
       if (req.method === 'GET' && url.pathname === '/api/settings') {
         const { apiKey, ...rest } = config;

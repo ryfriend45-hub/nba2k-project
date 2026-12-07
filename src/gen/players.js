@@ -48,8 +48,9 @@ const weight = (w) => { const n = parseFloat(w); return Number.isFinite(n) ? `${
  * season snapshot, the per-game main stat, the game log and past seasons.
  * bio: the snapshot's player record (ingest/sigil.js readPlayers), or null.
  * draftFallback: { year, pick } when the export's own draft slot is blank.
+ * jersey: the number canon gives him, over the export's.
  */
-export function playerCard(archive, season, name, asOf, bio = null, { draftFallback = null } = {}) {
+export function playerCard(archive, season, name, asOf, bio = null, { draftFallback = null, jersey = null } = {}) {
   const lines = seasonLines(archive, season, asOf, 'name = ?', [name]);
   if (!lines.length && !bio) return null;
   const team = lines.at(-1)?.team ?? bio?.team ?? null;
@@ -68,7 +69,7 @@ export function playerCard(archive, season, name, asOf, bio = null, { draftFallb
     name, team, teamName, year: season,
     bio: bio ? {
       position: [bio.position, bio.position2].filter(Boolean).join(' / ') || null,
-      jersey: bio.jersey ?? null, height: height(bio.height), weight: weight(bio.weight),
+      jersey: jersey ?? bio.jersey ?? null, height: height(bio.height), weight: weight(bio.weight),
       born: bio.birthYear ?? null, experience: bio.yearsPro === 0 ? 'Rookie' : bio.yearsPro != null ? `${bio.yearsPro} yrs pro` : null,
       overall: bio.overall ?? null, potential: bio.potential ?? null, draft: draft ?? null,
       injury: bio.injuries?.[0] ?? null,

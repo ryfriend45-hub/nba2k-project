@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { openArchive } from '../archive.js';
 import { syncLeague, latestSnapshot } from '../sync.js';
+import { readLore, writeLore } from '../lore.js';
 import { prepareEdition, publishEdition } from '../pipeline.js';
 import { hasApiKey, summarizeUsage } from '../gen/claude.js';
 
@@ -79,7 +80,8 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
         if (!prep.ready) { emit('Idle'); return { ready: false, reason: prep.reason }; }
         emit(`Writing edition ${prep.number}…`);
         const players = (await latestSnapshot(dataDir()).catch(() => null))?.players ?? [];
-        const { edition, usage } = await publishEdition({ archive: a, season, games: prep.games, asOf: prep.asOf, config: cfg, number: prep.number, players, previous: readEdition(prep.number - 1)?.edition ?? null });
+        const lore = await readLore(dataDir()).catch(() => null);
+        const { edition, usage } = await publishEdition({ archive: a, season, games: prep.games, asOf: prep.asOf, config: cfg, number: prep.number, players, lore, previous: readEdition(prep.number - 1)?.edition ?? null });
         edition.number = prep.number;
         edition.dateRange = prep.dateRange;
         writeEdition({ number: prep.number, dateRange: prep.dateRange, edition, usage: summarizeUsage(usage, cfg.pricing) });
@@ -157,5 +159,16 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     return { editions: numbers.map((n) => { const u = readEdition(n)?.usage; return { number: n, cost: u?.cost ?? null, calls: u?.calls ?? null }; }) };
   }
 
-  return { sync, run, syncIfChanged, getState, watch, usageReport, status: () => ({ ...status }) };
+  // The paper's lore (PressBox's getLore/saveLore): data/lore.json, or the seed
+  // (seeds/hornets.lore.json) until the owner saves his own. Every desk reads it.
+  async function getLore() {
+    const lore = await readLore(dataDir());
+    return demo ? { ...lore, demo: true } : lore;
+  }
+  async function saveLore(input) {
+    if (demo) throw new Error('Demo mode: choose your export folder in Settings to edit your own lore.');
+    return writeLore(dataDir(), input);
+  }
+
+  return { sync, run, syncIfChanged, getState, watch, usageReport, getLore, saveLore, status: () => ({ ...status }) };
 }

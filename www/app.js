@@ -785,21 +785,111 @@
     return root;
   }
 
+  // ---- The lore editor - PressBox's loreHtml() (web/index.html). Everything
+  // the save can't know: canon facts (each tagged with a season, so earlier
+  // pieces never see later facts), Ryan's background and the owner's account,
+  // the recurring cast, and details still being settled. Saved through
+  // src/lore.js (data/lore.json); every desk reads it from the next edition.
+  // With no app or server (the bundled sample), the sample's own lore shows,
+  // read-only. ----
+  const loreEd = { data: null, loading: false, dirty: false, filter: '', tab: 'canon', msg: '' };
+  const loreApi = {
+    async get() {
+      if (window.boxscore?.getLore) return window.boxscore.getLore();
+      try { const r = await fetch('/api/lore'); if (r.ok) return await r.json(); } catch { /* no server */ }
+      return { ...(window.EDITION?.lore ?? {}), demo: true };
+    },
+    async save(d) {
+      if (window.boxscore?.saveLore) return window.boxscore.saveLore(d);
+      const r = await fetch('/api/lore', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) });
+      const body = await r.json();
+      if (!r.ok) throw new Error(body.error ?? 'Could not save the lore.');
+      return body;
+    },
+  };
+  const LORE_KINDS = ['Fact', 'Event', 'Person', 'Relationship', 'On the record', 'Storyline'];
   function renderLore() {
-    if (!E.lore?.length) {
-      const panel = el('div', 'panel');
-      panel.appendChild(el('p', 'note', 'No lore entries yet.'));
-      return panel;
-    }
-    const root = el('div');
-    for (const c of E.lore) {
-      const panel = el('div', 'panel');
-      panel.appendChild(el('h2', null, c.name + ' <span class="label">' + c.role + '</span>'));
-      panel.appendChild(el('div', 'story', `<p>${c.body}</p>`));
-      root.appendChild(panel);
-    }
-    return root;
+    const wrap = el('div');
+    const draw = () => {
+      const l = loreEd.data;
+      if (!l) { wrap.innerHTML = '<div class="narrow"><p class="note">Loading lore…</p></div>'; return; }
+      const off = l.demo ? ' disabled' : '';
+      const q = loreEd.filter.toLowerCase();
+      const canon = (l.canon ?? []).map((f, i) => ({ f, i })).filter(({ f }) => !q || `${f.text} ${f.kind} ${f.season ?? ''}`.toLowerCase().includes(q))
+        .sort((a, b) => String(b.f.season ?? '').localeCompare(String(a.f.season ?? '')) || a.i - b.i);
+      const tab = (id, label, n) => `<button data-lore-tab="${id}" aria-pressed="${loreEd.tab === id}">${label}${n != null ? ` <span>${n}</span>` : ''}</button>`;
+      const body = {
+        canon: `<div class="lore-tools"><input type="search" id="loreFilter" placeholder="Search canon…" value="${esc(loreEd.filter)}"><button class="btn quiet" data-lore-add="canon"${off}>Add a fact</button></div>
+          <p class="note">Canon outranks everything except the save. A fact with a season is only known from that season on; leave it blank for facts that were always true.</p>
+          ${canon.map(({ f, i }) => `<div class="lore-fact">
+            <div class="lf-meta"><input class="lf-season" data-lore="canon.${i}.season" value="${esc(f.season ?? '')}" placeholder="Season"${off}>
+              <select data-lore="canon.${i}.kind"${off}>${[...new Set([...LORE_KINDS, f.kind])].filter(Boolean).map((k) => `<option ${k === f.kind ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select>
+              ${f.source && f.source !== 'manual' ? `<span class="gradetag">${esc(f.source)}</span>` : ''}
+              <button class="lf-del" data-lore-del="canon.${i}" title="Delete"${off}>Delete</button></div>
+            <textarea data-lore="canon.${i}.text" rows="${Math.min(6, Math.ceil((f.text?.length ?? 0) / 110) + 1)}"${off}>${esc(f.text)}</textarea></div>`).join('') || '<p class="note">No facts match.</p>'}`,
+        story: `<div class="field"><h3>Ryan Friend's background</h3><p class="hint">Who he is. Canon wins on any detail.</p><textarea data-lore="background" rows="10"${off}>${esc(l.background ?? '')}</textarea></div>
+          <div class="field"><h3>The season in your words</h3><p class="hint">Tone and backstory for the writers. Canon wins on any detail.</p><textarea data-lore="narrative" rows="12"${off}>${esc(l.narrative ?? '')}</textarea></div>`,
+        cast: `<div class="lore-tools"><span class="note">Invented recurring people. Real players and coaches play themselves.</span><button class="btn quiet" data-lore-add="cast"${off}>Add someone</button></div>
+          ${(l.cast ?? []).map((c, i) => `<div class="lore-cast"><div class="lc-top"><span class="avatar">${esc((c.name ?? '?').trim()[0] ?? '?')}</span>
+            <input data-lore="cast.${i}.name" value="${esc(c.name)}" placeholder="Name"${off}><input data-lore="cast.${i}.role" value="${esc(c.role ?? '')}" placeholder="Role (e.g. analytics writer)"${off}><input data-lore="cast.${i}.outlet" value="${esc(c.outlet ?? '')}" placeholder="Outlet"${off}>
+            <span class="label">id: ${esc(c.id || '(new)')}</span><button class="lf-del" data-lore-del="cast.${i}"${off}>Delete</button></div>
+            <textarea data-lore="cast.${i}.voice" rows="2" placeholder="How they sound"${off}>${esc(c.voice ?? '')}</textarea></div>`).join('')}
+          <p class="note">The id stays put when you rename someone: it's how the desks know the voice.</p>`,
+        conflicts: `<div class="lore-tools"><span class="note">Details the sources disagree on. Until one is settled, the writers are told not to state it.</span><button class="btn quiet" data-lore-add="conflicts"${off}>Add one</button></div>
+          ${(l.conflicts ?? []).map((c, i) => `<div class="lore-fact ${c.resolved ? '' : 'open'}"><div class="lf-meta"><label class="check"><input type="checkbox" data-lore="conflicts.${i}.resolved" ${c.resolved ? 'checked' : ''}${off}> Settled</label><button class="lf-del" data-lore-del="conflicts.${i}"${off}>Delete</button></div>
+            <textarea data-lore="conflicts.${i}.topic" rows="2" placeholder="What's disputed"${off}>${esc(c.topic ?? '')}</textarea>
+            <textarea data-lore="conflicts.${i}.resolution" rows="2" placeholder="How it was settled"${off}>${esc(c.resolution ?? '')}</textarea></div>`).join('') || '<p class="note">Nothing in dispute.</p>'}`,
+      }[loreEd.tab];
+      wrap.innerHTML = `<div class="narrow lore-page"><div class="kicker">Lore</div><h1 class="hed" style="margin:6px 0 4px">What the save can't know</h1>
+        <p class="dek">The paper's canon, story and cast. Everything here reaches the writers every edition.</p>
+        <div class="feed-filters">${tab('canon', 'Canon', l.canon?.length ?? 0)}${tab('story', 'Background and narrative')}${tab('cast', 'Cast', l.cast?.length ?? 0)}${tab('conflicts', 'Unsettled', (l.conflicts ?? []).filter((c) => !c.resolved).length)}</div>
+        ${body}
+        ${l.demo ? '<div class="lore-save"><span>Sample lore. Choose your export folder in Settings to edit your own.</span></div>'
+          : `<div class="lore-save ${loreEd.dirty ? 'dirty' : ''}"><span>${esc(loreEd.msg || (loreEd.dirty ? 'Unsaved changes' : 'All changes saved'))}</span><button class="btn quiet" data-lore-revert ${loreEd.dirty ? '' : 'disabled'}>Discard</button><button class="btn" data-lore-save ${loreEd.dirty ? '' : 'disabled'}>Save lore</button></div>`}</div>`;
+    };
+    const set = (pathStr, value) => {
+      const parts = pathStr.split('.');
+      let o = loreEd.data;
+      for (const k of parts.slice(0, -1)) o = o[k];
+      o[parts.at(-1)] = value;
+      loreEd.dirty = true; loreEd.msg = '';
+      const bar = wrap.querySelector('.lore-save');
+      if (bar && !loreEd.data.demo) { bar.classList.add('dirty'); bar.querySelector('span').textContent = 'Unsaved changes'; bar.querySelectorAll('button').forEach((b) => (b.disabled = false)); }
+    };
+    wrap.oninput = (e) => {
+      const t = e.target.closest?.('[data-lore]');
+      if (t && t.tagName !== 'SELECT' && t.type !== 'checkbox') set(t.dataset.lore, t.value);
+      if (e.target.id === 'loreFilter') { loreEd.filter = e.target.value; draw(); const f = wrap.querySelector('#loreFilter'); f?.focus(); f?.setSelectionRange(f.value.length, f.value.length); }
+    };
+    wrap.onchange = (e) => { const t = e.target.closest?.('select[data-lore], input[type=checkbox][data-lore]'); if (t) set(t.dataset.lore, t.type === 'checkbox' ? t.checked : t.value); };
+    wrap.onclick = async (e) => {
+      const t = e.target.closest?.('[data-lore-tab]'); if (t) { loreEd.tab = t.dataset.loreTab; draw(); return; }
+      if (loreEd.data?.demo) return;
+      const add = e.target.closest?.('[data-lore-add]');
+      if (add) {
+        const k = add.dataset.loreAdd;
+        const blank = { canon: { kind: 'Fact', season: E.playerCard?.year ?? '', text: '', source: 'manual' }, cast: { id: '', name: '', role: '', voice: '' }, conflicts: { topic: '', resolved: false } }[k];
+        loreEd.data[k] = k === 'canon' ? [blank, ...(loreEd.data[k] ?? [])] : [...(loreEd.data[k] ?? []), blank];
+        loreEd.dirty = true; loreEd.filter = ''; draw();
+        wrap.querySelector(k === 'canon' ? '.lore-fact textarea' : '.lore-page .lore-cast:last-of-type input, .lore-page .lore-fact:last-of-type textarea')?.focus();
+        return;
+      }
+      const del = e.target.closest?.('[data-lore-del]');
+      if (del) { const [k, i] = del.dataset.loreDel.split('.'); if (!confirm('Delete this?')) return; loreEd.data[k].splice(Number(i), 1); loreEd.dirty = true; draw(); return; }
+      if (e.target.closest?.('[data-lore-revert]')) { loreEd.data = null; loreEd.dirty = false; loreEd.msg = ''; load(); return; }
+      if (e.target.closest?.('[data-lore-save]')) {
+        try {
+          // Blank new facts are dropped rather than rejected.
+          const d = { ...loreEd.data, canon: loreEd.data.canon.filter((f) => f.text?.trim()) };
+          loreEd.data = await loreApi.save(d); loreEd.dirty = false; loreEd.msg = 'Lore saved. The writers see it from the next edition.'; draw();
+        } catch (err) { loreEd.msg = String(err.message ?? err); draw(); }
+      }
+    };
+    const load = () => { loreEd.loading = true; draw(); loreApi.get().then((d) => { loreEd.data = d; loreEd.loading = false; draw(); }).catch((err) => { loreEd.loading = false; wrap.innerHTML = `<div class="narrow"><p class="note">${esc(err.message ?? err)}</p></div>`; }); };
+    if (loreEd.data) draw(); else load();
+    return wrap;
   }
+  window.addEventListener?.('beforeunload', (e) => { if (loreEd.dirty) e.preventDefault(); });
 
   const TABS = [
     ['Home', renderHome],

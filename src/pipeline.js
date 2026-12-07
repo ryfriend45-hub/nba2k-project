@@ -14,6 +14,7 @@ import { gameFacts, standingsLines, rookiesLine, upcomingLines, slateLines } fro
 import { playerTracker } from './gen/tracker.js';
 import { playerCard, leagueLeaders, teamLeaders } from './gen/players.js';
 import { franchiseHonors, seasonAwards } from './gen/honors.js';
+import { loreFacts } from './lore.js';
 import { standings, CONFERENCE } from './ingest/sigil.js';
 
 // MVP/Rookie ladders start once there's enough of the season to rank
@@ -197,7 +198,8 @@ export function heroGameDetail(rawGame, lines) {
 // gate to touch. The draft slots are the owner's own decided facts, not read
 // from the archive - Sigil's export has no draft pick/round for a created
 // player (Friend shows 0/0; checked against the real roster export).
-const RIVAL_ROOKIES = { friend: { name: 'Ryan Friend', team: 'CHA', pick: 18 }, flemings: { name: 'Kingston Flemings', team: 'ATL', pick: 8 } };
+// jersey: the export shows Ryan at 21; canon (seeds/hornets.lore.json) says #18.
+const RIVAL_ROOKIES = { friend: { name: 'Ryan Friend', team: 'CHA', pick: 18, jersey: 18 }, flemings: { name: 'Kingston Flemings', team: 'ATL', pick: 8 } };
 export function friendVsFlemings(archive, season, asOf, { friend = RIVAL_ROOKIES.friend, flemings = RIVAL_ROOKIES.flemings } = {}) {
   const games = archive.seasonGames(season).filter((g) => !asOf || g.date <= asOf);
   const dateOf = new Map(games.map((g) => [g.id, g.date]));
@@ -269,7 +271,8 @@ export function rivalRookieStoryline(r) {
 // players: the latest roster snapshot's players (sync.js latestSnapshot), for
 // bio fields the box scores don't carry: position, height, overall.
 // previous: the last edition (its ladders give this one's rank movement).
-export async function publishEdition({ archive, season, games, asOf, config, number = null, ryanAnswers = [], players = [], previous = null }) {
+// lore: the paper's lore (src/lore.js readLore), handed to every desk.
+export async function publishEdition({ archive, season, games, asOf, config, number = null, ryanAnswers = [], players = [], previous = null, lore = null }) {
   const idx = buildIndex(archive, { season, asOf });
   const usage = [];
   const ctx = { usage, cacheDir: config?.cacheDir, ttl: config?.cache?.ttl ?? '1h', responseCache: config?.cache?.responses !== false };
@@ -300,7 +303,11 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   const allSeasonLines = allSeasonRaw.length ? archive.all(`SELECT * FROM player_game_lines WHERE game_id IN (${allSeasonRaw.map(() => '?').join(',')})`, allSeasonRaw.map((g) => g.game_id)) : [];
   const leagueFacts = [standingsLines(archive.seasonGames(season), asOf), ...allSeasonRaw.map((g) => gameFacts(g, allSeasonLines.filter((l) => l.game_id === g.game_id), { depth: 0 }))].join('\n\n');
 
-  async function run(label, { facts, task, schema, maxTokens }) {
+  // PressBox hands every desk the lore: canon up to this season, the background,
+  // the owner's account, the cast. It rides along as one more facts block.
+  const loreBlock = loreFacts(lore, season);
+  async function run(label, { facts: own, task, schema, maxTokens }) {
+    const facts = loreBlock ? [...own, loreBlock] : own;
     const draft = await generate({ facts, task, schema, model, maxTokens, label, ctx });
     const { section, report } = await gateSection(label, draft, { idx, facts, model, ctx });
     reports[label] = report;
@@ -361,7 +368,7 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   const positions = new Map(players.filter((p) => p.position).map((p) => [p.name, p.position]));
   const canon = Object.values(RIVAL_ROOKIES).find((r) => r.name === focus);
   edition.playerCard = playerCard(archive, season, focus, asOf, players.find((p) => p.name === focus) ?? null,
-    { draftFallback: canon ? { year: 2026, pick: canon.pick, round: canon.pick <= 30 ? 1 : 2 } : null });
+    { draftFallback: canon ? { year: 2026, pick: canon.pick, round: canon.pick <= 30 ? 1 : 2 } : null, jersey: canon?.jersey ?? null });
 
   // The Friend/Flemings rival-rookie storyline (HANDOFF.md section 1): same shape,
   // pure arithmetic, nothing invented. null once there's nothing to show yet.

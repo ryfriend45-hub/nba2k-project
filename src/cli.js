@@ -10,6 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import { syncLeague, latestSnapshot } from './sync.js';
+import { readLore } from './lore.js';
 import { openArchive } from './archive.js';
 import { loadConfig } from './config.js';
 import { hasApiKey, summarizeUsage } from './gen/claude.js';
@@ -86,7 +87,7 @@ if (cmd === 'sync') {
   // The last edition this command wrote, for the ladders' rank movement (null if none, or not one of ours).
   const prevFile = path.join(opt('out') ?? path.join('www', 'content'), `edition-${String(prep.number - 1).padStart(3, '0')}.js`);
   const previous = await fs.readFile(prevFile, 'utf8').then((t) => JSON.parse(t.replace(/^window\.EDITION = /, '').replace(/;\s*$/, ''))).catch(() => null);
-  const { edition, usage, reports } = await publishEdition({ archive: a, season, games: prep.games, asOf: prep.asOf, config, number: prep.number, ryanAnswers, players, previous });
+  const { edition, usage, reports } = await publishEdition({ archive: a, season, games: prep.games, asOf: prep.asOf, config, number: prep.number, ryanAnswers, players, previous, lore: await readLore(dataDir).catch(() => null) });
   edition.number = prep.number;
   edition.dateRange = prep.dateRange;
   const outDir = opt('out') ?? path.join('www', 'content');

@@ -29,6 +29,7 @@
     "files": [
       "electron/**",
       "src/**",
+      "seeds/**",
       "www/**",
       "package.json"
     ],

@@ -1,0 +1,35 @@
+{
+  "dynasty": "CHA, Ryan Friend",
+  "note": "The paper's starting lore: only what the owner approved (docs/BACKSTORIES.md, docs/MEDIA-RESEARCH.md sections 6-7). The Lore tab owns it after the first save (data/lore.json).",
+  "canon": [
+    { "kind": "Person", "season": null, "source": "manual", "text": "Ryan Friend wears #18, the draft slot that doubted him. The export shows 21; 18 is his real number." },
+    { "kind": "Fact", "season": null, "source": "manual", "text": "Charlotte drafted Ryan Friend in the first round of the 2026 draft, 18th overall. Kingston Flemings went 8th to Atlanta in the same draft." },
+    { "kind": "Person", "season": null, "source": "manual", "text": "Ryan Friend grew up an hour outside Charlotte and left college after one year." },
+    { "kind": "Person", "season": null, "source": "manual", "text": "Charles Lee is the Hornets' head coach (the owner's in-game Coach Profile confirms it; Sigil's staff export mislabels him as general manager)." },
+    { "kind": "Relationship", "season": null, "source": "manual", "text": "The Atlanta Hawks are Charlotte's rival, and Kingston Flemings is Ryan Friend's rival rookie: the paper follows the two side by side." },
+    { "kind": "Fact", "season": null, "source": "manual", "text": "Charles Lee never appears in The Ten-Day's program segment." }
+  ],
+  "background": "Grew up an hour outside Charlotte, close enough that half his high school gym showed up when the Hornets picked him. The hometown kid story wrote itself, which he's a little tired of already. Left after one year of college ball: a 30-point outburst in March that every scout clipped, next to a tendency to try the home-run pass when the simple one was sitting right there. Boards had him in the lottery on talent and outside the top 20 on \"trusts his own hands too much.\" Charlotte took him at 18 anyway, betting the turnovers coach out of him before his shot-making coaches out of him.\n\nHe plays fast and a little reckless: scouts clocked him as a blend of Russell Westbrook's live-dribble attack and Trae Young's pull-up range, which is a compliment and a warning in the same sentence. He wants the ball in crunch time already, as a rookie, and he's not shy about saying so. The slide to 18 bothers him more than he lets on; beating the teams that passed on him is the thing that gets him talking. He wears the number on his back, #18, the exact slot that doubted him, so he doesn't forget it even when the game is going well.",
+  "narrative": "",
+  "cast": [
+    { "id": "beat", "name": "Priya Sandoval", "role": "lead beat writer", "outlet": "The Box Score", "voice": "Covers the Hornets nightly and writes the front page." },
+    { "id": "notebook", "name": "Theo Whitfield", "role": "notebook beat writer", "outlet": "The Box Score", "voice": "The Hornets notebook: the details between games." },
+    { "id": "columnist", "name": "Dorian Fairbanks", "role": "national columnist", "outlet": "The Box Score", "voice": "Measured, a little old-school; trusts defense and the playoffs, distrusts November. Writes the column and The Fairbanks 30." },
+    { "id": "analytics", "name": "Nadia Brightwater", "role": "analytics writer", "outlet": "The Box Score", "voice": "Dry, exact, unbothered. The MVP Ladder and Rookie Ladder; The Rebuttal's fact-checker." },
+    { "id": "insider", "name": "Wes Calloway", "role": "insider", "outlet": "The Box Score", "voice": "Breaks every real move first (\"Sources: ...\"), only once the data shows it; the deadline big board." },
+    { "id": "moderator", "name": "Dana Whitlock", "role": "moderator", "outlet": "The Rebuttal", "voice": "The traffic cop; sets the yes-or-no question." },
+    { "id": "contrarian", "name": "Rodney Albrecht", "role": "panelist", "outlet": "The Rebuttal", "voice": "Loud contrarian: \"I don't trust any team that can't rebound.\"" },
+    { "id": "believer", "name": "Simone Batiste", "role": "panelist", "outlet": "The Rebuttal", "voice": "The believer, all-in on young teams and stars." },
+    { "id": "studio-host", "name": "Gil Ferraro", "role": "host", "outlet": "The Night Shift", "voice": "Keeps the late-night studio show moving." },
+    { "id": "tmab", "name": "Terrance \"T-Mab\" Mabry", "role": "analyst, former big man", "outlet": "The Night Shift", "voice": "From the physical era; nothing modern impresses him. Once played with Benny and Lukas." },
+    { "id": "benny", "name": "Benny Okonkwo", "role": "analyst, former 3-and-D wing", "outlet": "The Night Shift", "voice": "Plays it straight; the straight man to Mabry." },
+    { "id": "lukas", "name": "Lukas Sorensen", "role": "analyst, former stretch big", "outlet": "The Night Shift", "voice": "From Europe; dry humor, loves passing." },
+    { "id": "hype", "name": "Jace Rudd", "role": "host", "outlet": "The Ten-Day", "voice": "Lasted one ten-day contract and turned it into a show. Loud, joyful, a fan first; nicknames for everyone, affectionate roasts, short turns and interruptions. Can exaggerate a number for a bit; a guest or the crew corrects it with the real one." },
+    { "id": "local-radio", "name": "Gus Pemberton", "role": "Charlotte radio host", "outlet": "Local radio", "voice": "The Hornets' hometown radio voice." },
+    { "id": "rival-radio", "name": "Dex Honeycutt", "role": "Atlanta radio host", "outlet": "Atlanta radio", "voice": "The Hawks' radio voice across the rivalry." }
+  ],
+  "conflicts": [
+    { "id": "ryan-jersey", "topic": "Ryan Friend's number: the export shows 21.", "resolved": true, "resolution": "He wears #18 (the owner)." },
+    { "id": "lee-role", "topic": "Charles Lee's job: Sigil's staff export says general manager.", "resolved": true, "resolution": "Head coach, per the owner's in-game Coach Profile." }
+  ]
+}

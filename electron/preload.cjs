@@ -7,6 +7,8 @@ contextBridge.exposeInMainWorld('boxscore', {
   sync: () => ipcRenderer.invoke('sync:run'),
   run: (opts) => ipcRenderer.invoke('edition:run', opts),
   usageReport: () => ipcRenderer.invoke('usage:report'),
+  getLore: () => ipcRenderer.invoke('lore:get'),
+  saveLore: (lore) => ipcRenderer.invoke('lore:save', lore),
   getSettings: () => ipcRenderer.invoke('settings:get'),
   setSettings: (patch) => ipcRenderer.invoke('settings:set', patch),
   chooseExports: () => ipcRenderer.invoke('settings:chooseExports'),
