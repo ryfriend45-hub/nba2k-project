@@ -63,13 +63,13 @@ worth tracking from here.
 
 ## The claims block
 
-Every number above, run through `verifyClaims()` (`src/gen/verify.js`)
+Every number above, run through `verifyClaims()` (`src/gen/verify-claims.js`)
 against the real `./data` archive. Charles Lee's and Priya's quotes aren't
 claims — they're invented, which the style guide allows for anyone but Ryan.
 
 ```js
 import { openArchive } from '../src/archive.js';
-import { verifyClaims } from '../src/gen/verify.js';
+import { verifyClaims } from '../src/gen/verify-claims.js';
 
 const archive = await openArchive('./data');
 const claims = [
@@ -92,7 +92,7 @@ Result against the real archive, today: **all 9 claims pass.**
 Notably absent: the quarter-by-quarter comeback and the team-level rebounding
 split (Charlotte out-rebounded Atlanta's bench 51-44 on the defensive end).
 Both are true, both are sitting right there in the `games` row, and both got
-cut from the draft above — `verify.js` doesn't have a `quarterRun` or team
+cut from the draft above — `verify-claims.js` doesn't have a `quarterRun` or team
 `teamStat` claim type yet, and the rule (`HANDOFF.md` rule 7 / style guide
 section 3) is every published number traces to a check or it doesn't run.
 Worth adding those two claim types before a real edition leans on them.

@@ -1,125 +1,456 @@
-// The fact gate: checks a piece's claims against the archive before it can publish.
-// Code only, no model - PressBox's lesson (handoff, section 6): "the copy desk (a
-// model) misses things; the fact gate (code) is what makes the paper trustworthy."
-// A writer (model or human) emits structured claims alongside the prose; this module
-// never parses the prose itself. Unknown claim types fail closed.
+// The fact gate for generated prose: parses a desk's actual sentences and checks
+// every number, score, record, streak, seed and split against the archive - no
+// claims sidecar, because a model can't reliably hand one back for its own
+// prose. Ported from PressBox's real src/gen/verify.js (CFB, ~930 lines) for
+// basketball: same architecture (an index of every real number an entity owns,
+// built once per edition; sentence-level regex checks against that index;
+// surgical removal of sentences that fail), but the checks themselves are
+// rebuilt for NBA box scores, standings and streaks - PressBox's football-only
+// machinery (polls, CFP, recruiting, grades, Heisman, the Chaos Meter) has no
+// basketball equivalent and isn't ported.
 //
-// Claim types: final, statline, shootingSplit, tripleDouble, plusMinus, overtimeGame,
-// record, streak, gamesBack, quarterScore, teamStat.
+// The hand-authored edition 001 uses the older claims-sidecar gate instead
+// (src/gen/verify-claims.js); this module is for pieces a desk (the model)
+// writes, starting with edition 002.
 import { standings, CONFERENCE } from '../ingest/sigil.js';
 
-const pass = (claim) => ({ claim, ok: true });
-const fail = (claim, reason) => ({ claim, ok: false, reason });
-
-const line = (archive, gameId, playerId) =>
-  archive.one('SELECT * FROM player_game_lines WHERE game_id = ? AND player_id = ?', [gameId, playerId]);
-
-/** Standings as of a date, reusing the same standings() the archive's own CLI uses,
- *  scoped to games through asOf so a claim never gets checked against its own future. */
-function standingsAsOf(archive, season, asOf) {
-  const games = archive.seasonGames(season).filter((g) => !asOf || g.date <= asOf);
-  return standings(games, (abbr) => CONFERENCE[abbr] ?? 'League');
-}
-
-function findTeam(table, team) {
-  for (const list of Object.values(table)) {
-    const row = list.find((t) => t.abbr === team);
-    if (row) return row;
-  }
-  return null;
-}
-
-const SPLIT_FIELDS = { fg: ['fgm', 'fga'], '3p': ['tpm', 'tpa'], ft: ['ftm', 'fta'] };
-
-const CHECKS = {
-  final(archive, c) {
-    const g = archive.one('SELECT * FROM games WHERE game_id = ?', [c.gameId]);
-    if (!g) return fail(c, `no game ${c.gameId} in the archive`);
-    if (g.away !== c.away || g.home !== c.home) return fail(c, `archive has ${g.away} @ ${g.home}, not ${c.away} @ ${c.home}`);
-    if (g.away_pts !== c.awayPts || g.home_pts !== c.homePts) return fail(c, `archive has ${g.away} ${g.away_pts} @ ${g.home} ${g.home_pts}, not ${c.away} ${c.awayPts} @ ${c.home} ${c.homePts}`);
-    if (c.overtimes != null && g.overtimes !== c.overtimes) return fail(c, `archive has ${g.overtimes} overtime(s), not ${c.overtimes}`);
-    return pass(c);
-  },
-
-  statline(archive, c) {
-    const l = line(archive, c.gameId, c.playerId);
-    if (!l) return fail(c, `no line for player ${c.playerId} in game ${c.gameId}`);
-    for (const k of ['min', 'pts', 'reb', 'ast', 'stl', 'blk', 'tov']) {
-      if (c[k] != null && l[k] !== c[k]) return fail(c, `${k}: archive has ${l[k]}, not ${c[k]}`);
-    }
-    return pass(c);
-  },
-
-  shootingSplit(archive, c) {
-    const l = line(archive, c.gameId, c.playerId);
-    if (!l) return fail(c, `no line for player ${c.playerId} in game ${c.gameId}`);
-    const fields = SPLIT_FIELDS[c.kind];
-    if (!fields) return fail(c, `unknown shooting split kind ${c.kind}`);
-    const [mk, at] = fields;
-    if (l[mk] !== c.makes || l[at] !== c.attempts) return fail(c, `archive has ${l[mk]}-of-${l[at]}, not ${c.makes}-of-${c.attempts}`);
-    return pass(c);
-  },
-
-  tripleDouble(archive, c) {
-    const l = line(archive, c.gameId, c.playerId);
-    if (!l) return fail(c, `no line for player ${c.playerId} in game ${c.gameId}`);
-    const keys = ['pts', 'reb', 'ast', 'stl', 'blk'];
-    const tens = keys.filter((k) => l[k] >= 10).length;
-    return tens >= 3 ? pass(c) : fail(c, `only ${tens} stat(s) at 10+ (${keys.map((k) => `${k} ${l[k]}`).join(', ')})`);
-  },
-
-  plusMinus(archive, c) {
-    const l = line(archive, c.gameId, c.playerId);
-    if (!l) return fail(c, `no line for player ${c.playerId} in game ${c.gameId}`);
-    return l.pm === c.value ? pass(c) : fail(c, `archive has ${l.pm}, not ${c.value}`);
-  },
-
-  overtimeGame(archive, c) {
-    const g = archive.one('SELECT overtimes FROM games WHERE game_id = ?', [c.gameId]);
-    if (!g) return fail(c, `no game ${c.gameId} in the archive`);
-    const need = c.overtimes ?? 1;
-    return g.overtimes >= need ? pass(c) : fail(c, `archive has ${g.overtimes} overtime(s), fewer than ${need}`);
-  },
-
-  record(archive, c) {
-    const row = findTeam(standingsAsOf(archive, c.season, c.asOf), c.team);
-    if (!row) return fail(c, `no games for ${c.team} in ${c.season} through ${c.asOf}`);
-    return row.w === c.wins && row.l === c.losses ? pass(c) : fail(c, `archive has ${row.w}-${row.l}, not ${c.wins}-${c.losses}`);
-  },
-
-  streak(archive, c) {
-    const row = findTeam(standingsAsOf(archive, c.season, c.asOf), c.team);
-    if (!row) return fail(c, `no games for ${c.team} in ${c.season} through ${c.asOf}`);
-    const want = `${c.kind === 'win' ? 'W' : 'L'}${c.length}`;
-    return row.streak === want ? pass(c) : fail(c, `archive has streak ${row.streak}, not ${want}`);
-  },
-
-  gamesBack(archive, c) {
-    const row = findTeam(standingsAsOf(archive, c.season, c.asOf), c.team);
-    if (!row) return fail(c, `no games for ${c.team} in ${c.season} through ${c.asOf}`);
-    return Math.abs(row.gb - c.value) < 0.05 ? pass(c) : fail(c, `archive has GB ${row.gb}, not ${c.value}`);
-  },
-
-  quarterScore(archive, c) {
-    const g = archive.one('SELECT away_quarters, home_quarters FROM games WHERE game_id = ?', [c.gameId]);
-    if (!g) return fail(c, `no game ${c.gameId} in the archive`);
-    const quarters = JSON.parse(c.side === 'away' ? g.away_quarters : g.home_quarters);
-    const got = quarters[c.quarter - 1];
-    return got === c.points ? pass(c) : fail(c, `archive has ${got} in Q${c.quarter} (${c.side}), not ${c.points}`);
-  },
-
-  teamStat(archive, c) {
-    const g = archive.one('SELECT team_stats FROM games WHERE game_id = ?', [c.gameId]);
-    if (!g) return fail(c, `no game ${c.gameId} in the archive`);
-    const stats = JSON.parse(g.team_stats ?? '{}');
-    const key = `${c.side === 'away' ? 'Away' : 'Home'} ${c.stat}`;
-    const got = Number(stats[key]);
-    return got === c.value ? pass(c) : fail(c, `archive has ${key} = ${got}, not ${c.value}`);
-  },
+// ---- Number words ----
+// "one" is deliberately left out of the bare word-replace below (not out of
+// toNumber/compounds): "no one", "someone", "anyone" would otherwise read as
+// "no 1", which is exactly the kind of bug this file exists to catch, not
+// cause.
+const WORDS = {
+  zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+  eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19,
+  twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90,
 };
+const ONES = 'one|two|three|four|five|six|seven|eight|nine';
+const ORD = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10, eleventh: 11, twelfth: 12, thirteenth: 13, fourteenth: 14, fifteenth: 15 };
 
-/** Checks every claim against the archive. { ok, results: [{ claim, ok, reason? }] }. */
-export function verifyClaims(archive, claims) {
-  const results = claims.map((c) => (CHECKS[c.type] ? CHECKS[c.type](archive, c) : fail(c, `unknown claim type: ${c.type}`)));
-  return { ok: results.every((r) => r.ok), results };
+export function normalizeNumbers(text) {
+  return String(text)
+    .replace(/\b(\d{1,3}),(\d{3})\b/g, '$1$2')
+    .replace(/\b(ranked|No\.|seed|seeded)\s+(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth)\b/gi, (m, a, b) => `${a} ${ORD[b.toLowerCase()]}`)
+    .replace(new RegExp(`\\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[-\\s](${ONES})\\b`, 'gi'), (m, a, b) => String(WORDS[a.toLowerCase()] + WORDS[b.toLowerCase()]))
+    .replace(/\b(zero|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b/gi, (m) => String(WORDS[m.toLowerCase()]))
+    .replace(/\b(\d+)(?:st|nd|rd|th)\b/g, '$1');
+}
+
+const add = (set, ...xs) => { for (const x of xs) if (Number.isFinite(x)) set.add(Math.round(x * 10) / 10); };
+
+// ---- The index: every real number an entity (team or player) owns ----
+// season: '2026-27'. asOf: a date - games after it are never seen (protects
+// the future, per docs/STYLE-GUIDE.md section 5 / the owner's December 2026
+// continuity rule).
+export function buildIndex(archive, { season, asOf } = {}) {
+  const ent = new Map();
+  const get = (name, kind) => {
+    let e = ent.get(name);
+    if (!e) { e = { name, kind, nums: new Set(), stat: {}, splits: [], winStreaks: new Set(), lossStreaks: new Set(), seeds: new Set(), tripleDoubles: new Set() }; ent.set(name, e); }
+    return e;
+  };
+  const games = archive.seasonGames(season).filter((g) => !asOf || g.date <= asOf);
+  const fullName = new Map();
+  for (const g of games) { fullName.set(g.away.abbr, g.away.name); fullName.set(g.home.abbr, g.home.name); get(g.away.abbr, 'team'); get(g.home.abbr, 'team'); }
+
+  const pairScores = new Map();   // "A|B" -> [[a,b],...] finals
+  const pairRunning = new Map();  // "A|B" -> [[a,b],...] running/quarter scores
+  for (const g of games) {
+    const key = [g.away.abbr, g.home.abbr].sort().join('|');
+    (pairScores.get(key) ?? pairScores.set(key, []).get(key)).push([g.away.pts, g.home.pts]);
+    const run = pairRunning.get(key) ?? pairRunning.set(key, []).get(key);
+    if (g.away.quarters?.length) {
+      let as = 0, hs = 0;
+      g.away.quarters.forEach((x, i) => {
+        const y = g.home.quarters[i] ?? 0;
+        as += x; hs += y;
+        run.push([x, y], [as, hs]);
+      });
+    }
+    for (const [me, them] of [['away', 'home'], ['home', 'away']]) {
+      const e = get(g[me].abbr, 'team');
+      e.for ??= { points: new Set() }; e.against ??= { points: new Set() };
+      add(e.for.points, g[me].pts); add(e.against.points, g[them].pts);
+      add(e.nums, g[me].pts, g[them].pts, Math.abs(g.away.pts - g.home.pts), g.away.pts + g.home.pts);
+    }
+    for (const [k, v] of Object.entries(g.teamStats ?? {})) {
+      const m = /^(Away|Home)\s+(.+)$/.exec(k);
+      if (!m) continue;
+      const abbr = (m[1] === 'Away' ? g.away : g.home).abbr;
+      const e = get(abbr, 'team');
+      const cat = m[2].toLowerCase();
+      add((e.stat[cat] ??= new Set()), Number(v));
+      add(e.nums, Number(v));
+    }
+  }
+
+  // Records and streaks, at every point in time through the season - the
+  // record/streak a team had coming into any of its games, and its current
+  // one, are all fair to quote.
+  const records = new Map();
+  for (const abbr of ent.keys()) records.set(abbr, []);
+  const w = new Map(), l = new Map(), results = new Map();
+  for (const g of [...games].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))) {
+    const homeWon = g.home.pts > g.away.pts;
+    for (const [abbr, won] of [[g.away.abbr, !homeWon], [g.home.abbr, homeWon]]) {
+      records.get(abbr).push([w.get(abbr) ?? 0, l.get(abbr) ?? 0]); // coming in
+      w.set(abbr, (w.get(abbr) ?? 0) + (won ? 1 : 0));
+      l.set(abbr, (l.get(abbr) ?? 0) + (won ? 0 : 1));
+      records.get(abbr).push([w.get(abbr), l.get(abbr)]); // after this game
+      const res = results.get(abbr) ?? [];
+      res.push(won ? 'W' : 'L');
+      results.set(abbr, res);
+      let n = 0;
+      for (let i = res.length - 1; i >= 0 && res[i] === res.at(-1); i--) n++;
+      add((res.at(-1) === 'W' ? get(abbr, 'team').winStreaks : get(abbr, 'team').lossStreaks), n);
+    }
+  }
+  for (const [abbr, list] of records) { const e = get(abbr, 'team'); e.records = list; for (const [rw, rl] of list) add(e.nums, rw, rl); }
+
+  // Standings "now" (asOf): conference rank/seed and games back.
+  const table = standings(games, (abbr) => CONFERENCE[abbr] ?? 'League');
+  for (const list of Object.values(table)) {
+    list.forEach((t, i) => {
+      const e = get(t.abbr, 'team');
+      add(e.seeds, i + 1); add(e.nums, i + 1, t.gb, Math.round(t.gb));
+    });
+  }
+
+  // Players, from every logged line through asOf.
+  const gameIds = games.map((g) => g.id);
+  const lines = gameIds.length ? archive.all(`SELECT * FROM player_game_lines WHERE game_id IN (${gameIds.map(() => '?').join(',')})`, gameIds) : [];
+  for (const l of lines) {
+    const e = get(l.name, 'player');
+    e.team = l.team; e.playerId = l.player_id;
+    for (const k of ['min', 'pts', 'reb', 'ast', 'stl', 'blk', 'tov', 'orb', 'drb', 'pf']) {
+      if (l[k] == null) continue;
+      add((e.stat[k] ??= new Set()), l[k]); add(e.nums, l[k]);
+    }
+    if (l.pm != null) { add((e.stat.pm ??= new Set()), l.pm); add(e.nums, l.pm); }
+    if (l.fga) { e.splits.push([l.fgm, l.fga]); add(e.nums, l.fgm, l.fga); }
+    if (l.tpa) { e.splits.push([l.tpm, l.tpa]); add(e.nums, l.tpm, l.tpa); }
+    if (l.fta) { e.splits.push([l.ftm, l.fta]); add(e.nums, l.ftm, l.fta); }
+    const tens = ['pts', 'reb', 'ast', 'stl', 'blk'].filter((k) => (l[k] ?? 0) >= 10).length;
+    if (tens >= 3) e.tripleDoubles.add(l.game_id);
+  }
+
+  // Aliases: full team names, nicknames (the name's last word: "Hornets" -> CHA), and
+  // unambiguous player surnames.
+  const aliases = new Map();
+  for (const [abbr, name] of fullName) {
+    aliases.set(name, abbr);
+    const nick = name.split(' ').at(-1);
+    if (nick.length > 3 && !ent.has(nick)) aliases.set(nick, abbr);
+  }
+  const last = new Map();
+  const surname = (n) => n.split(' ').filter((w) => !/^(jr|sr|ii|iii|iv)\.?$/i.test(w)).at(-1);
+  for (const [n, e] of ent) if (e.kind === 'player') { const s = surname(n); if (s && s.length > 3) last.set(s, last.has(s) ? null : n); }
+  for (const [s, n] of last) if (n && !ent.has(s)) aliases.set(s, n);
+
+  const general = new Set();
+  const [y1] = String(season ?? '').split('-').map(Number);
+  if (Number.isFinite(y1)) add(general, y1, y1 + 1);
+  add(general, 4, 2, 1, 0);
+
+  return { ent, aliases, pairScores, pairRunning, games, general, season };
+}
+
+// ---- Name matching (generic string work, not basketball-specific) ----
+function scanNames(text, idx) {
+  if (!idx.byPrefix) {
+    idx.byPrefix = new Map();
+    for (const n of [...idx.ent.keys(), ...idx.aliases.keys()]) {
+      if (n.length < 3) continue;
+      const k = n.slice(0, 3);
+      if (!idx.byPrefix.has(k)) idx.byPrefix.set(k, []);
+      idx.byPrefix.get(k).push(n);
+    }
+    for (const list of idx.byPrefix.values()) list.sort((a, b) => b.length - a.length);
+  }
+  const hits = [];
+  for (let i = 0; i < text.length - 2; i++) {
+    if (i > 0 && /[A-Za-z]/.test(text[i - 1])) continue;
+    const cands = idx.byPrefix.get(text.slice(i, i + 3));
+    if (!cands) continue;
+    const n = cands.find((c) => text.startsWith(c, i) && !/[A-Za-z]/.test(text[i + c.length] ?? ''));
+    if (!n) continue;
+    hits.push({ n, name: idx.aliases.get(n) ?? n, start: i, end: i + n.length });
+    i += n.length - 1;
+  }
+  return hits;
+}
+const entitiesIn = (text, idx) => [...new Set(scanNames(text, idx).map((h) => h.name))];
+const nameAtStart = (text, idx) => { const h = scanNames(text.trimStart(), idx)[0]; return h && h.start === 0 ? h.name : null; };
+
+// The subject a claim at `at` belongs to: the last name of the right kind
+// named before it in its clause ("the Hornets put up 118", "Friend scored 40
+// while Flemings had 7"), else the first in the sentence.
+function subjectBefore(sentence, at, idx, kind, { last = false } = {}) {
+  const start = Math.max(...[...sentence.slice(0, at).matchAll(/[;:—–,()]|\b(?:while|whereas|but)\b/g)].map((x) => x.index + x[0].length), 0);
+  const clause = sentence.slice(start, at);
+  const object = (h) => /\b(beat|beats|beating|over|against|vs\.?|versus|to|at|from|on|past|defeated|defeating|topped|edged|routed|stunned|upset|into|with|of|by|hosts|hosting|visits|visiting)\s+(?:No\.\s*\d+\s+|#\d+\s+|the\s+)?$/i.test(clause.slice(Math.max(0, h.start - 30), h.start));
+  let inClause = scanNames(clause, idx).filter((h) => idx.ent.get(h.name)?.kind === kind);
+  if (kind === 'team' && inClause.some((h) => !object(h))) inClause = inClause.filter((h) => !object(h));
+  if (!inClause.length) return null;
+  return (last ? inClause.at(-1) : inClause[0]).name;
+}
+
+const PLAYER_CATS = {
+  points: 'pts', point: 'pts', pts: 'pts',
+  rebounds: 'reb', rebound: 'reb', boards: 'reb', reb: 'reb',
+  assists: 'ast', assist: 'ast', ast: 'ast',
+  steals: 'stl', steal: 'stl', stl: 'stl',
+  blocks: 'blk', block: 'blk', blk: 'blk',
+  turnovers: 'tov', turnover: 'tov', tov: 'tov',
+  minutes: 'min', minute: 'min',
+  'offensive rebounds': 'orb', 'defensive rebounds': 'drb', fouls: 'pf',
+};
+function categoryOf(unit) {
+  const u = unit.toLowerCase().trim();
+  return PLAYER_CATS[u] ?? null;
+}
+
+// Check one sentence. context: the sentences before it (for "he", "they", a
+// headline sitting over a blurb with no subject of its own).
+export function checkSentence(raw, idx, context = '', subject = '') {
+  const sentence = normalizeNumbers(raw);
+  const flags = [];
+  let own = entitiesIn(sentence, idx);
+  if (subject && /^\s*(scored|had|posted|went|shot|finished|dropped|drops|falls|fell|slides|climbed|moved|stays|remains|new|holds?)\b/i.test(sentence)) {
+    own = [...new Set([...entitiesIn(normalizeNumbers(subject), idx).filter((n) => idx.ent.get(n)?.kind === 'player').slice(0, 1), ...own])];
+  }
+  const ents = own.length ? own : entitiesIn(normalizeNumbers(context), idx);
+  const scope = new Set(ents);
+  for (const n of ents) { const e = idx.ent.get(n); if (e?.team) scope.add(e.team); }
+  const pool = new Set(idx.general);
+  for (const n of scope) for (const v of idx.ent.get(n)?.nums ?? []) pool.add(v);
+  const known = (v) => pool.has(v) || (!own.length && [...idx.ent.values()].some((e) => e.nums.has(v)));
+  const teams = ents.filter((n) => idx.ent.get(n)?.kind === 'team');
+  const players = ents.filter((n) => idx.ent.get(n)?.kind === 'player');
+  const label = ents.join(', ') || 'anyone mentioned';
+  const past = /\b(was|were|had been|entered|came in|began|started|finished|final|previous|before|coming in)\b/i.test(sentence);
+
+  // Scores, records, and running/quarter splits: "118-113", "stays 7-0", "led 38-17".
+  for (const m of sentence.matchAll(/\b(\d{1,3})\s*(?:-|–|to)\s*(\d{1,3})\b/g)) {
+    const a = Number(m[1]), b = Number(m[2]);
+    const before = sentence.slice(Math.max(0, m.index - 6), m.index).toLowerCase();
+    const after = sentence.slice(m.index + m[0].length, m.index + m[0].length + 8).toLowerCase();
+    if (/from\s*$/.test(before) || /^\s*(of|for|range)\b/.test(after)) continue;
+    const lead = sentence.slice(Math.max(0, m.index - 30), m.index).toLowerCase();
+    const tail = sentence.slice(m.index + m[0].length, m.index + m[0].length + 25).toLowerCase();
+    const isFinal = /^\s*(?:[a-z]+\s+)?(win|victory|loss|defeat|final|thriller|rout|blowout|decision|triumph|upset|result|score|in (?:double |triple )?overtime|ot|nailbiter|classic)\b/.test(tail);
+    const runningLead = /\b(made it|makes it|led|leading|trail(?:ed|ing)?|up|down|cut it to|pulled within|within|extending|extended)\s*(?:a\s+|it\s+(?:to\s+)?)?$/.test(lead);
+    const isRunning = runningLead || /^\s*(lead|deficit|halftime|at the half|at the break|in the (?:first|second|third|fourth)|quarter)\b/.test(tail);
+    const isRecord = !isFinal && !runningLead && a <= 82 && b <= 82 && (/^\s*(record|start|mark|overall|conference|this season|now|team|or \d)\b/.test(tail) || /\b(is|are|stays?|stayed|remains?|sits?|improved to|fell to|dropped to|moved to|still|now|went|finished|were|started|undefeated|a|an)\s*$/.test(lead));
+    const match = (list) => list.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+    const pairsFor = (map, ts) => {
+      const entries = (need) => [...map.entries()].filter(([k]) => ts.filter((t) => k.split('|').includes(t)).length >= need);
+      const both = ts.length >= 2 ? entries(2) : [];
+      return (both.length ? both : entries(1)).flatMap(([, l]) => l);
+    };
+    const splitsFor = () => ents.flatMap((n) => idx.ent.get(n)?.splits ?? []).filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y));
+    const recSubject = isRecord ? subjectBefore(sentence, m.index, idx, 'team', { last: true }) : null;
+    const pairTeams = recSubject ? [recSubject] : teams.length ? teams : [];
+    let ok;
+    if (isRecord) {
+      if (!pairTeams.length) continue;
+      ok = pairTeams.some((t) => match(idx.ent.get(t)?.records ?? []));
+    } else {
+      const finals = pairsFor(idx.pairScores, teams.length ? teams : []);
+      const running = pairsFor(idx.pairRunning, teams.length ? teams : []);
+      ok = teams.length ? (isFinal ? match(finals) : isRunning ? match(running) || match(finals) : match(finals) || match(running) || match(splitsFor())) : match(splitsFor());
+    }
+    if (!ok) flags.push({ kind: isRecord ? 'stat' : 'result', claim: m[0], why: `no ${isRecord ? 'record' : isFinal ? 'final score' : isRunning ? 'running score' : 'score or split'} ${a}-${b} for ${pairTeams.length ? pairTeams.join(', ') : teams.join(', ') || label} in the archive` });
+  }
+
+  // Shooting splits: "17-of-31", "9 for 16".
+  for (const m of sentence.matchAll(/\b(\d{1,2})\s*-?\s*(?:of|for)\s*-?\s*(\d{1,2})\b/g)) {
+    const a = Number(m[1]), b = Number(m[2]);
+    if (a > b || b > 50) continue;
+    const splits = players.flatMap((n) => idx.ent.get(n)?.splits ?? []);
+    const ok = splits.length ? splits.some(([x, y]) => x === a && y === b) : (known(a) && known(b));
+    if (!ok) flags.push({ kind: 'stat', claim: m[0], why: `${a}-of-${b} isn't a shooting split in the archive for ${label}` });
+  }
+
+  // Stat units: "40 points", "7 rebounds", "8 assists", "3 steals", "2 blocks", "6 turnovers",
+  // and an arbitrary team stat with a qualifier ("49 bench points", "12 second-chance points").
+  const unitRe = /\b(\d{1,3})\s+((?:[a-z]+[-\s]){0,2})(points?|pts|rebounds?|boards?|reb|assists?|ast|steals?|stl|blocks?|blk|turnovers?|tov|minutes?|offensive rebounds?|defensive rebounds?|fouls?)\b/gi;
+  for (const m of sentence.matchAll(unitRe)) {
+    const v = Number(m[1]), qualifier = (m[2] ?? '').trim(), unit = m[3];
+    const phrase = (qualifier ? `${qualifier} ${unit}` : unit).toLowerCase().replace(/-/g, ' ');
+    const hedge = sentence.slice(Math.max(0, m.index - 20), m.index).toLowerCase();
+    if (/\b(would|could|might|will|needs?|projects? to|on pace for)\b[^.;,]{0,30}$/i.test(hedge)) continue;
+    const cat = categoryOf(unit);
+    // A qualified phrase ("bench points") is a team stat, not a player's own category, even
+    // when it shares a base unit word with one.
+    if (!qualifier && cat && (players.length || !teams.length)) {
+      const nearest = players.length > 1 ? subjectBefore(sentence, m.index, idx, 'player', { last: true }) : null;
+      const who = nearest ? [nearest] : players;
+      if (who.length) {
+        if (!who.some((n) => idx.ent.get(n)?.stat?.[cat]?.has(v))) flags.push({ kind: 'stat', claim: m[0], why: `${who.join(', ')} had no ${unit.toLowerCase()} figure of ${v} in the archive` });
+        continue;
+      }
+    }
+    // A team total: its own points/allowed points, or a team stat whose name contains the phrase.
+    if (teams.length) {
+      const statHit = teams.some((t) => [...Object.keys(idx.ent.get(t)?.stat ?? {})].some((k) => phrase.includes(k) && idx.ent.get(t).stat[k].has(v)));
+      const pointsHit = !qualifier && cat === 'pts' && teams.some((t) => idx.ent.get(t)?.for?.points.has(v) || idx.ent.get(t)?.against?.points.has(v));
+      if (!statHit && !pointsHit) flags.push({ kind: 'stat', claim: m[0], why: `${teams.join(', ')}: no ${phrase} figure of ${v} in the archive` });
+      continue;
+    }
+    if (!cat) continue;
+    if (!known(v)) flags.push({ kind: 'stat', claim: m[0], why: `${v} ${unit.toLowerCase()} isn't in the archive for ${label}` });
+  }
+
+  // Plus-minus: "a plus-7 night", "plus-minus of -2", "finished at minus 4".
+  for (const m of sentence.matchAll(/\bplus[-\s](\d{1,2})\b|\bplus-minus\s+of\s+(-?\d{1,2})\b|\bminus[-\s](\d{1,2})\b/gi)) {
+    const v = m[1] != null ? Number(m[1]) : m[2] != null ? Number(m[2]) : -Number(m[3]);
+    const nearest = players.length > 1 ? subjectBefore(sentence, m.index, idx, 'player', { last: true }) : null;
+    const who = nearest ? [nearest] : players;
+    if (who.length && !who.some((n) => idx.ent.get(n)?.stat?.pm?.has(v))) flags.push({ kind: 'stat', claim: m[0], why: `${who.join(', ')}: no plus-minus of ${v} in the archive` });
+  }
+
+  // Margins: "a 7-point win", "won by 7", "up by 10".
+  for (const m of sentence.matchAll(/\b(\d{1,2})-point\s+(lead|cushion|deficit|hole|margin|win|loss|victory|defeat|comeback)\b|\b(?:won|win|wins|winning|lost|lose|loses|losing|beat \w+|fell|falls|led|leading|up|down|trailed|trailing)\s+by\s+(\d{1,2})\b/gi)) {
+    const v = Number(m[1] ?? m[3]);
+    const ts = teams.length ? teams : [];
+    if (!ts.length) continue;
+    const running = /lead|cushion|deficit|hole|comeback|led|up by|down by|trailed/i.test(m[0]);
+    const entries = [...idx.pairScores.entries(), ...(running ? idx.pairRunning.entries() : [])];
+    const both = ts.length >= 2 ? entries.filter(([k]) => ts.filter((t) => k.split('|').includes(t)).length >= 2) : [];
+    const lists = (both.length ? both : entries.filter(([k]) => ts.some((t) => k.split('|').includes(t)))).flatMap(([, l]) => l);
+    const margins = new Set(lists.map(([a, b]) => Math.abs(a - b)));
+    if (!margins.has(v) && !idx.general.has(v)) flags.push({ kind: 'result', claim: m[0], why: `no ${running ? 'in-game margin' : 'final margin'} of ${v} for ${ts.join(', ')} in the archive` });
+  }
+
+  // Who beat who: "Hornets beat Hawks", "Hawks lost to Hornets".
+  const hits = scanNames(sentence, idx).filter((h) => idx.ent.get(h.name)?.kind === 'team');
+  for (let i = 0; i + 1 < hits.length; i++) {
+    const [x, y] = [hits[i], hits[i + 1]];
+    if (x.name === y.name) continue;
+    const between = sentence.slice(x.end, y.start);
+    const won = /^\s*(?:'s\s+\w+\s+)?(beat|beats|defeated|defeats|topped|tops|edged|edges|routed|routs|stunned|stuns|upset|upsets|knocked off|held off|outlasted|handled|blew out|over|past|dispatched|took down)\s+(?:the\s+)?(?:No\.\s*\d+\s+|#\d+\s+)?$/i.test(between);
+    const lost = /^\s*(lost to|loses to|fell to|falls to|was upset by|were upset by|was beaten by)\s+(?:the\s+)?(?:No\.\s*\d+\s+|#\d+\s+)?$/i.test(between);
+    if (!won && !lost) continue;
+    if (/\b(will|would|could|if|next|upcoming|this week|must|needs? to)\b/i.test(sentence.slice(0, y.end + 20))) continue;
+    const meetings = idx.games.filter((g) => (g.home.abbr === x.name && g.away.abbr === y.name) || (g.home.abbr === y.name && g.away.abbr === x.name));
+    if (!meetings.length) continue;
+    const xWon = (g) => (g.home.abbr === x.name ? g.home.pts > g.away.pts : g.away.pts > g.home.pts);
+    if (!meetings.some((g) => (won ? xWon(g) : !xWon(g)))) flags.push({ kind: 'result', claim: sentence.slice(x.start, y.end), why: `${won ? y.name : x.name} won their meeting, per the archive` });
+  }
+
+  // Streaks: "a 3-game winning streak", "won 3 straight", "lost 2 in a row".
+  const winRe = [/\b(\d{1,2})[-\s]game\s+(?:winning\s+)?(?:streak|run)\b/gi, /\bwon\s+(\d{1,2})\s+(?:straight|in a row|consecutive)/gi, /\b(\d{1,2})\s+(?:straight|consecutive)\s+(?:wins|victories)/gi];
+  const lossRe = [/\b(\d{1,2})[-\s]game\s+losing\s+(?:streak|skid)\b/gi, /\blost\s+(\d{1,2})\s+(?:straight|in a row|consecutive)/gi, /\b(\d{1,2})\s+(?:straight|consecutive)\s+losses/gi];
+  for (const [res, key] of [[winRe, 'winStreaks'], [lossRe, 'lossStreaks']]) for (const re of res) for (const m of sentence.matchAll(re)) {
+    const v = Number(m[1]);
+    const whose = teams.length ? teams : [];
+    if (!whose.length) continue;
+    const vals = new Set(whose.flatMap((t) => [...(idx.ent.get(t)?.[key] ?? [])]));
+    if (!vals.has(v)) flags.push({ kind: 'stat', claim: m[0], why: `${whose.join(', ')}: no ${key === 'winStreaks' ? 'winning' : 'losing'} streak of ${v} in the archive (had: ${[...vals].join(', ') || 'none'})` });
+  }
+
+  // Seeds and conference rank: "the No. 3 seed", "seventh in the East", "the East's No. 2 team".
+  for (const m of sentence.matchAll(/(?:\bNo\.\s*|#)(\d{1,2})\s+seed\b|\bthe\s+(\d{1,2})\s+seed\b/gi)) {
+    const v = Number(m[1] ?? m[2]);
+    const subj = teams.length ? teams : entitiesIn(normalizeNumbers(context), idx).filter((n) => idx.ent.get(n)?.kind === 'team');
+    if (subj.length && !subj.some((t) => idx.ent.get(t)?.seeds?.has(v))) flags.push({ kind: 'stat', claim: m[0], why: `${subj.join(', ')}: not the #${v} seed in the archive's current standings` });
+  }
+
+  // Triple-doubles: the named player must have actually logged one this season.
+  if (/triple-double/i.test(sentence) && players.length) {
+    const nearest = subjectBefore(sentence, sentence.search(/triple-double/i), idx, 'player', { last: true });
+    const who = nearest ? [nearest] : players;
+    if (!who.some((n) => (idx.ent.get(n)?.tripleDoubles?.size ?? 0) > 0)) flags.push({ kind: 'stat', claim: 'triple-double', why: `${who.join(', ')}: no triple-double in the archive` });
+  }
+
+  // Overtime: "in overtime", "in double overtime" for a named matchup.
+  const otM = sentence.match(/\bin\s+(double\s+|triple\s+)?overtime\b|\(\s*(\d)?OT\s*\)/i);
+  if (otM && teams.length >= 1) {
+    const need = /double/i.test(otM[1] ?? '') ? 2 : /triple/i.test(otM[1] ?? '') ? 3 : Number(otM[2] ?? 1);
+    const meetings = teams.length >= 2
+      ? idx.games.filter((g) => teams.every((t) => g.home.abbr === t || g.away.abbr === t))
+      : idx.games.filter((g) => g.home.abbr === teams[0] || g.away.abbr === teams[0]);
+    if (!meetings.some((g) => g.overtimes >= need)) flags.push({ kind: 'result', claim: otM[0], why: `${teams.join(', ')}: no game with ${need} overtime(s) in the archive` });
+  }
+
+  return flags;
+}
+
+// Sentences, without breaking on "No.", "St.", "Jr." or initials.
+const INITIAL = /(^|[\s.("“․])([A-Z])\.(?=\s?[A-Z])/g;
+export function splitSentences(text) {
+  const guarded = String(text).replace(/\b(No|St|Jr|Sr|Mr|Dr|vs)\.(?=\s)/g, '$1․').replace(/(\d)\.(\d)/g, '$1․$2')
+    .replace(INITIAL, '$1$2․').replace(INITIAL, '$1$2․');
+  return (guarded.match(/[^.!?]+(?:[.!?]+["”’]?|$)/g) ?? [guarded]).map((x) => x.replace(/․/g, '.'));
+}
+
+// Walk every string in a piece; return flagged sentences with their path.
+export function verifySection(section, idx) {
+  const out = [];
+  let checked = 0;
+  const labelsOf = (o) => Object.values(o).filter((x) => typeof x === 'string' && x.length <= 120).join('. ');
+  const walk = (v, path, parent = '') => {
+    if (typeof v === 'string') {
+      if (v.length < 12) return;
+      const sentences = splitSentences(v);
+      sentences.forEach((s, i) => {
+        checked++;
+        const flags = checkSentence(s, idx, [parent, ...sentences.slice(Math.max(0, i - 2), i)].join(' '), parent);
+        if (flags.length) out.push({ path, sentence: s.trim(), flags });
+      });
+    } else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${path}[${i}]`, parent));
+    else if (v && typeof v === 'object') {
+      const here = [parent, labelsOf(v)].filter(Boolean).join('. ').slice(-600);
+      for (const [k, x] of Object.entries(v)) { if (['handle', 'displayName', 'id', 'kind', 'type'].includes(k)) continue; walk(x, path ? `${path}.${k}` : k, here); }
+    }
+  };
+  walk(section, '');
+  return { checked, flagged: out };
+}
+
+// Last resort: take out sentences that still fail; the rest of the piece stays.
+const TITLE_KEYS = /^(headline|title|dek|name|label|question)$/;
+export function cutSentences(section, flagged) {
+  const bad = new Set(flagged.map((f) => f.sentence));
+  const kept = [];
+  const walk = (v, key = '', path = '') => {
+    if (typeof v === 'string') {
+      const sentences = splitSentences(v);
+      const left = sentences.filter((s) => !bad.has(s.trim()));
+      if (left.length === sentences.length) return v;
+      if (!left.length && TITLE_KEYS.test(key)) { kept.push(v); return v; }
+      return left.join('').trim();
+    }
+    if (Array.isArray(v)) {
+      return v.map((x, i) => [x, walk(x, key, `${path}[${i}]`)]).filter(([x, y]) => {
+        if (typeof x === 'string') return !(x && y === '');
+        if (x && typeof x === 'object' && !Array.isArray(x)) return y === x || !['text', 'body', 'blurb', 'line', 'a', 'answer'].some((k) => typeof x[k] === 'string' && x[k] && y[k] === '');
+        return true;
+      }).map(([, y]) => y);
+    }
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x, k, path ? `${path}.${k}` : k)]));
+    return v;
+  };
+  return { section: walk(section), unverified: kept };
+}
+
+// House style code can apply safely: "#3 Hornets" -> "No. 3 Hornets" in prose
+// (not headlines/tickers). Stock phrases are counted, not rewritten.
+const PROSE_KEYS = /^(paragraphs|body|column|blurb|summary|text|dek)$/;
+const STOCK = ['statement win', 'make no mistake', 'at the end of the day', 'on the other side of the ball', 'firing on all cylinders', 'when the dust settled', 'the rest is history', 'a tale of two halves', 'left it all on the field', 'did what they had to do'];
+export function houseStyle(section) {
+  let fixes = 0;
+  const stock = [];
+  const walk = (v, key = '') => {
+    if (typeof v === 'string') {
+      for (const p of STOCK) if (v.toLowerCase().includes(p)) stock.push(p);
+      if (!PROSE_KEYS.test(key)) return v;
+      return v.replace(/(^|[^\w&])#(\d{1,2})\s+(?=[A-Z])/g, (m, pre, n) => { fixes++; return `${pre}No. ${n} `; });
+    }
+    if (Array.isArray(v)) return v.map((x) => walk(x, key));
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x, k)]));
+    return v;
+  };
+  return { section: walk(section), fixes, stock: [...new Set(stock)] };
 }

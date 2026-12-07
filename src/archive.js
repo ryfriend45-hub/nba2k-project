@@ -186,6 +186,9 @@ export async function openArchive(dir) {
         overtimes: r.overtimes, attendance: r.attendance, nationalTv: !!r.national_tv, teamStats: JSON.parse(r.team_stats ?? '{}'),
       }));
     },
+    /** A value from the meta table (e.g. the generation pipeline's last-edition bookkeeping), or null. */
+    getMeta(key) { return one('SELECT value FROM meta WHERE key = ?', [key])?.value ?? null; },
+    setMeta(key, value) { run('INSERT OR REPLACE INTO meta VALUES (?, ?)', [key, String(value)]); },
     async save() {
       await fs.mkdir(dir, { recursive: true });
       const tmp = file + '.tmp';

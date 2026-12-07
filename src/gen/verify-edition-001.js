@@ -2,7 +2,7 @@
 // real ./data archive. Exits non-zero if anything fails, so this can gate a
 // commit the same way the tests do.
 import { openArchive } from '../archive.js';
-import { verifyClaims } from './verify.js';
+import { verifyClaims } from './verify-claims.js';
 import { claimsByPiece } from './edition-001-claims.js';
 
 const archive = await openArchive('./data');

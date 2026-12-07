@@ -4,10 +4,15 @@
 //   node src/cli.js standings --data <folder>
 //   node src/cli.js game <game id> --data <folder>
 //   node src/cli.js next <team, e.g. PHI> --data <folder> [--n 5]
+//   node src/cli.js generate --data <folder> [--out <www/content folder>] [--ryan <answers.json>] [--force]
 import os from 'node:os';
 import path from 'node:path';
+import fs from 'node:fs/promises';
 import { syncLeague } from './sync.js';
 import { openArchive } from './archive.js';
+import { loadConfig } from './config.js';
+import { hasApiKey, summarizeUsage } from './gen/claude.js';
+import { prepareEdition, publishEdition } from './pipeline.js';
 
 const args = process.argv.slice(2);
 const cmd = args[0];
@@ -61,6 +66,38 @@ if (cmd === 'sync') {
       console.log(`  ${l.name.padEnd(24)} ${String(l.min).padStart(2)} min ${String(l.pts).padStart(2)} pts ${l.reb} reb ${l.ast} ast  ${l.fgm}-${l.fga} FG  ${l.tpm}-${l.tpa} 3P  ${l.ftm}-${l.fta} FT  ${l.pm > 0 ? '+' : ''}${l.pm}`);
   }
   a.close();
+} else if (cmd === 'generate') {
+  const config = loadConfig({});
+  if (!hasApiKey()) { console.error('No Anthropic API key set. Set COURTSIDE_API_KEY or ANTHROPIC_API_KEY, or "apiKey" in courtside.config.json.'); process.exit(1); }
+  const a = await openArchive(dataDir);
+  const season = a.one('SELECT season FROM syncs ORDER BY id DESC LIMIT 1')?.season;
+  if (!season) { console.error('Nothing synced yet - run `sync` first.'); process.exit(1); }
+  const team = config.team ?? 'CHA';
+  const asOfLast = args.includes('--force') ? null : a.getMeta('last_edition_asof');
+  const prep = prepareEdition({ archive: a, season, team, asOfLast });
+  if (!prep.ready) { console.log(`Not ready: ${prep.reason}.`); a.close(); process.exit(0); }
+  console.log(`Generating from ${prep.games.length} ${team} game(s), ${prep.dateRange[0]} through ${prep.dateRange[1]}...`);
+  const ryanFile = opt('ryan');
+  const ryanAnswers = ryanFile ? JSON.parse(await fs.readFile(ryanFile, 'utf8')) : [];
+  config.cacheDir = config.cacheDir ?? path.join(dataDir, 'gen-cache');
+  const { edition, usage, reports } = await publishEdition({ archive: a, season, games: prep.games, asOf: prep.asOf, config, ryanAnswers });
+  const num = Number(a.getMeta('last_edition_number') ?? 0) + 1;
+  edition.number = num;
+  edition.dateRange = prep.dateRange;
+  const outDir = opt('out') ?? path.join('www', 'content');
+  await fs.mkdir(outDir, { recursive: true });
+  const file = path.join(outDir, `edition-${String(num).padStart(3, '0')}.js`);
+  await fs.writeFile(file, `window.EDITION = ${JSON.stringify(edition, null, 2)};\n`);
+  a.setMeta('last_edition_asof', prep.asOf);
+  a.setMeta('last_edition_number', num);
+  await a.save();
+  const summary = summarizeUsage(usage, config.pricing);
+  console.log(`Wrote ${file}.`);
+  console.log(`Cost: $${summary.cost.toFixed(2)} (would have been $${summary.uncached.toFixed(2)} with no caching), ${summary.calls} call(s).`);
+  for (const [label, r] of Object.entries(reports)) {
+    if (r.flagged) console.log(`  ${label}: ${r.flagged} flagged, ${r.fixed} fixed, ${r.cut.length} cut, ${r.unverified.length} left unverified.`);
+  }
+  a.close();
 } else {
-  console.log('usage: node src/cli.js sync --exports <folder> --data <folder> [--team PHI] [--force] | standings | game <id>');
+  console.log('usage: node src/cli.js sync --exports <folder> --data <folder> [--team PHI] [--force] | standings | game <id> | generate [--out <folder>] [--ryan <file>] [--force]');
 }
