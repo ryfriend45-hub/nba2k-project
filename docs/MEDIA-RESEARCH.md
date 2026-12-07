@@ -9,6 +9,13 @@ rule); real coverage is studied for **format and style only**, as PressBox did.
 Nothing here is final (see section 6 for the owner's choices): names are placeholders for the owner to approve or rename,
 and the paper's name and the owner's team are still open.
 
+**Scope correction (December 2026, `HANDOFF.md` section 0):** not every feature
+proposed below is being built. In scope: a league-wide look around, the shows,
+featured articles, player stats, and awards. Out of scope: the Hall of Fame,
+recruiting/the draft (the draft-analyst specialist included), social media
+(*The Feed*), and a coach tab — the paper is player-focused. Sections below are
+left as the research record; read them with that correction in mind.
+
 ## 1. What PressBox has (CFB)
 
 | PressBox voice | Role | Writes |
@@ -21,9 +28,10 @@ and the paper's name and the owner's team are still open.
 | "Big Jim" Pruitt | rival-city radio host | needles the team all season |
 | Hal Brennan, Deb Castellano | AD, booster | the program's front office (CFB only) |
 
-Plus *The Feed* (social), *The Board* (recruiting podcast), the Hall of Fame panel and
-awards night, Rival Watch, and the press room. The machinery carries over: the cast's
-takes are logged and settled later as receipts, and every line passes the fact gate.
+Plus awards night, Rival Watch, and the press room (~~*The Feed*, *The Board*, the
+Hall of Fame panel~~ are out of scope — see the correction above). The machinery
+carries over: the cast's takes are logged and settled later as receipts, and every
+line passes the fact gate.
 
 ## 2. How the NBA is covered (formats, not people)
 
@@ -46,9 +54,9 @@ takes are logged and settled later as receipts, and every line passes the fact g
 - **Podcasts**: the long-form layer: film and strategy (an analyst and a former coach),
   the insider roundtable, the cap expert explaining what a trade does to a team's books.
 - **Specialists the NBA has that CFB didn't**: the **insider** (breaks trades and
-  signings), the **cap expert** (contracts, the tax, trade rules), the **draft analyst**
-  (big boards, mock drafts, the lottery). Money is in scope here (handoff, section 1),
-  so the cap expert has real work.
+  signings), the **cap expert** (contracts, the tax, trade rules). ~~The draft
+  analyst (big boards, mock drafts, the lottery)~~ is out of scope (recruiting/the
+  draft, handoff section 0).
 
 ## 3. Proposed newsroom
 
@@ -87,17 +95,19 @@ that guy. The owner's coach or a player can come on as a guest (PressBox's guest
 
 | Voice | What they'd do | Guardrail |
 |---|---|---|
-| **The insider** | "breaks" trades, signings and firings in the Feed, right after the data shows them; a trade-deadline big board built from contracts and standings | Never a rumor the data doesn't show. "Sources" theater only around real moves; anything else is labeled speculation from public facts (an expiring contract, a losing streak) |
+| **The insider** | "breaks" trades, signings and firings, right after the data shows them; a trade-deadline big board built from contracts and standings | Never a rumor the data doesn't show. "Sources" theater only around real moves; anything else is labeled speculation from public facts (an expiring contract, a losing streak) |
 | **The cap expert** | what a contract or trade does to the books: payroll, the tax, years left, options | Only the contract fields in the export; the league's cap and tax figures still to find |
-| **The draft analyst** | lottery odds, the big board and mock drafts from the draft-class export, draft night | Prospects in 2K's class are generated, but some carry real prospects' names: those follow the real-people rule |
 | **Local radio host** | the owner's city's sports talk: callers, overreaction, the mood of the fan base | Invented callers only |
 | **Rival-city radio host** | needles the owner's team all season (PressBox's Big Jim) | Rival chosen once the team is |
 
+~~The draft analyst (lottery odds, the big board, mock drafts, draft night)~~ is out
+of scope (recruiting/the draft, handoff section 0).
+
 ### Also carried over
 
-*The Feed* (fans, the cast, stat accounts, a highlights account), Rival Watch,
-storylines, receipts and promises, the Hall of Fame show and awards night, the season
-in review, and a **Finals edition** and **draft-lottery edition** (handoff, section 3).
+Rival Watch, storylines, receipts and promises, awards night, the season in review,
+and a **Finals edition** (handoff, section 3). ~~*The Feed*, the Hall of Fame show,
+and a draft-lottery edition~~ are out of scope (handoff section 0).
 
 ### Not carried over
 
@@ -134,9 +144,10 @@ NBA award history: no match, no shared surname). For the owner to approve or ren
 | National columnist | **Dorian Fairbanks** | Measured, a little old-school; trusts defense and the playoffs, distrusts November. Writes the column and **The Fairbanks 30** (power rankings) |
 | Analytics writer | **Nadia Brightwater** | Dry, exact, unbothered; the **MVP Ladder** and **Rookie Ladder**; the debate show's fact-checker |
 | Insider | **Wes Calloway** | Breaks every real move first ("Sources: ..."), only once the data shows it; the deadline big board |
-| Draft analyst | **Ingrid Solberg** | Scouted Europe for years; big board, mock drafts, lottery night |
+| ~~Draft analyst~~ | ~~**Ingrid Solberg**~~ | Out of scope (recruiting/the draft, handoff section 0) — not used. |
 
-The owner approved the shows and the national cast as proposed (December 2026).
+The owner approved the shows and the national cast as proposed (December 2026); the
+draft analyst was later cut from scope (see above) and isn't used.
 
 **The owner's player.** The owner is adding a created player of himself, and every voice
 gives him a focus: the beat writers track him nightly, Nadia puts him on a ladder only when

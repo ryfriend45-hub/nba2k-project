@@ -4,6 +4,26 @@ This is the starting brief for a **new project in a new repo**: PressBox's livin
 
 "CourtSide" is a placeholder. Ask the owner for the name.
 
+## 0. Scope correction (December 2026) - read this before anything below
+
+**Not every PressBox feature is being taken.** This supersedes any "take as-is"
+or "adapt" row below that names one of the dropped features - those rows are
+left in place as a record of what PressBox has, not as a build target.
+
+**In scope:** a league-wide look around (standings, power rankings, around-
+the-league notes), the shows (*The Rebuttal*, *The Night Shift*, *The Ten-
+Day*), featured articles (the front-page game story, the notebook, the
+column), player stats, and awards (MVP/ROY/DPOY/etc. ladders and the end-of-
+season awards).
+
+**Out of scope:** the Hall of Fame (panel, show, voting), recruiting and the
+draft (lottery, mock drafts, draft night, the draft-analyst specialist), social
+media (*The Feed*, stat accounts, a highlights account), and a coach tab or
+any GM/coach-facing tooling - the paper is **player-focused**, built around
+Ryan Friend as a player, not a front office. Trades and free agency as plain
+facts (a transaction happened) stay in scope if they come up; a dedicated
+trade-deadline/cap desk does not, absent a later decision to add one.
+
 ## 1. What the owner decided (December 2026)
 
 | Decision | Choice |
@@ -25,11 +45,11 @@ This is the starting brief for a **new project in a new repo**: PressBox's livin
 
 | Data (Step 0 result) | The MyNBA save is encrypted. Data comes from **Sigil 2K27** (Daex's free tool) reading the running game with EAC off: its player JSON and box-score CSVs. Daex gave permission to build a reader from Sigil. See `docs/DATA-SPIKE.md`. |
 
-| Newsroom (owner, December 2026) | Two beat writers on his team; a national columnist (power rankings); an analytics writer (MVP and Rookie ladders); an insider, a draft analyst, local and rival radio hosts; **three shows**: a morning debate show, a late-night studio show with former players, and a streaming guest show like Tanner Voss's. Research and the proposed names: `docs/MEDIA-RESEARCH.md`. |
+| Newsroom (owner, December 2026) | Two beat writers on his team; a national columnist (power rankings); an analytics writer (MVP and Rookie ladders); an insider, local and rival radio hosts; **three shows**: a morning debate show, a late-night studio show with former players, and a streaming guest show like Tanner Voss's. Research and the proposed names: `docs/MEDIA-RESEARCH.md`. (The draft analyst named there was later cut from scope — section 0.) |
 
 | Owner's player (December 2026) | The owner is adding **a created player of himself**, and the paper gives him a special focus: his own tracker (line, season averages, minutes, role, milestones), a running storyline across the papers, and a place on every show and ladder his numbers earn. He is quoted only from words the owner gives him (his answers in a presser or a show interview), never invented quotes, and nothing about the owner's real life. He is **Ryan Friend**, drafted by the **Charlotte Hornets**, the franchise the owner runs. Found in the export by name once he exists. |
 
-| National cast (December 2026) | **Approved** as proposed in `docs/MEDIA-RESEARCH.md` section 6: Dorian Fairbanks, Nadia Brightwater, Wes Calloway, Ingrid Solberg; *The Rebuttal*, *The Night Shift*, *The Ten-Day*. |
+| National cast (December 2026) | **Approved** as proposed in `docs/MEDIA-RESEARCH.md` section 6: Dorian Fairbanks, Nadia Brightwater, Wes Calloway; *The Rebuttal*, *The Night Shift*, *The Ten-Day*. (Ingrid Solberg, the draft analyst, was later cut from scope — section 0.) |
 
 | Rival rookie (owner, December 2026) | **Kingston Flemings**, Atlanta Hawks (real player, player_id 10612, round 1 pick 8, 2026 draft, PG/SG) — a rookie rival storyline alongside Ryan Friend, already in the save. Settles the rival team as **Atlanta (ATL)**. |
 
@@ -65,8 +85,8 @@ Paths are PressBox's (`src/...`).
 | Writing standard | `gen/style.js`, `gen/craft.js` | The owner's style rules and the length bands. Rewrite the craft guides for basketball (game story, column, feature, preview). |
 | Press room | `gen/pressroom.js`, interview UI in `web/index.html` | Three ready-made answers in different tones, or his own words, or decline. Postgame mandatory, weekly optional. Key questions that put something on the record. |
 | Room and meetings | `gen/room.js`, `gen/scenes.js`, `gen/sitdown.js` | Locker-room temperature, team meetings, one-on-ones. |
-| Hall of Fame and shows | `gen/halloffame.js`, `gen/hallshow.js` | Players, coaches, teams; a voting panel. The scoring weights change (MVP, All-NBA, rings, Finals MVP). |
-| Paper UI | `web/index.html` | Masthead, scoreboard strip, Home, Wire, Feed, Storylines, Season, Rivals, Hall, Lore, Coach tab, paper picker. Restyle and relabel. |
+| ~~Hall of Fame and shows~~ | ~~`gen/halloffame.js`, `gen/hallshow.js`~~ | **Out of scope (section 0).** |
+| Paper UI | `web/index.html` | Masthead, scoreboard strip, Home, Wire, Storylines, Lore, paper picker. No Feed, Hall, or Coach tab (section 0). Restyle and relabel. |
 | Build stamp, installer | `.github/workflows/windows-app.yml`, `src/build.js` | One installer link that rebuilds on every push; Settings shows the build so the owner knows which one he has. |
 
 ### Adapt (the idea carries, the sport changes it)
@@ -79,11 +99,11 @@ Paths are PressBox's (`src/...`).
 | Playoff predictor (`predict/playoff.js`) | Seed and series odds: best-of-seven series, the play-in, home court. |
 | Bye weeks, conference title games | All-Star break, the trade deadline, the play-in, rounds of the playoffs, the Finals. |
 | Rivalries (named, from the save) | Division and conference rivals, playoff-series history (who knocked whom out), the owner's own picks. |
-| Recruiting desk | **The draft**: lottery odds, the lottery, mock drafts, prospects (invented in 2K draft classes: fuller voices allowed), draft night. |
-| Transfer portal, coaching carousel | **Trades, free agency, contracts, the cap and the tax.** The deadline is a recurring story arc. |
+| ~~Recruiting desk~~ | ~~The draft: lottery odds, mock drafts, draft night.~~ **Out of scope (section 0).** |
+| Transfer portal, coaching carousel | **Trades and free agency as plain facts**, when they come up. No dedicated cap/tax desk unless the owner later asks for one (section 0). |
 | Two-way players, former players tracker | Traded-away players (the "former players" tracker becomes "the ones we traded"), revenge games. |
 | Heisman and award races | MVP, ROY, DPOY, Sixth Man, MIP, Coach of the Year, All-NBA, All-Defense, All-Star selections. |
-| Season in Review, Championship edition | Same, plus a Finals edition and a draft-lottery edition. |
+| Season in Review, Championship edition | Same, plus a Finals edition. ~~A draft-lottery edition~~ is out of scope (section 0). |
 | Coaching change (`gen/coachchange.js`) | Firing and hiring a coach, or the owner taking over another franchise. Tenures by season carry over as written. |
 
 ### Leave behind (CFB only)
@@ -112,7 +132,7 @@ Deliverable: `docs/DATA-SPIKE.md` and a tiny reader that prints one game's box s
 3. **The cast and the shows:** the beat writer, the columnist's power rankings, the debate show, the radio show, the social feed. The invented cast from the owner.
 4. **Storylines and memory:** the ledger, receipts, promises, lore.
 5. **The season's shape:** standings race and seeds, the trade deadline, the All-Star break, awards races, the play-in and playoff series coverage, the Finals edition, the season in review.
-6. **The offseason:** lottery, draft, free agency, trades, the Hall of Fame, next season's storylines.
+6. **The offseason:** free agency and trades as facts, next season's storylines. ~~Lottery, draft, the Hall of Fame~~ are out of scope (section 0).
 
 ## 6. Lessons from PressBox (each one cost a bug)
 

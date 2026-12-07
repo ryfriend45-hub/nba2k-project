@@ -77,6 +77,13 @@ these categories must trace to an archived fact or it's cut:
 
 ## 6. Structure carried from PressBox
 
-Masthead, scoreboard strip, and tabs: Home, Wire, Feed, Storylines, Season, Rivals,
-Hall, Lore, Coach tab, paper picker (handoff, section 3) — restyled for *The Box
-Score*, not rebuilt from scratch.
+Masthead, scoreboard strip, and tabs: Home, Wire, Storylines, Lore, paper picker
+(handoff, section 3) — restyled for *The Box Score*, not rebuilt from scratch.
+
+## 7. Scope (revised December 2026, handoff section 0)
+
+Not every PressBox feature is in scope. In: a league-wide look around (standings,
+power rankings), the shows, featured articles (game story/notebook/column), player
+stats, and awards (MVP/ROY/etc. ladders and end-of-season awards). Out: the Hall of
+Fame, recruiting/the draft, social media (*The Feed*), and a coach tab — the paper
+is player-focused, built around Ryan Friend, not a front office.
