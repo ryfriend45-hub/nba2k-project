@@ -26,10 +26,10 @@
     OKC: ['#007AC1', '#EF3B24'], PHX: ['#1D1160', '#E56020'], POR: ['#E03A3E', '#FFFFFF'],
     SAC: ['#5A2D81', '#63727A'], SA: ['#C4CED4', '#000000'], UTA: ['#002B5C', '#F9A01B'],
   };
-  function teamChip(abbrev) {
+  function teamChip(abbrev, size = '') {
     const [bg, fg] = TEAM_COLORS[abbrev] ?? [];
     const style = bg ? ` style="--c1:${bg};--c2:${fg}"` : '';
-    return `<span class="chip"${style}>${abbrev}</span>`;
+    return `<span class="chip ${size}"${style}>${abbrev}</span>`;
   }
 
   // The paper's named staff (src/gen/desks.js task text) - a fixed color per
@@ -106,42 +106,240 @@
   // The lead story's matchup box (src/pipeline.js matchupContext): every
   // number here is read straight from the archive, never generated, so it's
   // safe to show even though it isn't fact-gated prose.
+  // The lead story's score band - PressBox's actual .hero-band/.scoreline/
+  // .sl-* component (reference RENDER.home's scorelineBand helper), reskinned
+  // with real NBA records/streaks in place of its CFB fields.
   function renderMatchup(m) {
     if (!m) return null;
     const awayWon = m.away.pts > m.home.pts;
-    const box = el('div', 'panel matchup');
     const otLabel = m.overtimes > 1 ? ` ${m.overtimes}OT` : m.overtimes === 1 ? ' OT' : '';
-    const score = el('div', 'matchup-score');
+    const box = el('div', 'hero-band');
+    box.appendChild(el('div', 'kicker', 'FINAL' + otLabel));
+    const score = el('div', 'scoreline');
     score.innerHTML = `
-      <div class="matchup-team${awayWon ? ' w' : ''}">${teamChip(m.away.abbr)}<b>${m.away.name}</b></div>
-      <div class="matchup-final"><div class="pts">${m.away.pts}&ndash;${m.home.pts}</div><div class="label">FINAL${otLabel}</div></div>
-      <div class="matchup-team home${!awayWon ? ' w' : ''}">${teamChip(m.home.abbr)}<b>${m.home.name}</b></div>`;
+      <div class="sl-team">${teamChip(m.away.abbr, 'lg')}<div><div class="sl-name">${m.away.name}</div><div class="sl-sub">${m.away.record ?? ''}${m.away.streak ? ` &middot; ${m.away.streak}` : ''}</div></div></div>
+      <div class="sl-mid"><div class="sl-score"><span${awayWon ? '' : ' class="lose"'}>${m.away.pts}</span><span class="label">&ndash;</span><span${!awayWon ? '' : ' class="lose"'}>${m.home.pts}</span></div></div>
+      <div class="sl-team right">${teamChip(m.home.abbr, 'lg')}<div><div class="sl-name">${m.home.name}</div><div class="sl-sub">${m.home.record ?? ''}${m.home.streak ? ` &middot; ${m.home.streak}` : ''}</div></div></div>`;
     box.appendChild(score);
     const grid = el('div', 'stat-grid');
     const stat = (label, value) => { const b = el('div', 'stat-box'); b.appendChild(el('div', 'label', label)); b.appendChild(el('div', 'value', value)); grid.appendChild(b); };
-    if (m.away.record) stat(`${m.away.abbr} RECORD`, m.away.record + (m.away.streak ? `, streak ${m.away.streak}` : ''));
-    if (m.home.record) stat(`${m.home.abbr} RECORD`, m.home.record + (m.home.streak ? `, streak ${m.home.streak}` : ''));
     if (m.seriesThisSeason) stat('SERIES THIS SEASON', `${m.away.abbr} ${m.seriesThisSeason.away}-${m.seriesThisSeason.home} ${m.home.abbr}`);
     if (m.lastMeeting) stat('LAST MEETING', `${m.lastMeeting.date}: ${m.lastMeeting.awayAbbr} ${m.lastMeeting.awayPts}-${m.lastMeeting.homePts} ${m.lastMeeting.homeAbbr}`);
     if (grid.children.length) box.appendChild(grid);
     return box;
   }
 
+  // The lead story's full hero card - PressBox's RENDER.home composition:
+  // `<div class="hero">${scorelineBand}<div class="hero-body">${body}</div></div>`
+  // - the scoreline band and the lead story share ONE card (one border, one
+  // background), not two separate stacked panels.
+  function renderHero(m, lead) {
+    const hero = el('div', 'hero');
+    const band = renderMatchup(m);
+    if (band) hero.appendChild(band);
+    const body = el('div', 'hero-body');
+    if (lead) {
+      body.appendChild(el('div', 'kicker', lead.kicker));
+      body.appendChild(el('h1', 'hed', lead.headline));
+      if (lead.dek) body.appendChild(el('p', 'dek', lead.dek));
+      body.appendChild(el('div', 'byline', 'By ' + lead.byline));
+      const story = el('div', 'story');
+      for (const p of lead.body) story.appendChild(el('p', null, p));
+      body.appendChild(story);
+    }
+    hero.appendChild(body);
+    return hero;
+  }
+
+  // The hero game's line score and stars of the game - PressBox's RENDER.home
+  // "flow" section (lineScore()/gameLeaders()): real per-quarter box score
+  // and real per-player lines, no model call, nothing to fact-check.
+  function renderLineScoreAndStars(detail) {
+    if (!detail) return null;
+    const panel = el('div', 'panel');
+    const grid = el('div', 'grid row2');
+
+    const left = el('div');
+    left.appendChild(el('div', 'panel-hd', 'Line score'));
+    const n = Math.max(detail.away.quarters.length, detail.home.quarters.length);
+    const hdr = Array.from({ length: n }, (_, i) => `<th>${i < 4 ? i + 1 : 'OT'}</th>`).join('');
+    const row = (side) => {
+      const d = detail[side], total = d.quarters.reduce((a, b) => a + b, 0);
+      return `<tr><td><span class="tn">${teamChip(d.abbr)}${d.abbr}</span></td>${d.quarters.map((x) => `<td>${x}</td>`).join('')}<td class="b">${total}</td></tr>`;
+    };
+    const table = el('table', 't');
+    table.innerHTML = `<thead><tr><th></th>${hdr}<th>T</th></tr></thead><tbody>${row('away')}${row('home')}</tbody>`;
+    left.appendChild(table);
+    grid.appendChild(left);
+
+    if (detail.stars.length) {
+      const right = el('div');
+      for (const s of detail.stars) {
+        right.appendChild(el('div', 'leader', `${teamChip(s.team)}<div class="who"><b>${s.name}</b><span>${s.team}</span></div><div class="v num">${s.pts}<small>${s.reb} reb &middot; ${s.ast} ast</small></div>`));
+      }
+      grid.appendChild(right);
+    }
+    panel.appendChild(grid);
+    return panel;
+  }
+
+  // The Hornets' own row in the standings - used by Home's left rail
+  // (src/pipeline.js edition.standings, from src/ingest/sigil.js standings()).
+  function myStandingsRow() {
+    return Object.values(E.standings ?? {}).flat().find((x) => x.abbr === 'CHA') ?? null;
+  }
+
+  // Home's left-rail team-identity card - PressBox's programCard(), with its
+  // CFB-only "Conference record"/"AP rank" cells swapped for real NBA ones
+  // (games back, last 10) since neither of PressBox's has an NBA equivalent.
+  function renderProgramCard() {
+    const panel = el('div', 'panel');
+    const row = myStandingsRow();
+    panel.appendChild(el('div', 'team-banner', `${teamChip('CHA', 'xl')}<div><div class="tb-name">Charlotte Hornets</div></div>`));
+    if (row) {
+      const grid = el('div', 'stat-grid');
+      const stat = (label, value) => { const b = el('div', 'stat-box'); b.appendChild(el('div', 'label', label)); b.appendChild(el('div', 'value', value)); grid.appendChild(b); };
+      stat('RECORD', `${row.w}-${row.l}`);
+      stat('GAMES BACK', row.gb === 0 ? '&mdash;' : row.gb.toFixed(1));
+      stat('STREAK', row.streak);
+      stat('LAST 10', row.last10);
+      panel.appendChild(grid);
+    } else {
+      panel.appendChild(el('p', 'note', 'Standings appear once games are archived.'));
+    }
+    return panel;
+  }
+
+  // Home's left-rail "next up" card - PressBox's nextCard() (src/pipeline.js
+  // nextGameContext: the next scheduled game plus this season's head-to-head).
+  function renderNextCard() {
+    const panel = el('div', 'panel');
+    panel.appendChild(el('h2', null, 'Up next'));
+    const n = E.nextGame;
+    if (!n) { panel.appendChild(el('p', 'note', 'No scheduled game found.')); return panel; }
+    panel.appendChild(el('div', 'team-banner', `${teamChip(n.opponent, 'lg')}<div><div class="tb-name">${n.home ? 'vs' : 'at'} ${n.opponentName}</div><div class="muted" style="font-size:13px">${n.date}${n.tentative ? ' (tentative)' : ''}</div></div>`));
+    if (n.seriesThisSeason) panel.appendChild(el('p', 'note', `Series this season: CHA ${n.seriesThisSeason.team}-${n.seriesThisSeason.opponent} ${n.opponent}.`));
+    if (n.lastMeeting) panel.appendChild(el('p', 'note', `Last meeting ${n.lastMeeting.date}: ${n.lastMeeting.awayAbbr} ${n.lastMeeting.awayPts}-${n.lastMeeting.homePts} ${n.lastMeeting.homeAbbr}.`));
+    return panel;
+  }
+
+  // Home's left-rail power-rankings snippet - PressBox's top25Card().
+  function renderTop10Card() {
+    const panel = el('div', 'panel');
+    panel.appendChild(el('h2', null, 'The Fairbanks 30 <span class="label">Top 10</span>'));
+    const rows = (E.fairbanks30?.teams ?? []).slice(0, 10)
+      .map((t) => `<tr><td class="muted num">${t.rank}</td><td><span class="tn">${t.abbr ? teamChip(t.abbr) : ''}${t.team}</span></td><td class="num">${t.record}</td></tr>`).join('');
+    const table = el('table', 't');
+    table.innerHTML = `<tbody>${rows}</tbody>`;
+    panel.appendChild(table);
+    return panel;
+  }
+
+  // Conference standings - PressBox's standingsCard() (Home's right rail;
+  // limit=null for the full table on a future League tab).
+  function renderStandingsCard(limit = 8) {
+    const panel = el('div', 'panel');
+    panel.appendChild(el('h2', null, 'Standings'));
+    const confTable = E.standings ?? {};
+    const confs = Object.keys(confTable).sort((a, b) => (a === 'East' ? -1 : b === 'East' ? 1 : a.localeCompare(b)));
+    if (!confs.length) { panel.appendChild(el('p', 'note', 'Standings appear once games are archived.')); return panel; }
+    for (const conf of confs) {
+      panel.appendChild(el('div', 'panel-hd', conf));
+      const rows = (limit ? confTable[conf].slice(0, limit) : confTable[conf])
+        .map((t, i) => `<tr class="${t.abbr === 'CHA' ? 'me' : ''}"><td class="muted num">${i + 1}</td><td><span class="tn">${teamChip(t.abbr)}${t.name}</span></td><td class="num b">${t.w}-${t.l}</td></tr>`).join('');
+      const table = el('table', 't');
+      table.innerHTML = `<tbody>${rows}</tbody>`;
+      panel.appendChild(table);
+    }
+    return panel;
+  }
+
+  // One stat-leader card - PressBox's leadersHtml()'s card(), reskinned for
+  // our own category set (src/pipeline.js leagueLeaders: no NBA equivalent to
+  // PressBox's passing/rushing/receiving leaders).
+  function renderLeaderCard(key) {
+    const c = E.leaders?.[key];
+    if (!c?.leaders?.length) return null;
+    const [top, ...rest] = c.leaders;
+    const card = el('div', 'ldr');
+    card.appendChild(el('div', 'ldr-hd', `<h3>${c.label}</h3>`));
+    card.appendChild(el('div', 'ldr-top', `${teamChip(top.team, 'lg')}<div class="ldr-name"><b>${top.name}</b><span>${top.team}</span></div><div class="ldr-val"><b class="num">${top.value}</b></div>`));
+    if (rest.length) {
+      const list = el('ol', 'ldr-list');
+      for (const [i, r] of rest.entries()) list.appendChild(el('li', null, `<span class="n">${i + 2}</span><b>${r.name}</b><span class="muted">${r.team}</span><em>${r.value}</em>`));
+      card.appendChild(list);
+    }
+    return card;
+  }
+  function renderLeaderRow(keys, cls) {
+    const row = el('div', cls);
+    for (const key of keys) { const card = renderLeaderCard(key); if (card) row.appendChild(card); }
+    return row.children.length ? row : null;
+  }
+
+  // Switches to a tab by its nav label - used by Home's right-rail teasers,
+  // which jump to the full tab the way PressBox's own data-go links do.
+  function jumpToTab(label) {
+    const btn = [...$('nav.tabs').querySelectorAll('button')].find((b) => b.textContent === label);
+    btn?.onclick?.();
+  }
+
+  // Home's right-rail "Top headlines" teaser - PressBox's headlines panel.
+  function renderHeadlinesTeaser() {
+    const items = [];
+    if (E.frontPage?.lead) items.push({ tag: E.frontPage.lead.kicker, headline: E.frontPage.lead.headline });
+    if (E.frontPage?.routine) items.push({ tag: E.frontPage.routine.kicker, headline: E.frontPage.routine.headline });
+    if (E.column) items.push({ tag: 'COLUMN', headline: E.column.headline });
+    if (!items.length) return null;
+    const panel = el('div', 'panel');
+    panel.appendChild(el('h2', null, 'Top headlines'));
+    const ul = el('ul', 'heads');
+    for (const it of items) ul.appendChild(el('li', null, `<small>${it.tag}</small>${it.headline}`));
+    panel.appendChild(ul);
+    return panel;
+  }
+
+  // Home's right-rail "Storylines" teaser - PressBox's storylines panel.
+  function renderStorylinesTeaser() {
+    const s = E.storylines?.friendVsFlemings;
+    if (!s) return null;
+    const panel = el('div', 'panel');
+    const hd = el('h2', null, 'Storylines <span class="label">All &rarr;</span>');
+    hd.style.cursor = 'pointer';
+    hd.onclick = () => jumpToTab('Storylines');
+    panel.appendChild(hd);
+    const ul = el('ul', 'heads');
+    const li = el('li', null, `<small>Open</small>${s.title}`);
+    li.onclick = () => jumpToTab('Storylines');
+    ul.appendChild(li);
+    panel.appendChild(ul);
+    return panel;
+  }
+
   function renderHome() {
     const root = el('div');
     if (isDemo) root.appendChild(el('div', 'demo-badge', 'Sample edition — set your export folder in Settings for the real paper'));
     root.appendChild(el('div', 'cadence-note', E.cadenceNote ?? CADENCE_NOTE));
-    const matchup = renderMatchup(E.frontPage.matchup);
-    if (matchup) root.appendChild(matchup);
-    if (E.frontPage.lead) root.appendChild(renderStory(E.frontPage.lead, 'lead'));
-    if (E.frontPage.routine) root.appendChild(renderStory(E.frontPage.routine));
+
+    const grid = el('div', 'grid home');
+    const left = el('div', 'rail left');
+    left.appendChild(renderProgramCard());
+    left.appendChild(renderNextCard());
+    left.appendChild(renderTop10Card());
+    grid.appendChild(left);
+
+    const center = el('div');
+    center.appendChild(renderHero(E.frontPage.matchup, E.frontPage.lead));
+    const detail = renderLineScoreAndStars(E.frontPage.heroDetail);
+    if (detail) center.appendChild(detail);
+    if (E.frontPage.routine) center.appendChild(renderStory(E.frontPage.routine));
 
     const nb = el('div', 'panel');
     nb.appendChild(el('h2', null, 'Notebook <span class="label">' + E.notebook.byline + '</span>'));
     const nbStory = el('div', 'story');
     for (const p of E.notebook.body) nbStory.appendChild(el('p', null, p));
     nb.appendChild(nbStory);
-    root.appendChild(nb);
+    center.appendChild(nb);
 
     const col = el('div', 'panel');
     col.appendChild(el('h2', null, 'Column <span class="label">' + E.column.byline + '</span>'));
@@ -149,7 +347,20 @@
     const colStory = el('div', 'story');
     for (const p of E.column.body) colStory.appendChild(el('p', null, p));
     col.appendChild(colStory);
-    root.appendChild(col);
+    center.appendChild(col);
+    grid.appendChild(center);
+
+    const right = el('div', 'rail');
+    const headlines = renderHeadlinesTeaser();
+    if (headlines) right.appendChild(headlines);
+    const storyTeaser = renderStorylinesTeaser();
+    if (storyTeaser) right.appendChild(storyTeaser);
+    right.appendChild(renderStandingsCard(8));
+    grid.appendChild(right);
+    root.appendChild(grid);
+
+    const bottom = renderLeaderRow(['pts', 'reb', 'ast', 'stl'], 'grid row4');
+    if (bottom) root.appendChild(bottom);
     return root;
   }
 
@@ -444,28 +655,49 @@
   // The persistent writer rail (right side on wide screens): every named
   // staffer with a byline or cast credit in this edition, deduped, in a fixed
   // order so the same face doesn't jump around between editions.
+  // The persistent writer rail (right side on wide screens) - PressBox's real
+  // staffRailHtml(): a fixed set of named people, each one click from their
+  // section (reference .staff-rail: right:14px, vertically centered, shown
+  // only at min-width:1100px). PressBox's own roles are CFB-specific (OC/DC/
+  // AD/Booster/Locker/Press); ours are this edition's actual named desks.
   function collectWriters() {
-    const names = new Set();
+    const found = new Map(); // name -> { role, tab }
     // cast strings carry a role in parens for one name, e.g. "Dana Whitlock
     // (moderator), Rodney Albrecht, ..." - strip it before matching.
-    const add = (s) => { if (!s) return; for (const n of String(s).split(',')) { const t = n.trim().replace(/\s*\([^)]*\)\s*$/, ''); if (t) names.add(t); } };
-    add(E.frontPage?.lead?.byline); add(E.frontPage?.routine?.byline);
-    add(E.notebook?.byline); add(E.column?.byline); add(E.fairbanks30?.byline);
-    add(E.awards?.mvpLadder?.byline); add(E.awards?.rookieLadder?.byline);
-    add(E.shows?.rebuttal?.cast); add(E.shows?.nightShift?.cast); add(E.shows?.tenDay?.host);
-    return Object.keys(WRITERS).filter((n) => names.has(n));
+    const add = (s, role, tab) => {
+      if (!s) return;
+      for (const n of String(s).split(',')) {
+        const t = n.trim().replace(/\s*\([^)]*\)\s*$/, '');
+        if (t && WRITERS[t] && !found.has(t)) found.set(t, { role, tab });
+      }
+    };
+    add(E.frontPage?.lead?.byline, 'Beat', 'Home');
+    add(E.frontPage?.routine?.byline, 'Beat', 'Home');
+    add(E.notebook?.byline, 'Notebook', 'Home');
+    add(E.column?.byline, 'Column', 'Home');
+    add(E.fairbanks30?.byline, 'Rankings', 'Rankings');
+    add(E.awards?.mvpLadder?.byline, 'MVP Ladder', 'Awards');
+    add(E.awards?.rookieLadder?.byline, 'Rookie Ladder', 'Awards');
+    add(E.shows?.rebuttal?.cast, 'The Rebuttal', 'Shows');
+    add(E.shows?.nightShift?.cast, 'Night Shift', 'Shows');
+    add(E.shows?.tenDay?.host, '10-Day', 'Shows');
+    return Object.keys(WRITERS).filter((n) => found.has(n)).map((n) => ({ name: n, ...found.get(n) }));
   }
   function renderWriterRail() {
     const rail = $('#writerRail');
     if (!rail) return;
     rail.innerHTML = '';
-    const names = collectWriters();
-    if (!names.length) { rail.style.display = 'none'; return; }
+    const writers = collectWriters();
+    if (!writers.length) { rail.style.display = 'none'; return; }
     rail.style.display = '';
-    for (const name of names) {
-      const dot = avatarEl(name, 'rail-dot');
-      dot.title = name;
-      rail.appendChild(dot);
+    for (const w of writers) {
+      const btn = el('button', 'rail-item');
+      btn.setAttribute('type', 'button');
+      btn.title = `${w.name}, ${w.role}`;
+      btn.appendChild(avatarEl(w.name, 'rail-dot'));
+      btn.appendChild(el('small', null, w.role));
+      btn.onclick = () => jumpToTab(w.tab);
+      rail.appendChild(btn);
     }
   }
 

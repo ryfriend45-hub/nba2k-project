@@ -5,7 +5,7 @@ import path from 'node:path';
 import { syncLeague } from '../src/sync.js';
 import { openArchive } from '../src/archive.js';
 import { setClientForTests } from '../src/gen/claude.js';
-import { prepareEdition, publishEdition, applyFixes, gateSection, matchupContext } from '../src/pipeline.js';
+import { prepareEdition, publishEdition, applyFixes, gateSection, matchupContext, nextGameContext, leagueLeaders, heroGameDetail } from '../src/pipeline.js';
 import { buildIndex } from '../src/gen/verify.js';
 import { tmpDir, writeFourGameExport, fakeGenerator } from './helpers.js';
 
@@ -63,6 +63,50 @@ test('matchupContext: an unknown game id returns null instead of throwing', asyn
   const a = await archiveFourGames();
   assert.equal(matchupContext(a, '2026-27', 'nope', '2026-10-20'), null);
   a.close();
+});
+
+test('nextGameContext: no schedule table seeded means no next game, not a throw', async () => {
+  const a = await archiveFourGames();
+  assert.equal(nextGameContext(a, '2026-27', 'AAA', '2026-10-26'), null);
+  a.close();
+});
+
+test('leagueLeaders: only players with enough games qualify, ranked by season average', async () => {
+  const a = await archiveFourGames();
+  const leaders = leagueLeaders(a, '2026-27', '2026-10-26');
+  assert.equal(leaders.pts.label, 'Points');
+  // Ann Invented played all 4 games (8+11+20+25)/4 = 16; everyone else has < 3 games and is excluded.
+  assert.deepEqual(leaders.pts.leaders, [{ name: 'Ann Invented', team: 'AAA', value: 16 }]);
+  assert.equal(leaders.reb.leaders[0].name, 'Ann Invented');
+  a.close();
+});
+
+test('heroGameDetail: line score by quarter and stars of the game ranked by box-score weight', async () => {
+  const a = await archiveFourGames();
+  const raw = a.all('SELECT * FROM games WHERE game_id = ?', ['G3'])[0];
+  const lines = a.all('SELECT * FROM player_game_lines WHERE game_id = ?', ['G3']);
+  const detail = heroGameDetail(raw, lines);
+  assert.deepEqual(detail.away, { abbr: 'AAA', quarters: [25, 25, 25, 25], ot: false });
+  assert.deepEqual(detail.home, { abbr: 'CCC', quarters: [24, 24, 24, 23], ot: false });
+  // Ann Invented: 20+5*1.2+6*1.5+2*2+0*2-2=37; Dee Charming: 18+10*1.2+2*1.5+0*2+1*2-3=32.
+  assert.equal(detail.stars[0].name, 'Ann Invented');
+  assert.equal(detail.stars[0].pts, 20);
+  assert.equal(detail.stars[1].name, 'Dee Charming');
+  a.close();
+});
+
+test('heroGameDetail: an overtime game appends the OT points onto the quarters, not just a flag', async () => {
+  const a = await archiveFourGames();
+  const raw = a.all('SELECT * FROM games WHERE game_id = ?', ['G2'])[0];
+  const lines = a.all('SELECT * FROM player_game_lines WHERE game_id = ?', ['G2']);
+  const detail = heroGameDetail(raw, lines);
+  assert.deepEqual(detail.away, { abbr: 'BBB', quarters: [2, 2, 2, 2, 1], ot: true });
+  assert.deepEqual(detail.home, { abbr: 'AAA', quarters: [2, 2, 2, 2, 3], ot: true });
+  a.close();
+});
+
+test('heroGameDetail: no game means no detail, not a throw', () => {
+  assert.equal(heroGameDetail(null, []), null);
 });
 
 test('applyFixes: replaces a flagged claim with the copy desk\'s correction, and skips dismissed issues', () => {
@@ -125,6 +169,9 @@ test('publishEdition: the whole pipeline runs end to end against a mocked model'
   assert.ok(edition.frontPage.routine);
   assert.ok(edition.frontPage.matchup);
   assert.equal(edition.frontPage.matchup.away.abbr, 'AAA');
+  assert.ok(edition.frontPage.heroDetail);
+  assert.ok(Array.isArray(edition.frontPage.heroDetail.away.quarters) && edition.frontPage.heroDetail.away.quarters.length > 0);
+  assert.ok(edition.frontPage.heroDetail.stars.length > 0);
   assert.ok(edition.notebook);
   assert.ok(edition.column);
   assert.equal(edition.fairbanks30.teams.length, 30);
@@ -136,6 +183,12 @@ test('publishEdition: the whole pipeline runs end to end against a mocked model'
   assert.equal(edition.shows.ryanSegment.qas.length, 6);
   assert.equal(edition.awards, undefined); // edition 1: no ladders yet
   assert.equal(edition.playerTracker, null); // default focusPlayer 'Ryan Friend' has no games in this fixture
+  assert.ok(edition.standings.League.length >= 2); // no CONFERENCE entry for AAA/BBB/CCC, so they land in 'League'
+  // syncLeague auto-seeds the real 2026-27 schedule (seeds/schedule-2026-27.json),
+  // so the default team 'CHA' always has a real next game, independent of the fixture.
+  assert.equal(edition.nextGame.team, 'CHA');
+  assert.ok(edition.nextGame.opponent);
+  assert.equal(edition.leaders.pts.leaders[0].name, 'Ann Invented');
   assert.ok(usage.length > 0);
   // Placeholder text has no real numbers in it, so nothing should have been flagged.
   for (const r of Object.values(reports)) assert.equal(r.flagged, 0, JSON.stringify(r));

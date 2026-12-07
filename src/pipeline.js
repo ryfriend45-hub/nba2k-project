@@ -140,6 +140,81 @@ export function matchupContext(archive, season, gameId, asOf) {
   };
 }
 
+// The next scheduled game for a team, with the same season-series shape as
+// matchupContext (seriesThisSeason + lastMeeting) - fuels Home's "Next up"
+// card (ported from PressBox's nextCard(), reference src/pipeline.js).
+export function nextGameContext(archive, season, team, asOf) {
+  const rows = archive.upcoming(season, team, asOf, 1);
+  if (!rows.length) return null;
+  const row = rows[0];
+  const opp = row.away === team ? row.home : row.away;
+  const seasonGames = archive.seasonGames(season).filter((g) => g.date <= asOf);
+  const meetings = seasonGames.filter((g) => (g.away.abbr === team && g.home.abbr === opp) || (g.away.abbr === opp && g.home.abbr === team));
+  let mine = 0, theirs = 0;
+  for (const g of meetings) {
+    const winner = g.home.pts > g.away.pts ? g.home.abbr : g.away.abbr;
+    if (winner === team) mine++; else theirs++;
+  }
+  const last = meetings.at(-1);
+  return {
+    date: row.date, team, opponent: opp, opponentName: row.away === team ? row.home_name : row.away_name,
+    home: row.home === team, tentative: !!row.tentative,
+    seriesThisSeason: meetings.length ? { team: mine, opponent: theirs } : null,
+    lastMeeting: last ? { date: last.date, awayAbbr: last.away.abbr, awayPts: last.away.pts, homeAbbr: last.home.abbr, homePts: last.home.pts } : null,
+  };
+}
+
+// League-wide season stat leaders (points/rebounds/assists/steals/blocks per
+// game, min games played) - pure arithmetic over player_game_lines, like
+// playerTracker: no desk, no model call, nothing for the fact gate to touch.
+// Basketball has no equivalent to PressBox's passing/rushing/receiving
+// leaders tab, so this is our own category set, not a port of its numbers.
+const LEADER_CATEGORIES = [['pts', 'Points'], ['reb', 'Rebounds'], ['ast', 'Assists'], ['stl', 'Steals'], ['blk', 'Blocks']];
+export function leagueLeaders(archive, season, asOf, { minGames = 3, top = 5 } = {}) {
+  const gameIds = archive.seasonGames(season).filter((g) => g.date <= asOf).map((g) => g.id);
+  const out = {};
+  if (!gameIds.length) return out;
+  const lines = archive.all(`SELECT * FROM player_game_lines WHERE game_id IN (${gameIds.map(() => '?').join(',')})`, gameIds);
+  const byPlayer = Map.groupBy(lines, (l) => l.name);
+  const rows = [...byPlayer.entries()].map(([name, ls]) => {
+    const gp = ls.length;
+    const avg = (k) => ls.reduce((a, l) => a + (l[k] ?? 0), 0) / gp;
+    return { name, team: ls.at(-1).team, gp, pts: avg('pts'), reb: avg('reb'), ast: avg('ast'), stl: avg('stl'), blk: avg('blk') };
+  }).filter((r) => r.gp >= minGames);
+  for (const [key, label] of LEADER_CATEGORIES) {
+    out[key] = {
+      label,
+      leaders: rows.slice().sort((a, b) => b[key] - a[key]).slice(0, top)
+        .map((r) => ({ name: r.name, team: r.team, value: Math.round(r[key] * 10) / 10 })),
+    };
+  }
+  return out;
+}
+
+// The hero game's line score (quarter-by-quarter) and its stars of the game -
+// PressBox's RENDER.home "flow" section (lineScore()/gameLeaders()), pure
+// arithmetic over the archive's own box score, like matchupContext: no desk,
+// no model call, nothing for the fact gate to touch. PressBox's stars come
+// from its own scouted "star" flag; basketball has no such flag, so ours
+// ranks by a standard box-score weight (pts + reb*1.2 + ast*1.5 + stl*2 +
+// blk*2 - tov) over the real per-player lines instead.
+export function heroGameDetail(rawGame, lines) {
+  if (!rawGame) return null;
+  const weight = (l) => (l.pts ?? 0) + (l.reb ?? 0) * 1.2 + (l.ast ?? 0) * 1.5 + (l.stl ?? 0) * 2 + (l.blk ?? 0) * 2 - (l.tov ?? 0);
+  const stars = lines.slice().sort((a, b) => weight(b) - weight(a)).slice(0, 3)
+    .map((l) => ({ name: l.name, team: l.team, pts: l.pts, reb: l.reb, ast: l.ast, stl: l.stl, blk: l.blk }));
+  const side = (abbr, quartersJson, otPts) => {
+    const quarters = JSON.parse(quartersJson ?? '[]');
+    if (otPts) quarters.push(otPts);
+    return { abbr, quarters, ot: !!otPts };
+  };
+  return {
+    away: side(rawGame.away, rawGame.away_quarters, rawGame.away_ot),
+    home: side(rawGame.home, rawGame.home_quarters, rawGame.home_ot),
+    stars,
+  };
+}
+
 // ---- Stage 2: generate every piece, gate every draft, assemble the edition ----
 // archive: openArchive() result. games: prepareEdition()'s `games` (the
 // season-games shape). config: loadConfig()'s result (models, cache).
@@ -179,6 +254,7 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   if (marqueeRow) {
     edition.frontPage.lead = await run('gameStoryMarquee', { facts: [marqueeFacts], task: DESKS.gameStory.task('marquee'), schema: DESKS.gameStory.schema(), maxTokens: DESKS.gameStory.maxTokens });
     edition.frontPage.matchup = matchupContext(archive, season, marqueeRow.game_id, asOf);
+    edition.frontPage.heroDetail = heroGameDetail(marqueeRow, linesFor(marqueeRow.game_id));
   }
   if (routineRows.length) {
     const routineFacts = routineRows.map((g) => gameFacts(g, linesFor(g.game_id), { depth: 3 })).join('\n\n');
@@ -205,6 +281,13 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   // Ryan Friend's own tracker (HANDOFF.md section 1): pure arithmetic over the
   // archive, not a desk - no model call, nothing for the fact gate to check.
   edition.playerTracker = playerTracker(archive, season, config?.focusPlayer ?? 'Ryan Friend', asOf);
+
+  // Home-page dashboard data (PressBox's standingsCard/nextCard/leaderCards):
+  // pure arithmetic over the archive, same as matchupContext/playerTracker.
+  const team = config?.team ?? 'CHA';
+  edition.standings = standings(archive.seasonGames(season).filter((g) => g.date <= asOf), (abbr) => CONFERENCE[abbr] ?? 'League');
+  edition.nextGame = nextGameContext(archive, season, team, asOf);
+  edition.leaders = leagueLeaders(archive, season, asOf);
 
   return { edition, usage, reports };
 }

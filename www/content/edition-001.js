@@ -31,6 +31,22 @@ window.EDITION = {
   ],
 
   frontPage: {
+    matchup: {
+      away: { abbr: 'ATL', name: 'Atlanta Hawks', pts: 113, record: '1-1', streak: 'L1' },
+      home: { abbr: 'CHA', name: 'Charlotte Hornets', pts: 118, record: '1-1', streak: 'W1' },
+      overtimes: 1,
+      seriesThisSeason: null,
+      lastMeeting: null,
+    },
+    heroDetail: {
+      away: { abbr: 'ATL', quarters: [27, 18, 22, 34, 12], ot: true },
+      home: { abbr: 'CHA', quarters: [27, 30, 24, 20, 17], ot: true },
+      stars: [
+        { name: 'Ryan Friend', team: 'CHA', pts: 40, reb: 7, ast: 8, stl: 2, blk: 0 },
+        { name: 'Jalen Johnson', team: 'ATL', pts: 27, reb: 8, ast: 4, stl: 0, blk: 2 },
+        { name: 'Naz Reid', team: 'CHA', pts: 12, reb: 13, ast: 5, stl: 1, blk: 2 },
+      ],
+    },
     lead: {
       kicker: 'OVERTIME, SPECTRUM CENTER',
       headline: 'Forty in his first look: Ryan Friend arrives in overtime win over Atlanta',
