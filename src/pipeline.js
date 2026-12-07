@@ -12,6 +12,7 @@ import { buildIndex, verifySection, cutSentences, houseStyle } from './gen/verif
 import { DESKS } from './gen/desks.js';
 import { gameFacts, standingsLines, rookiesLine, upcomingLines, slateLines } from './gen/boxfacts.js';
 import { playerTracker } from './gen/tracker.js';
+import { playerCard, leagueLeaders, teamLeaders } from './gen/players.js';
 import { standings, CONFERENCE } from './ingest/sigil.js';
 
 // MVP/Rookie ladders start once there's enough of the season to rank
@@ -164,33 +165,6 @@ export function nextGameContext(archive, season, team, asOf) {
   };
 }
 
-// League-wide season stat leaders (points/rebounds/assists/steals/blocks per
-// game, min games played) - pure arithmetic over player_game_lines, like
-// playerTracker: no desk, no model call, nothing for the fact gate to touch.
-// Basketball has no equivalent to PressBox's passing/rushing/receiving
-// leaders tab, so this is our own category set, not a port of its numbers.
-const LEADER_CATEGORIES = [['pts', 'Points'], ['reb', 'Rebounds'], ['ast', 'Assists'], ['stl', 'Steals'], ['blk', 'Blocks']];
-export function leagueLeaders(archive, season, asOf, { minGames = 3, top = 5 } = {}) {
-  const gameIds = archive.seasonGames(season).filter((g) => g.date <= asOf).map((g) => g.id);
-  const out = {};
-  if (!gameIds.length) return out;
-  const lines = archive.all(`SELECT * FROM player_game_lines WHERE game_id IN (${gameIds.map(() => '?').join(',')})`, gameIds);
-  const byPlayer = Map.groupBy(lines, (l) => l.name);
-  const rows = [...byPlayer.entries()].map(([name, ls]) => {
-    const gp = ls.length;
-    const avg = (k) => ls.reduce((a, l) => a + (l[k] ?? 0), 0) / gp;
-    return { name, team: ls.at(-1).team, gp, pts: avg('pts'), reb: avg('reb'), ast: avg('ast'), stl: avg('stl'), blk: avg('blk') };
-  }).filter((r) => r.gp >= minGames);
-  for (const [key, label] of LEADER_CATEGORIES) {
-    out[key] = {
-      label,
-      leaders: rows.slice().sort((a, b) => b[key] - a[key]).slice(0, top)
-        .map((r) => ({ name: r.name, team: r.team, value: Math.round(r[key] * 10) / 10 })),
-    };
-  }
-  return out;
-}
-
 // The hero game's line score (quarter-by-quarter) and its stars of the game -
 // PressBox's RENDER.home "flow" section (lineScore()/gameLeaders()), pure
 // arithmetic over the archive's own box score, like matchupContext: no desk,
@@ -291,7 +265,9 @@ export function rivalRookieStoryline(r) {
 // season-games shape). config: loadConfig()'s result (models, cache).
 // ryanAnswers: the owner's own words for this stretch's Ten-Day guest segment,
 // if he's on this edition (docs/STYLE-GUIDE.md section 4: never invented).
-export async function publishEdition({ archive, season, games, asOf, config, number = null, ryanAnswers = [] }) {
+// players: the latest roster snapshot's players (sync.js latestSnapshot), for
+// bio fields the box scores don't carry: position, height, overall.
+export async function publishEdition({ archive, season, games, asOf, config, number = null, ryanAnswers = [], players = [] }) {
   const idx = buildIndex(archive, { season, asOf });
   const usage = [];
   const ctx = { usage, cacheDir: config?.cacheDir, ttl: config?.cache?.ttl ?? '1h', responseCache: config?.cache?.responses !== false };
@@ -359,7 +335,17 @@ export async function publishEdition({ archive, season, games, asOf, config, num
 
   // Ryan Friend's own tracker (HANDOFF.md section 1): pure arithmetic over the
   // archive, not a desk - no model call, nothing for the fact gate to check.
-  edition.playerTracker = playerTracker(archive, season, config?.focusPlayer ?? 'Ryan Friend', asOf);
+  const focus = config?.focusPlayer ?? 'Ryan Friend';
+  edition.playerTracker = playerTracker(archive, season, focus, asOf);
+
+  // PressBox's player card for him, its league leaders page and Home's team
+  // leader cards (gen/players.js): box-score arithmetic plus the roster
+  // snapshot's bio fields (position, height, overall). Sigil leaves the created
+  // player's draft slot blank, so the canonical pick comes from RIVAL_ROOKIES.
+  const positions = new Map(players.filter((p) => p.position).map((p) => [p.name, p.position]));
+  const canon = Object.values(RIVAL_ROOKIES).find((r) => r.name === focus);
+  edition.playerCard = playerCard(archive, season, focus, asOf, players.find((p) => p.name === focus) ?? null,
+    { draftFallback: canon ? { year: 2026, pick: canon.pick, round: canon.pick <= 30 ? 1 : 2 } : null });
 
   // The Friend/Flemings rival-rookie storyline (HANDOFF.md section 1): same shape,
   // pure arithmetic, nothing invented. null once there's nothing to show yet.
@@ -370,7 +356,8 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   // pure arithmetic over the archive, same as matchupContext/playerTracker.
   edition.standings = standings(archive.seasonGames(season).filter((g) => g.date <= asOf), (abbr) => CONFERENCE[abbr] ?? 'League');
   edition.nextGame = nextGameContext(archive, season, team, asOf);
-  edition.leaders = leagueLeaders(archive, season, asOf);
+  edition.leaders = leagueLeaders(archive, season, asOf, team, { positions });
+  edition.teamLeaders = teamLeaders(archive, season, team, asOf, { positions });
 
   return { edition, usage, reports };
 }

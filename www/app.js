@@ -30,6 +30,7 @@
     OKC: ['#007AC1', '#EF3B24'], PHX: ['#1D1160', '#E56020'], POR: ['#E03A3E', '#FFFFFF'],
     SAC: ['#5A2D81', '#63727A'], SA: ['#C4CED4', '#000000'], UTA: ['#002B5C', '#F9A01B'],
   };
+  const TEAM = 'CHA'; // PressBox's US(): the owner's team
   function teamChip(abbrev, size = '') {
     const [bg, fg] = TEAM_COLORS[abbrev] ?? [];
     const style = bg ? ` style="--c1:${bg};--c2:${fg}"` : '';
@@ -258,27 +259,24 @@
     return panel;
   }
 
-  // One stat-leader card - PressBox's leadersHtml()'s card(), reskinned for
-  // our own category set (src/pipeline.js leagueLeaders: no NBA equivalent to
-  // PressBox's passing/rushing/receiving leaders).
-  function renderLeaderCard(key) {
-    const c = E.leaders?.[key];
-    if (!c?.leaders?.length) return null;
-    const [top, ...rest] = c.leaders;
-    const card = el('div', 'ldr');
-    card.appendChild(el('div', 'ldr-hd', `<h3>${c.label}</h3>`));
-    card.appendChild(el('div', 'ldr-top', `${teamChip(top.team, 'lg')}<div class="ldr-name"><b>${top.name}</b><span>${top.team}</span></div><div class="ldr-val"><b class="num">${top.value}</b></div>`));
-    if (rest.length) {
-      const list = el('ol', 'ldr-list');
-      for (const [i, r] of rest.entries()) list.appendChild(el('li', null, `<span class="n">${i + 2}</span><b>${r.name}</b><span class="muted">${r.team}</span><em>${r.value}</em>`));
-      card.appendChild(list);
-    }
-    return card;
-  }
-  function renderLeaderRow(keys, cls) {
-    const row = el('div', cls);
-    for (const key of keys) { const card = renderLeaderCard(key); if (card) row.appendChild(card); }
-    return row.children.length ? row : null;
+  // Home's bottom row - PressBox's leaderCards(): four panels, each our own
+  // team's top three in one part of the game (src/gen/players.js teamLeaders).
+  // PressBox's are passing/rushing/receiving/defense; ours are the basketball
+  // equivalents, per game.
+  function renderLeaderCards() {
+    const ps = E.teamLeaders ?? [];
+    if (!ps.length) return null;
+    const card = (title, list, val, sub) => `<div class="panel"><h2>${title}</h2>${list.length ? list.slice(0, 3).map((p) => `<div class="leader">${teamChip(TEAM)}<div class="who"><b>${esc(p.name)}</b><span>${esc(p.position ?? '')}</span></div><div class="v num">${val(p)}<small>${sub(p)}</small></div></div>`).join('') : '<p class="note">None yet.</p>'}</div>`;
+    const by = (k) => ps.slice().sort((a, b) => b[k] - a[k]);
+    const row = el('div', 'grid row4');
+    row.style.marginTop = '16px';
+    row.innerHTML = [
+      card('Scoring', by('pts'), (p) => p.pts, (p) => `ppg · ${p.fgPct ?? '-'}% FG`),
+      card('Rebounding', by('reb'), (p) => p.reb, (p) => `rpg · ${p.orb} off`),
+      card('Playmaking', by('ast'), (p) => p.ast, (p) => `apg · ${p.tov} TO`),
+      card('Defense', ps.slice().sort((a, b) => (b.stl + b.blk) - (a.stl + a.blk)), (p) => p.stl, (p) => `spg · ${p.blk} blk`),
+    ].join('');
+    return row;
   }
 
   // Switches to a tab by its nav label - used by Home's right-rail teasers,
@@ -368,7 +366,7 @@
     grid.appendChild(right);
     root.appendChild(grid);
 
-    const bottom = renderLeaderRow(['pts', 'reb', 'ast', 'stl'], 'grid row4');
+    const bottom = renderLeaderCards();
     if (bottom) root.appendChild(bottom);
     return root;
   }
@@ -626,33 +624,111 @@
     return wrap;
   }
 
+  // ---- PressBox's card helpers (web/index.html teamColors/portrait/ring/
+  // cardHero/columnChart), literal. No team logos or player photos here, so
+  // the crest mark and the photo branch of portrait() never render. ----
+  const teamColors = (abbr) => { const [c1, c2] = TEAM_COLORS[abbr] ?? ['#2a3140', '#dfe4ec']; return { c1, c2 }; };
+  function portrait(teamAbbr, jersey) {
+    const { c1, c2 } = teamColors(teamAbbr);
+    return `<div class="portrait" aria-hidden="true" style="--pc1:${esc(c1)};--pc2:${esc(c2)}"><svg viewBox="0 0 120 120"><defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${esc(c2)}" stop-opacity=".92"/><stop offset="1" stop-color="${esc(c2)}" stop-opacity=".6"/></linearGradient></defs>
+    <circle cx="60" cy="60" r="58" fill="${esc(c1)}" fill-opacity=".55" stroke="${esc(c2)}" stroke-opacity=".6" stroke-width="2"/>
+    <path d="M60 22 c14 0 23 10 23 24 c0 14-9 26-23 26 s-23-12-23-26 c0-14 9-24 23-24z" fill="url(#pg)"/>
+    <path d="M18 112 c4-24 20-36 42-36 s38 12 42 36z" fill="url(#pg)"/>
+    ${jersey != null ? `<text x="60" y="104" text-anchor="middle" font-family="Oswald, Barlow Condensed, sans-serif" font-weight="700" font-size="22" fill="${esc(c1)}">${esc(jersey)}</text>` : ''}</svg></div>`;
+  }
+  function ring(value, label, stars) {
+    const pct = Math.max(0, Math.min(100, value));
+    return `<div class="ring" style="--p:${pct}"><div class="rv"><b>${esc(value)}</b><span>${esc(label)}</span></div>${stars ? `<span class="stars">${'★'.repeat(stars)}</span>` : ''}</div>`;
+  }
+  function cardHero({ teamAbbr, left, kicker = '', title, sub = '', badges = [], right = '' }) {
+    const { c1 } = teamColors(teamAbbr);
+    return `<div class="card-hero" style="--h1:${esc(c1)}">
+    <div class="ch-left">${left}</div>
+    <div class="ch-main">${kicker ? `<div class="label ch-kick">${kicker}</div>` : ''}<h1>${title}${sub ? `<span>${sub}</span>` : ''}</h1>
+      ${badges.length ? `<div class="ch-badges">${badges.filter(Boolean).map((b) => `<span>${b}</span>`).join('')}</div>` : ''}</div>
+    ${right ? `<div class="ch-right">${right}</div>` : ''}</div>`;
+  }
+  function columnChart(points, { height = 130, label = '' } = {}) {
+    if (!points.length) return '';
+    const W = Math.max(560, points.length * 56), padB = 20, padT = 18, band = W / points.length, bw = Math.min(24, band * 0.6);
+    const max = Math.max(1, ...points.map((p) => Math.abs(p.v)));
+    const zero = height - padB, span = height - padT - padB, r = 4;
+    const bar = (x, v) => {
+      const h = Math.max(2, (Math.abs(v) / max) * span), y0 = zero, y1 = zero - h, rr = Math.min(r, h / 2);
+      return `M${x} ${y0} V${y1 + rr} Q${x} ${y1} ${x + rr} ${y1} H${x + bw - rr} Q${x + bw} ${y1} ${x + bw} ${y1 + rr} V${y0} Z`;
+    };
+    const top = points.reduce((a, p, i) => (Math.abs(p.v) > Math.abs(points[a].v) ? i : a), 0);
+    return `<figure class="colchart"><svg viewBox="0 0 ${W} ${height}" preserveAspectRatio="xMinYMid meet" role="img" aria-label="${esc(label)}">
+    <line x1="0" x2="${W}" y1="${zero}" y2="${zero}" class="axis"/>
+    ${points.map((p, i) => { const x = i * band + (band - bw) / 2;
+      return `<g class="col"><title>${esc(p.tip)}</title><rect x="${i * band}" y="0" width="${band}" height="${height}" fill="transparent"/><path d="${bar(x, p.v)}" class="one"/>
+        ${i === top ? `<text x="${x + bw / 2}" y="${zero - Math.max(2, (Math.abs(p.v) / max) * span) - 5}" text-anchor="middle" class="val">${esc(p.label ?? p.v)}</text>` : ''}
+        <text x="${x + bw / 2}" y="${height - 5}" text-anchor="middle" class="tick">${esc(p.x)}</text></g>`; }).join('')}
+  </svg></figure>`;
+  }
+
+  // Player Stats - PressBox's playerCard(key) for the owner's player, as a
+  // page instead of a dialog (src/gen/players.js playerCard).
   function renderPlayerStats() {
-    const t = E.playerTracker;
-    const panel = el('div', 'panel');
-    if (!t) {
-      panel.appendChild(el('p', 'note', 'No tracked games yet.'));
-      return panel;
-    }
-    panel.appendChild(el('div', 'kicker', 'PLAYER TRACKER'));
-    panel.appendChild(el('h1', 'hed', t.name + ' <span class="label">' + t.team + '</span>'));
-    panel.appendChild(el('p', 'dek', t.gamesPlayed + ' game' + (t.gamesPlayed === 1 ? '' : 's') + ' played this season &middot; ' + t.role));
-    const grid = el('div', 'stat-grid');
-    for (const [k, label] of [['min', 'MIN'], ['pts', 'PTS'], ['reb', 'REB'], ['ast', 'AST'], ['stl', 'STL'], ['blk', 'BLK'], ['tov', 'TOV']]) {
-      const v = t.averages[k];
-      if (v == null) continue;
-      const box = el('div', 'stat-box');
-      box.appendChild(el('div', 'label', label + ' / GAME'));
-      box.appendChild(el('div', 'value', String(v)));
-      grid.appendChild(box);
-    }
-    panel.appendChild(grid);
-    panel.appendChild(el('p', 'note', 'Most recent: ' + t.latest.date + ' vs. ' + t.latest.opp + ' — ' + t.latest.line + '.'));
-    if (t.milestones.length) {
-      const ul = el('ul');
-      for (const m of t.milestones) ul.appendChild(el('li', null, m));
-      panel.appendChild(ul);
-    }
-    return panel;
+    const c = E.playerCard;
+    const page = el('div', 'player-page');
+    if (!c) { page.appendChild(el('div', 'panel narrow', '<h2>Player</h2><p class="note">No tracked games yet.</p>')); return page; }
+    const r = c.bio ?? {};
+    const parts = c.name.split(' ');
+    const draft = r.draft ? `Pick ${r.draft.pick}, ${r.draft.year}` : null;
+    const pills = c.season ? [['PPG', c.season.ppg], ['RPG', c.season.rpg], ['APG', c.season.apg], ['SPG', c.season.spg], ['BPG', c.season.bpg], ['MPG', c.season.mpg],
+      ['FG%', c.season.fgPct], ['3P%', c.season.tpPct], ['FT%', c.season.ftPct]].filter(([, v]) => v != null) : [];
+    const perGame = c.log.map((g) => ({ x: g.date.slice(5), v: g.pts, label: String(g.pts), tip: `${g.date} ${g.home ? 'vs' : 'at'} ${g.opp}: ${g.line}` }));
+    page.innerHTML = `${cardHero({ teamAbbr: c.team, left: portrait(c.team, r.jersey), kicker: esc(parts.slice(0, -1).join(' ')), title: esc(parts.at(-1)),
+        badges: [r.position ? `<b>${esc(r.position)}</b>` : '', r.experience ? esc(r.experience) : '', r.height ? esc(r.height) : '', r.weight ? esc(r.weight) : '', r.jersey != null ? `#${esc(r.jersey)}` : '', `${teamChip(c.team)} ${esc(c.teamName ?? c.team)}`, draft ? esc(draft) : ''],
+        right: r.overall != null ? ring(r.overall, 'Overall') : '' })}
+      ${perGame.length > 1 ? `<div class="panel-hd" style="margin-top:18px">Points by game<span class="label">${esc(c.year)}</span></div>${columnChart(perGame, { label: `${c.name} points by game` })}` : ''}
+      ${r.injury ? `<div class="banner warn"><p>Injured: ${esc(r.injury.type)}${r.injury.days ? ` (${esc(r.injury.days)} days)` : ''}</p></div>` : ''}
+      <div class="grid row2" style="margin-top:16px">
+        <div class="panel"><h2>Profile</h2>${[['Position', r.position], ['Experience', r.experience], ['Height', r.height], ['Weight', r.weight], ['Born', r.born], ['Draft', r.draft ? `${r.draft.year}, round ${r.draft.round}, pick ${r.draft.pick}` : null], ['Potential', r.potential]]
+          .filter(([, v]) => v != null && v !== '').map(([k, v]) => `<div class="kv"><span>${k}</span><b>${esc(v)}</b></div>`).join('') || '<p class="note">No profile details in this export.</p>'}</div>
+        <div class="panel"><h2>${esc(c.year)} season<span class="label">${c.gamesPlayed} game${c.gamesPlayed === 1 ? '' : 's'} · ${c.gamesStarted} start${c.gamesStarted === 1 ? '' : 's'}</span></h2>
+          ${pills.length ? `<div class="pills">${pills.map(([k, v]) => `<div class="pill"><span>${k}</span><b class="num">${esc(v)}</b></div>`).join('')}</div>` : '<p class="note">No stats yet this season.</p>'}</div></div>
+      ${c.log.length ? `<div class="panel" style="margin-top:16px"><h2>Game log</h2><table class="t"><thead><tr><th class="l">Date</th><th class="l">Opponent</th><th class="l">Line</th></tr></thead><tbody>
+        ${c.log.map((g) => `<tr><td class="l">${esc(g.date)}</td><td><span class="tn">${teamChip(g.opp)}${g.home ? '' : '@ '}${esc(g.opp)}</span></td><td class="l wrap-ok">${esc(g.line)}</td></tr>`).join('')}</tbody></table></div>` : ''}
+      ${c.career.length ? `<div class="panel" style="margin-top:16px"><h2>Career<span class="label">From the game's records</span></h2><table class="t"><thead><tr><th class="l">Season</th><th>G</th><th class="l">Stats</th></tr></thead><tbody>
+        ${c.career.map((x) => `<tr><td class="l">${esc(x.season)}${x.team && x.team !== c.team ? ` <span class="muted">${esc(x.team)}</span>` : ''}</td><td>${x.games}</td><td class="l wrap-ok">${esc(x.line)}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
+    return page;
+  }
+
+  // Leaders - PressBox's leadersHtml() (its National leaders page), for the
+  // league: src/gen/players.js leagueLeaders, LEADER_GROUPS the same.
+  const LEADER_GROUPS = { Offense: ['pts', 'ast', 'tpm', 'min'], Shooting: ['fgPct', 'tpPct', 'ftPct'], Defense: ['reb', 'stl', 'blk', 'orb'] };
+  let leaderTab = 'Offense', leaderAll = null;
+  function renderLeaders() {
+    const wrap = el('div');
+    const draw = () => {
+      const nl = E.leaders;
+      if (!nl?.categories) { wrap.innerHTML = `<div class="panel narrow"><h2>League leaders</h2><p class="note">The league leaders are read from every box score with each sync: every player's season, ranked in ${Object.values(LEADER_GROUPS).flat().length} categories. Sync your save to see them.</p></div>`; return; }
+      const card = (key) => {
+        const c = nl.categories[key];
+        if (!c?.leaders?.length) return '';
+        const [top, ...rest] = c.leaders;
+        const more = leaderAll === key ? rest : rest.slice(0, 4);
+        return `<section class="ldr"><div class="ldr-hd"><h3>${esc(c.label)}</h3><button class="link-btn" type="button" data-leader-all="${esc(key)}">${leaderAll === key ? 'Top 5' : 'Top 10'}</button></div>
+        <div class="ldr-body"><div class="ldr-top"><div class="ldr-face" style="--tc:${esc(teamColors(top.team).c1)}">${teamChip(top.team, 'xl')}<span class="ldr-rank">${top.tied ? 'T1' : '1'}</span></div>
+          <div class="ldr-name ${top.team === TEAM ? 'mine' : ''}"><b>${esc(top.name)}</b><span>${esc(top.position ?? '')} · ${esc(top.team)}</span></div><div class="ldr-val"><b class="num">${esc(top.value)}</b> <span>${esc(c.unit)}</span></div></div>
+          <ol class="ldr-list">${more.map((x) => `<li class="${x.team === TEAM ? 'mine' : ''}"><span class="n">${x.tied ? `T${x.rank}` : x.rank}</span><div><b>${esc(x.name)}</b><span>${esc(x.position ?? '')} · ${esc(x.team)}</span></div><em class="num">${esc(x.value)}</em></li>`).join('')}</ol></div></section>`;
+      };
+      const mine = nl.ours ?? [];
+      wrap.innerHTML = `<div class="leaders-page">
+      <div class="ldr-top-bar"><h1>League leaders</h1><span class="ldr-badge">${Object.values(LEADER_GROUPS).flat().length} categories</span><span class="ldr-badge">${(nl.players ?? 0).toLocaleString('en-US')} players</span><p class="note">Per game, from every box score · 70% of team games to qualify · ties share a rank</p></div>
+      ${mine.length ? `<div class="ldr-ours"><h2>Hornets in the league top 25</h2><ol>${mine.slice(0, 16).map((x) => `<li><span class="n">${x.tied ? 'T' : ''}${x.rank}</span><div><b>${esc(x.name)}</b> <span>${esc(x.label)}</span></div><em class="num">${esc(x.value)}</em></li>`).join('')}</ol></div>` : ''}
+      <div class="ldr-tabs">${Object.keys(LEADER_GROUPS).map((g) => `<button class="${g === leaderTab ? 'on' : ''}" data-leader-tab="${esc(g)}">${esc(g)}</button>`).join('')}</div>
+      <div class="ldr-grid">${LEADER_GROUPS[leaderTab].map(card).join('')}</div></div>`;
+    };
+    wrap.onclick = (e) => {
+      const t = e.target.closest?.('[data-leader-tab]'), a = e.target.closest?.('[data-leader-all]');
+      if (t) { leaderTab = t.dataset.leaderTab; leaderAll = null; draw(); }
+      if (a) { leaderAll = leaderAll === a.dataset.leaderAll ? null : a.dataset.leaderAll; draw(); }
+    };
+    draw();
+    return wrap;
   }
 
   function renderLadder(key, title) {
@@ -710,6 +786,7 @@
     ['Shows', renderShows],
     ['Storylines', renderStorylines],
     ['Player Stats', renderPlayerStats],
+    ['Leaders', renderLeaders],
     ['Awards', renderAwards],
     ['Lore', renderLore],
   ];

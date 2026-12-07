@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { openArchive } from '../archive.js';
-import { syncLeague } from '../sync.js';
+import { syncLeague, latestSnapshot } from '../sync.js';
 import { prepareEdition, publishEdition } from '../pipeline.js';
 import { hasApiKey, summarizeUsage } from '../gen/claude.js';
 
@@ -78,7 +78,8 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
         const prep = prepareEdition({ archive: a, season, team, asOfLast });
         if (!prep.ready) { emit('Idle'); return { ready: false, reason: prep.reason }; }
         emit(`Writing edition ${prep.number}…`);
-        const { edition, usage } = await publishEdition({ archive: a, season, games: prep.games, asOf: prep.asOf, config: cfg, number: prep.number });
+        const players = (await latestSnapshot(dataDir()).catch(() => null))?.players ?? [];
+        const { edition, usage } = await publishEdition({ archive: a, season, games: prep.games, asOf: prep.asOf, config: cfg, number: prep.number, players });
         edition.number = prep.number;
         edition.dateRange = prep.dateRange;
         writeEdition({ number: prep.number, dateRange: prep.dateRange, edition, usage: summarizeUsage(usage, cfg.pricing) });

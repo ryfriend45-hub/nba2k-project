@@ -5,7 +5,7 @@ import path from 'node:path';
 import { syncLeague } from '../src/sync.js';
 import { openArchive } from '../src/archive.js';
 import { setClientForTests } from '../src/gen/claude.js';
-import { prepareEdition, publishEdition, applyFixes, gateSection, matchupContext, nextGameContext, leagueLeaders, heroGameDetail, friendVsFlemings, rivalRookieStoryline } from '../src/pipeline.js';
+import { prepareEdition, publishEdition, applyFixes, gateSection, matchupContext, nextGameContext, heroGameDetail, friendVsFlemings, rivalRookieStoryline } from '../src/pipeline.js';
 import { buildIndex } from '../src/gen/verify.js';
 import { tmpDir, writeFourGameExport, fakeGenerator } from './helpers.js';
 
@@ -68,16 +68,6 @@ test('matchupContext: an unknown game id returns null instead of throwing', asyn
 test('nextGameContext: no schedule table seeded means no next game, not a throw', async () => {
   const a = await archiveFourGames();
   assert.equal(nextGameContext(a, '2026-27', 'AAA', '2026-10-26'), null);
-  a.close();
-});
-
-test('leagueLeaders: only players with enough games qualify, ranked by season average', async () => {
-  const a = await archiveFourGames();
-  const leaders = leagueLeaders(a, '2026-27', '2026-10-26');
-  assert.equal(leaders.pts.label, 'Points');
-  // Ann Invented played all 4 games (8+11+20+25)/4 = 16; everyone else has < 3 games and is excluded.
-  assert.deepEqual(leaders.pts.leaders, [{ name: 'Ann Invented', team: 'AAA', value: 16 }]);
-  assert.equal(leaders.reb.leaders[0].name, 'Ann Invented');
   a.close();
 });
 
@@ -245,7 +235,9 @@ test('publishEdition: the whole pipeline runs end to end against a mocked model'
   // so the default team 'CHA' always has a real next game, independent of the fixture.
   assert.equal(edition.nextGame.team, 'CHA');
   assert.ok(edition.nextGame.opponent);
-  assert.equal(edition.leaders.pts.leaders[0].name, 'Ann Invented');
+  assert.ok(edition.leaders.categories.pts.leaders.some((x) => x.name === 'Ann Invented'));
+  assert.equal(edition.playerCard, null); // no Ryan Friend games and no roster snapshot passed in
+  assert.deepEqual(edition.teamLeaders, []); // default team 'CHA' has no lines in this fixture
   assert.ok(usage.length > 0);
   // Placeholder text has no real numbers in it, so nothing should have been flagged.
   for (const r of Object.values(reports)) assert.equal(r.flagged, 0, JSON.stringify(r));

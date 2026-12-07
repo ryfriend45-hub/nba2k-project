@@ -9,7 +9,7 @@
 import os from 'node:os';
 import path from 'node:path';
 import fs from 'node:fs/promises';
-import { syncLeague } from './sync.js';
+import { syncLeague, latestSnapshot } from './sync.js';
 import { openArchive } from './archive.js';
 import { loadConfig } from './config.js';
 import { hasApiKey, summarizeUsage } from './gen/claude.js';
@@ -82,7 +82,8 @@ if (cmd === 'sync') {
   const ryanFile = opt('ryan');
   const ryanAnswers = ryanFile ? JSON.parse(await fs.readFile(ryanFile, 'utf8')) : [];
   config.cacheDir = config.cacheDir ?? path.join(dataDir, 'gen-cache');
-  const { edition, usage, reports } = await publishEdition({ archive: a, season, games: prep.games, asOf: prep.asOf, config, number: prep.number, ryanAnswers });
+  const players = (await latestSnapshot(dataDir).catch(() => null))?.players ?? [];
+  const { edition, usage, reports } = await publishEdition({ archive: a, season, games: prep.games, asOf: prep.asOf, config, number: prep.number, ryanAnswers, players });
   edition.number = prep.number;
   edition.dateRange = prep.dateRange;
   const outDir = opt('out') ?? path.join('www', 'content');
