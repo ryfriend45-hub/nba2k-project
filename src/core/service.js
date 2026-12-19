@@ -182,6 +182,49 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
   }
   async function pressRecord() { return demo ? [] : readRecord(); }
 
+  // ---- The owner's photos (PressBox's photos): behind the banners, a different one each edition ----
+  const PHOTO_RE = /^[\w .()-]{1,120}\.(jpe?g|png|webp)$/i;
+  const photosDir = () => path.join(dataDir(), 'photos');
+  function listPhotos() {
+    let names = [];
+    try { names = fs.readdirSync(photosDir()).filter((n) => PHOTO_RE.test(n)); } catch { return []; }
+    return names.map((name) => ({ name, at: fs.statSync(path.join(photosDir(), name)).mtimeMs })).sort((a, b) => a.at - b.at).map(({ name }) => name);
+  }
+  // files: [{ name, path }] (the desktop app's file picker) or [{ name, data }] (base64, the browser preview).
+  function addPhotos(files = []) {
+    fs.mkdirSync(photosDir(), { recursive: true });
+    const room = Math.max(0, 30 - listPhotos().length), skipped = [];
+    let i = 0;
+    for (const f of files) {
+      const ext = path.extname(String(f.name ?? f.path ?? '')).toLowerCase();
+      if (!/^\.(jpe?g|png|webp)$/.test(ext)) { skipped.push(path.basename(String(f.name ?? f.path))); continue; }
+      if (i >= room) { skipped.push(`${files.length - i} more (30 photos at most)`); break; }
+      const base = path.basename(String(f.name ?? f.path), ext).replace(/[^\w .()-]/g, '').slice(0, 60) || 'photo';
+      const dest = path.join(photosDir(), `${Date.now()}-${i}-${base}${ext}`);
+      if (f.path) fs.copyFileSync(f.path, dest);
+      else { const buf = Buffer.from(String(f.data ?? '').replace(/^data:[^,]*,/, ''), 'base64'); if (!buf.length || buf.length > 15e6) { skipped.push(base); continue; } fs.writeFileSync(dest, buf); }
+      i++;
+    }
+    return { photos: listPhotos(), skipped };
+  }
+  function removePhoto(name) {
+    if (!PHOTO_RE.test(String(name))) throw new Error('Unknown photo.');
+    fs.rmSync(path.join(photosDir(), name), { force: true });
+    return listPhotos();
+  }
+  const photoFile = (name) => (PHOTO_RE.test(String(name)) ? path.join(photosDir(), name) : null);
+
+  // ---- Featured-team pins (PressBox's prefs.featuredPins): up to three, featured whenever they play ----
+  const pinsFile = () => path.join(dataDir(), 'featured-pins.json');
+  const readPins = () => { try { const v = JSON.parse(fs.readFileSync(pinsFile(), 'utf8')); return Array.isArray(v) ? v : []; } catch { return []; } };
+  function setPins(list) {
+    if (demo) throw new Error('Pins are kept per league. Point Settings at your exports.');
+    const clean = [...new Set((Array.isArray(list) ? list : []).map((x) => String(x).toUpperCase().trim()).filter((x) => /^[A-Z]{2,4}$/.test(x)))].slice(-3);
+    fs.mkdirSync(dataDir(), { recursive: true });
+    fs.writeFileSync(pinsFile(), JSON.stringify(clean, null, 2));
+    return clean;
+  }
+
   // ---- The season's end (PressBox's Season tab) ----
   // season-<season>.json: { review: { piece, complete, carried, verification }, next: { storylines, opened }, awards: { national, team } }.
   const seasonFile = (y) => path.join(dataDir(), `season-${String(y).replace(/[^0-9-]/g, '')}.json`);
@@ -599,7 +642,7 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
         emit(`Writing edition ${prep.number}…`);
         const players = (await latestSnapshot(dataDir()).catch(() => null))?.players ?? [];
         const lore = await readLore(dataDir()).catch(() => null);
-        const { edition, usage } = await publishEdition({ archive: a, season, games: prep.games, asOf: prep.asOf, config: { ...cfg, storyEdits: readStoryEdits(), playerVoices: readVoices(), lockerStories: readScenes().stories, carriedStories: readCarried() }, number: prep.number, players, lore, previous: readEdition(prep.number - 1)?.edition ?? null, ryanWords: pressWords(readEdition(prep.number - 1)?.edition?.press) });
+        const { edition, usage } = await publishEdition({ archive: a, season, games: prep.games, asOf: prep.asOf, config: { ...cfg, storyEdits: readStoryEdits(), playerVoices: readVoices(), lockerStories: readScenes().stories, carriedStories: readCarried(), featuredPins: readPins() }, number: prep.number, players, lore, previous: readEdition(prep.number - 1)?.edition ?? null, ryanWords: pressWords(readEdition(prep.number - 1)?.edition?.press) });
         edition.number = prep.number;
         edition.dateRange = prep.dateRange;
         // Lore picks come with each paper (one short call; PressBox's lorePicksFor).
@@ -644,7 +687,7 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
         if (!games.length) throw new Error(`The archive has none of edition ${n}'s games.`);
         const players = (await latestSnapshot(dataDir()).catch(() => null))?.players ?? [];
         const lore = await readLore(dataDir()).catch(() => null);
-        const { edition, usage } = await publishEdition({ archive: a, season, games, asOf: through, config: { ...cfg, storyEdits: readStoryEdits(), playerVoices: readVoices(), lockerStories: readScenes().stories, carriedStories: readCarried() }, number: n, players, lore,
+        const { edition, usage } = await publishEdition({ archive: a, season, games, asOf: through, config: { ...cfg, storyEdits: readStoryEdits(), playerVoices: readVoices(), lockerStories: readScenes().stories, carriedStories: readCarried(), featuredPins: readPins() }, number: n, players, lore,
           previous: readEdition(n - 1)?.edition ?? null, only, note: redo ? '' : note, existing: x.edition, ryanWords: pressWords(readEdition(n - 1)?.edition?.press) });
         edition.number = n;
         edition.dateRange = x.dateRange ?? x.edition.dateRange;
@@ -706,7 +749,7 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     if (found?.edition) { const have = new Set((found.edition.storylines ?? []).map((x) => x.id)); const more = readCarried().filter((x) => !have.has(x.id)); if (more.length) found.edition.storylines = [...(found.edition.storylines ?? []), ...applyStoryEdits(more, readStoryEdits()).map((x) => ({ ...x, upcoming: true }))]; }
     if (found?.edition && teams?.[team]?.keyPlayers) found.edition.keyPlayers = keyPlayerVoices(teams[team].keyPlayers, snap?.players ?? [], readVoices(), { focus: cfg.focusPlayer ?? 'Ryan Friend' });
     return { editions: numbers, current: n, edition: found?.edition ?? null, dateRange: found?.dateRange ?? null, schedule, teams, rivals: rivalsOf(cfg.team ?? 'CHA'),
-      injuries, injuriesAsOf: snap?.asOf ?? null,
+      injuries, injuriesAsOf: snap?.asOf ?? null, featuredPins: readPins(),
       ...(() => { const sc = readScenes(); const latest = n === numbers.at(-1) && !demo; return { scenes: sc.stories, room: readRoom(), sceneDue: latest && !sc.checked.includes(n), teamMeetingDue: latest && !found?.edition?.teamMeeting }; })(),
       pressInfo: found?.edition ? pressInfo(n, found.edition, (teams?.[team]?.w ?? 0) + (teams?.[team]?.l ?? 0)) : null,
       hasExportsDir: !!cfg.exportsDir, hasApiKey: hasApiKey(), demo: false, status: { ...status } };
@@ -834,5 +877,5 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     return writeLore(dataDir(), input);
   }
 
-  return { sync, run, syncIfChanged, getState, watch, usageReport, teamStory, frontPages, rewrite, predict, rivalry, editStoryline, saveVoice, press, pressRecord, lockerRoom, teamMeeting, receipts, setVerdict, findLorePicks, settleLorePicks, draftLore, seasonReview, seasonAwards, nextSeason, carryStorylines, openNextSeason, getLore, saveLore, status: () => ({ ...status }) };
+  return { sync, run, syncIfChanged, getState, watch, usageReport, teamStory, frontPages, rewrite, predict, rivalry, editStoryline, saveVoice, press, pressRecord, lockerRoom, teamMeeting, receipts, setVerdict, findLorePicks, settleLorePicks, draftLore, seasonReview, seasonAwards, nextSeason, carryStorylines, openNextSeason, setPins, listPhotos, addPhotos, removePhoto, photoFile, getLore, saveLore, status: () => ({ ...status }) };
 }

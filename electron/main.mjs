@@ -4,10 +4,10 @@
 // no DynastyOS portraits/logos, no Hall of Fame/playoff predictor - none of
 // that applies here (HANDOFF.md section 0). Read aloud's OpenAI voices
 // (src/core/tts.js) are PressBox's, key and cache included.
-import { app, BrowserWindow, ipcMain, dialog, safeStorage, shell, Notification } from 'electron';
+import { app, BrowserWindow, ipcMain, dialog, safeStorage, shell, Notification, protocol, net } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createService } from '../src/core/service.js';
 import { setApiKey } from '../src/gen/claude.js';
 import { createTts } from '../src/core/tts.js';
@@ -97,6 +97,15 @@ function register() {
   ipcMain.handle('usage:report', () => service.usageReport());
   ipcMain.handle('rivalry', (_e, opponent, number) => service.rivalry(String(opponent ?? ''), number ?? null));
   ipcMain.handle('predict', (_e, number, forced) => service.predict(number ?? null, forced ?? {}));
+  ipcMain.handle('photos:list', () => photoUrls(service.listPhotos()));
+  ipcMain.handle('photos:add', async () => {
+    const r = await dialog.showOpenDialog(win, { title: 'Add photos (the arena, the city, the team)', buttonLabel: 'Add photos', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Photos', extensions: ['jpg', 'jpeg', 'png', 'webp'] }] });
+    if (r.canceled || !r.filePaths.length) return { photos: photoUrls(service.listPhotos()), skipped: [] };
+    const out = service.addPhotos(r.filePaths.map((p) => ({ path: p, name: path.basename(p) })));
+    return { photos: photoUrls(out.photos), skipped: out.skipped };
+  });
+  ipcMain.handle('photos:remove', (_e, name) => photoUrls(service.removePhoto(name)));
+  ipcMain.handle('setPins', (_e, pins) => ({ pins: service.setPins(pins) }));
   ipcMain.handle('seasonReview', (_e, season, opts) => service.seasonReview(season ?? null, opts ?? {}));
   ipcMain.handle('seasonAwards', (_e, season, opts) => service.seasonAwards(season, opts ?? {}));
   ipcMain.handle('nextSeason', (_e, season, opts) => service.nextSeason(season, opts ?? {}));
@@ -163,10 +172,19 @@ function createWindow() {
   win.loadFile(path.join(ROOT, 'www', 'index.html'));
 }
 
+// The owner's photos live in the league's data folder and are served to the
+// window as bsphoto://photos/<name> (PressBox's pbphoto). Nothing is bundled.
+protocol.registerSchemesAsPrivileged([{ scheme: 'bsphoto', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
+const photoUrls = (names) => names.map((name) => ({ name, url: `bsphoto://photos/${encodeURIComponent(name)}` }));
+
 // Test hook: a separate data folder. Unused in normal runs.
 if (process.env.COURTSIDE_USER_DATA) app.setPath('userData', process.env.COURTSIDE_USER_DATA);
 
 app.whenReady().then(async () => {
+  protocol.handle('bsphoto', (req) => {
+    const file = service.photoFile(decodeURIComponent(new URL(req.url).pathname.replace(/^\//, '')));
+    return file ? net.fetch(pathToFileURL(file).toString()) : new Response('Not found', { status: 404 });
+  });
   loadSettings();
   tts = createTts({ getKey: readOpenaiKey, cacheDir: path.join(app.getPath('userData'), 'voice-cache') });
   tts.prune().catch(() => {});

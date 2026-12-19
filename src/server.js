@@ -24,9 +24,9 @@ export function startServer({ config, demo = null }) {
       res.writeHead(code, { 'content-type': type });
       res.end(type === 'application/json' ? JSON.stringify(body) : body);
     };
-    const readBody = async () => {
+    const readBody = async (max = 1e6) => {
       let data = '';
-      for await (const chunk of req) { data += chunk; if (data.length > 1e6) throw new Error('Too large'); }
+      for await (const chunk of req) { data += chunk; if (data.length > max) throw new Error('Too large'); }
       return data ? JSON.parse(data) : {};
     };
     try {
@@ -53,6 +53,17 @@ export function startServer({ config, demo = null }) {
       if (req.method === 'GET' && url.pathname === '/api/usage') return send(200, await service.usageReport());
       if (req.method === 'GET' && url.pathname === '/api/rivalry') { const n = url.searchParams.get('edition'); return send(200, await service.rivalry(url.searchParams.get('opponent') ?? '', n ? Number(n) : null)); }
       if (req.method === 'POST' && url.pathname === '/api/predict') { const b = await readBody(); return send(200, await service.predict(b.number ?? null, b.forced ?? {})); }
+      // The owner's photos, kept in the league's data folder.
+      if (req.method === 'GET' && url.pathname === '/api/photos') return send(200, service.listPhotos().map((name) => ({ name, url: `/photos/${encodeURIComponent(name)}` })));
+      if (req.method === 'POST' && url.pathname === '/api/photos') { const b = await readBody(200e6); const r = service.addPhotos(b.files ?? []); return send(200, { ...r, photos: r.photos.map((name) => ({ name, url: `/photos/${encodeURIComponent(name)}` })) }); }
+      if (req.method === 'POST' && url.pathname === '/api/photos/remove') { const b = await readBody(); return send(200, service.removePhoto(b.name).map((name) => ({ name, url: `/photos/${encodeURIComponent(name)}` }))); }
+      if (req.method === 'GET' && url.pathname.startsWith('/photos/')) {
+        const file = service.photoFile(decodeURIComponent(url.pathname.slice(8)));
+        if (!file) return send(404, { error: 'Not found' });
+        const ext = path.extname(file).toLowerCase();
+        try { return send(200, await fsp.readFile(file), ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg'); } catch { return send(404, { error: 'Not found' }); }
+      }
+      if (req.method === 'POST' && url.pathname === '/api/pins') { const b = await readBody(); return send(200, { pins: service.setPins(b.pins) }); }
       if (req.method === 'GET' && url.pathname === '/api/season') return send(200, await service.seasonReview(url.searchParams.get('season') || null));
       if (req.method === 'POST' && url.pathname === '/api/season') { const b = await readBody(); return send(200, await service.seasonReview(b.season ?? null, b)); }
       if (req.method === 'POST' && url.pathname === '/api/seasonawards') { const b = await readBody(); return send(200, await service.seasonAwards(b.season, b)); }

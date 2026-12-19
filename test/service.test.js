@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { createService } from '../src/core/service.js';
 import { setClientForTests } from '../src/gen/claude.js';
 import { openArchive } from '../src/archive.js';
@@ -333,4 +335,35 @@ test('the season in review: the report from the archive, the review, the vote, t
   assert.equal(o.added.length, 1);
   await assert.rejects(service.openNextSeason(r.season, [0]), /Tick at least one/);
   setClientForTests(null);
+});
+
+test('featured teams: picked by rule from the stretch, pins first; pins are kept per league', async () => {
+  const { exportsDir, dataDir } = await writeFourGameExport();
+  const { service } = makeService({ dataDir, exportsDir, team: 'AAA', models: { main: 'claude-sonnet-5' } });
+  assert.deepEqual(service.setPins(['bbb', 'CCC', 'DDD', 'EEE', '<x>']), ['CCC', 'DDD', 'EEE']);
+  service.setPins(['BBB']);
+  setClientForTests(fakeGenerator());
+  await service.run();
+  const st = await service.getState(1);
+  assert.deepEqual(st.featuredPins, ['BBB']);
+  const f = st.edition.featured;
+  assert.ok(f.pick.teams.length >= 1);
+  assert.ok(f.pick.teams.every((p) => p.team !== 'AAA'));
+  if (f.pick.teams.some((p) => p.team === 'BBB')) assert.equal(f.pick.teams[0].slot, 'pinned');
+  assert.ok(f.teams.length >= 1);
+  setClientForTests(null);
+});
+
+test('photos: added from a file or base64, listed in order, removed by name; nothing else is accepted', async () => {
+  const { exportsDir, dataDir } = await writeFourGameExport();
+  const { service } = makeService({ dataDir, exportsDir, team: 'AAA' });
+  const src = path.join(dataDir, 'arena.png');
+  fs.writeFileSync(src, Buffer.from('89504e470d0a1a0a', 'hex'));
+  let r = service.addPhotos([{ path: src, name: 'arena.png' }, { name: 'court.jpg', data: `data:image/jpeg;base64,${Buffer.from('jpegbytes').toString('base64')}` }, { name: 'notes.txt', data: 'eA==' }]);
+  assert.equal(r.photos.length, 2);
+  assert.deepEqual(r.skipped, ['notes.txt']);
+  assert.ok(service.photoFile(r.photos[0]));
+  assert.equal(service.photoFile('../secrets.json'), null);
+  assert.throws(() => service.removePhoto('../x.png'), /Unknown photo/);
+  assert.equal(service.removePhoto(r.photos[0]).length, 1);
 });

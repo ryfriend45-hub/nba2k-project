@@ -23,6 +23,7 @@ import { keyPlayerVoices, voicesFacts } from './gen/voices.js';
 import { lockerFacts, SCENE_LENGTH } from './gen/scenes.js';
 import { stancesOf, settle, receiptsFacts } from './gen/receipts.js';
 import { seasonFacts, finalistsFacts, tallyVote, leagueFacts } from './gen/season.js';
+import { pickFeatured, featuredFacts } from './gen/featured.js';
 
 // MVP/Rookie ladders start once there's enough of the season to rank
 // (docs/STYLE-GUIDE.md section 2: "every edition from the 3rd on").
@@ -82,7 +83,7 @@ export async function fixFlagged(name, draft, flagged, { facts, model, ctx = nul
 // The fact gate: check -> one copy-desk retry -> cut whatever's still wrong.
 // Settings > Budget's desk checkboxes (PressBox's deskOn): every desk but the
 // front page can be turned off; all start on.
-export const OPTIONAL_DESKS = ['presser', 'preview', 'notebook', 'column', 'fairbanks30', 'rebuttal', 'nightShift', 'tenDay', 'ladders'];
+export const OPTIONAL_DESKS = ['presser', 'preview', 'notebook', 'column', 'fairbanks30', 'featured', 'rebuttal', 'nightShift', 'tenDay', 'ladders'];
 export const deskOn = (config, name) => config?.budget?.desks?.[name] ?? true;
 
 // idx: buildIndex()'s result. model: omit to skip the retry and cut straight away
@@ -320,7 +321,7 @@ export function rivalRookieStoryline(r) {
 // kept from `existing` as it was. `note` is the owner's direction for the
 // rewrite, added to each rewritten desk's task. The archive arithmetic
 // (standings, scores, cards) is always recomputed: it costs nothing.
-export const REWRITE_SECTIONS = ['frontPage', 'preview', 'notebook', 'column', 'fairbanks30', 'rebuttal', 'nightShift', 'tenDay', 'ladders'];
+export const REWRITE_SECTIONS = ['frontPage', 'preview', 'notebook', 'column', 'fairbanks30', 'featured', 'rebuttal', 'nightShift', 'tenDay', 'ladders'];
 // ---- The Press Room (PressBox's presser / pregame / sitdown / mailbag) ----
 // The owner plays Ryan Friend and answers the questions himself; his answers
 // are the only words the paper may quote him with (RYAN FRIEND'S OWN WORDS).
@@ -639,6 +640,35 @@ export async function publishEdition({ archive, season, games, asOf, config, num
       t.prev = prevBoard ? (prevBoard.find((x) => x.abbr === t.abbr)?.rank ?? null) : null;
       t.lastRank = t.prev ?? t.rank; // the archive's own, over whatever the model wrote
     }
+  }
+  // The League section's featured teams (PressBox's pickFeatured + featured desk):
+  // picked by rule from this paper's stretch; the owner's pins first.
+  {
+    const table = standings(archive.seasonGames(season).filter((g) => g.date <= asOf), (abbr) => CONFERENCE[abbr] ?? 'League');
+    const rows = Object.values(table).flat();
+    // The Fairbanks 30 when it holds the league's teams; by record otherwise.
+    const known = new Set(rows.map((r) => r.abbr));
+    const f30 = (edition.fairbanks30?.teams ?? []).filter((t) => known.has(t.abbr));
+    const board = f30.length >= known.size / 2 ? f30.map((t) => ({ abbr: t.abbr, rank: t.rank }))
+      : rows.slice().sort((a, b) => b.pct - a.pct || b.w - a.w).map((t, i) => ({ abbr: t.abbr, rank: i + 1 }));
+    const from = previous?.dateRange?.[1] ?? null;
+    const stretch = archive.seasonGames(season).filter((g) => g.date <= asOf && (!from || g.date > from));
+    const nextRow = (abbr) => archive.upcoming(season, abbr, asOf, 1)[0] ?? null;
+    const pick = keep('featured') ? existing.featured?.pick ?? null : pickFeatured({
+      team, board, prevBoard: previous?.fairbanks30?.teams ?? null, games: stretch,
+      history: [(previous?.featured?.pick?.teams ?? []).map((p) => p.team)], pins: config?.featuredPins ?? [],
+      nextOpponent: (abbr) => { const r = nextRow(abbr); return r ? (r.home === abbr ? r.away : r.home) : null; },
+      streakOf: (abbr) => rows.find((x) => x.abbr === abbr)?.streak ?? null,
+    });
+    if (keep('featured')) edition.featured = existing.featured ?? null;
+    else if (pick?.teams?.length) {
+      const rankOf = (abbr) => board.find((t) => t.abbr === abbr)?.rank ?? null;
+      const recOf = (abbr) => { const x = rows.find((r) => r.abbr === abbr); return x ? `${x.w}-${x.l}, streak ${x.streak}` : null; };
+      const nextOf = (abbr) => { const r = nextRow(abbr); return r ? `${r.date}, ${r.away} at ${r.home}` : null; };
+      const facts = [featuredFacts(archive, pick, stretch, { rank: rankOf, record: recOf, nextGame: nextOf }), leagueFacts];
+      const out = await optional('featured', 'featured', { facts, task: DESKS.featured.task, schema: DESKS.featured.schema(), maxTokens: DESKS.featured.maxTokens });
+      edition.featured = { pick, teams: out?.teams ?? [] };
+    } else edition.featured = pick ? { pick, teams: [] } : null;
   }
   // The cast hears its record: last paper's takes, settled, and the owner's call.
   const teamOf = teamResolver(archive, season);

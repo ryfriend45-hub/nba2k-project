@@ -926,12 +926,35 @@
     return `<div class="season-so-far"><div class="pills">${pills.map(([k, v]) => `<div class="pill"><b class="num">${esc(String(v))}</b><span>${esc(k)}</span></div>`).join('')}</div>
       ${res ? `<div class="res-strip">${res}</div>` : ''}${leaders.length ? `<p class="note" style="margin:6px 0 0">League top 10: ${leaders.slice(0, 5).join('; ')}.</p>` : ''}</div>`;
   }
+  // PressBox's featuredPage / leagueTop10: three featured pages a paper, then
+  // the rest of the top 10 with Pin (featured whenever it plays).
+  const SLOT_LABEL = { headliner: 'The headliner', shock: 'The shock', wildcard: 'The wild card', pinned: 'Pinned' };
+  let PINS = null;
+  function featuredMissing() {
+    if (E.errors?.featured) return `This team's page didn't come through (${E.errors.featured}). Rewrite > the featured teams to try again.`;
+    return "The League section's featured pages are turned off in Settings > Budget, or this paper was written before them.";
+  }
+  function featuredPage(p, x, rankOf) {
+    return `<article class="panel feat"><div class="feat-hd">${teamChip(p.team)}<div><span class="keytag">${esc(SLOT_LABEL[p.slot] ?? 'Featured')}</span> <span class="rk">${rankOf(p.team) ? `#${rankOf(p.team)}` : ''}</span> <b class="feat-team" data-team="${esc(p.team)}">${esc(teamFullName(p.team))}</b><div class="muted" style="font-size:12px">Why this paper: ${esc(p.why)}</div></div></div>
+      ${x ? `<h1 class="hed" style="margin-top:10px;font-size:30px">${esc(x.headline)}</h1><p class="dek">${esc(x.dek ?? '')}</p><div class="story">${(x.story ?? []).map((q) => `<p>${esc(q)}</p>`).join('')}</div>
+        <div class="grid row2" style="gap:12px;margin-top:10px"><div class="tt-ahead"><span class="label">Next${x.next?.opponent ? ` · ${esc(x.next.opponent)}` : ''}</span><p>${esc(x.next?.blurb ?? '')}</p></div><div class="tt-num">${x.keyNumber?.value && x.keyNumber?.label?.trim() ? `<b>${esc(x.keyNumber.value)}</b> ${esc(x.keyNumber.label)}` : ''}</div></div>` : `<p class="note">${esc(featuredMissing())}</p>`}
+      ${teamSeasonPanel(p.team)}</article>`;
+  }
   function leagueTop10() {
     const board = E.fairbanks30?.teams?.length ? E.fairbanks30.teams.map((t) => ({ abbr: t.abbr, rank: t.rank, blurb: t.blurb }))
       : Object.values(E.standings ?? {}).flat().slice().sort((a, b) => (b.pct ?? 0) - (a.pct ?? 0)).map((t, i) => ({ abbr: t.abbr, rank: i + 1, blurb: null }));
+    const rankOf = (abbr) => board.find((t) => t.abbr === abbr)?.rank ?? null;
     const top = board.filter((t) => t.abbr !== TEAM).slice(0, 10);
-    return `<div class="panel"><h2>The top 10<span class="label">${E.fairbanks30?.teams?.length ? `The Fairbanks 30${E.fairbanks30.byline ? ` · ${esc(E.fairbanks30.byline)}` : ''}` : 'By record, until the first Fairbanks 30'}</span></h2>
-      <div class="league-rest">${top.map((t) => `<div class="lr-team"><div class="tt-head">${teamChip(t.abbr)}<span class="rk">#${t.rank}</span> <b data-team="${esc(t.abbr)}">${esc(teamFullName(t.abbr))}</b></div>${t.blurb ? `<p>${esc(t.blurb)}</p>` : ''}${teamSeasonPanel(t.abbr)}</div>`).join('')}</div></div>`;
+    const pins = PINS ?? [];
+    const pick = E.featured?.pick;
+    const feat = (pick?.teams ?? []).map((p) => featuredPage(p, (E.featured?.teams ?? []).find((x) => x.team === p.team), rankOf));
+    const rest = top.filter((t) => !(pick?.teams ?? []).some((p) => p.team === t.abbr));
+    const off = pins.filter((p) => !top.some((t) => t.abbr === p));
+    return `${pick?.teams?.length ? `<div class="kicker" style="margin:4px 0 8px">Featured this paper · edition ${E.number}</div>${feat.join('')}` : `<div class="panel"><p class="note" style="margin:0">${E.featured === undefined ? 'Featured team pages start with the next paper.' : "No featured teams this paper: the top 10 haven't played since the last one."}</p></div>`}
+      <div class="panel"><h2>${pick?.teams?.length ? 'The rest of the top 10' : 'The top 10'}<span class="label">${isDemo ? (E.fairbanks30?.teams?.length ? 'The Fairbanks 30' : 'By record') : 'Pin a team to feature it whenever it plays'}</span></h2>
+        <div class="league-rest">${rest.map((t) => { const pinned = pins.includes(t.abbr); return `<div class="lr-team"><div class="tt-head">${teamChip(t.abbr)}<span class="rk">#${t.rank}</span> <b data-team="${esc(t.abbr)}">${esc(teamFullName(t.abbr))}</b>${isDemo ? '' : `<button class="btn quiet small" data-pin="${esc(t.abbr)}" aria-pressed="${pinned}">${pinned ? 'Pinned' : 'Pin'}</button>`}</div>${t.blurb ? `<p>${esc(t.blurb)}</p>` : ''}${teamSeasonPanel(t.abbr)}</div>`; }).join('')}</div></div>
+      ${off.length ? `<p class="note">Pinned but outside the top 10 now: ${off.map((p) => esc(teamFullName(p))).join(', ')}.${isDemo ? '' : ` ${off.map((p) => `<button class="btn quiet small" data-pin="${esc(p)}" aria-pressed="true">Unpin ${esc(p)}</button>`).join(' ')}`}</p>` : ''}
+      ${canRewrite() ? `<p><button class="btn quiet rewrite-this" data-rewrite="featured">Rewrite the featured teams…</button></p>` : ''}`;
   }
   function conferenceView(conf) {
     const rows = (E.standings?.[conf] ?? []).map((x, i) => ({ ...x, seed: i + 1, t: teamData(x.abbr) }));
@@ -957,7 +980,18 @@
       root.innerHTML = `<div class="league-page"><div class="rival-pick">${[['top10', 'Top 10'], ...confs.map((c) => [c, confName(c)])].map(([k, l]) => `<button class="rp ${k === leagueView ? 'on' : ''}" data-league="${esc(k)}">${esc(l)}</button>`).join('')}</div>
         ${leagueView === 'top10' ? leagueTop10() : conferenceView(leagueView)}</div>`;
     };
-    root.onclick = (e) => { const v = e.target.closest?.('[data-league]'); if (v) { leagueView = v.dataset.league; draw(); } };
+    root.onclick = async (e) => {
+      const v = e.target.closest?.('[data-league]'), pin = e.target.closest?.('[data-pin]');
+      if (v) { leagueView = v.dataset.league; draw(); return; }
+      if (!pin) return;
+      const team = pin.dataset.pin, pins = PINS ?? [];
+      const next = pins.includes(team) ? pins.filter((p) => p !== team) : [...pins, team].slice(-3);
+      try {
+        const r = window.boxscore?.setPins ? await window.boxscore.setPins(next) : await fetch('/api/pins', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pins: next }) }).then(async (x) => { const b = await x.json().catch(() => ({})); if (!x.ok) throw new Error(b.error ?? `HTTP ${x.status}`); return b; });
+        PINS = r.pins; draw();
+        toast(PINS.includes(team) ? `${teamFullName(team)} is pinned: it's featured whenever it plays (from the next paper).` : `${teamFullName(team)} unpinned.`);
+      } catch (err) { toast(errText(err)); }
+    };
     draw();
     return root;
   }
@@ -2743,15 +2777,15 @@
   const money = (n) => (n == null ? 'not tracked' : n < 0.01 ? '<$0.01' : `$${n.toFixed(2)}`);
   const DESK_NAMES = {
     preview: 'The Preview', gameStoryMarquee: 'Front page: the marquee game story', gameStoryRoutine: 'Front page: the routine game story', notebook: 'The Notebook', column: 'The Column',
-    fairbanks30: 'The Fairbanks 30 (power rankings)', rebuttal: 'The Rebuttal', nightShift: 'The Night Shift', tenDay: 'The Ten-Day', tenDayRyan: "Ryan's Ten-Day segment",
+    fairbanks30: 'The Fairbanks 30 (power rankings)', featured: 'The featured teams (League)', rebuttal: 'The Rebuttal', nightShift: 'The Night Shift', tenDay: 'The Ten-Day', tenDayRyan: "Ryan's Ten-Day segment",
     mvpLadder: 'MVP Ladder', rookieLadder: 'Rookie Ladder', ladders: 'The MVP and Rookie ladders',
   };
   const deskName = (k) => (k.startsWith('rewrite:') ? `Rewrite: ${deskName(k.slice(8))}` : k.startsWith('factGate:') ? `Copy desk (${DESK_NAMES[k.slice(9)] ?? k.slice(9)})` : DESK_NAMES[k] ?? k);
   // The desks Settings can turn off (src/pipeline.js OPTIONAL_DESKS) and the
   // edition usage labels each one's cost comes from.
-  const BUDGET_DESKS = { preview: ['preview'], notebook: ['notebook'], column: ['column'], fairbanks30: ['fairbanks30'], rebuttal: ['rebuttal'], nightShift: ['nightShift'], tenDay: ['tenDay', 'tenDayRyan'], ladders: ['mvpLadder', 'rookieLadder'] };
+  const BUDGET_DESKS = { preview: ['preview'], notebook: ['notebook'], column: ['column'], fairbanks30: ['fairbanks30'], featured: ['featured'], rebuttal: ['rebuttal'], nightShift: ['nightShift'], tenDay: ['tenDay', 'tenDayRyan'], ladders: ['mvpLadder', 'rookieLadder'] };
   const DESK_NOTES = {
-    preview: "Priya Sandoval's preview of the next game", notebook: "Theo Whitfield's notes from the stretch", column: "Dorian Fairbanks's big opinion piece", fairbanks30: 'all 30 teams ranked, with movement',
+    preview: "Priya Sandoval's preview of the next game", notebook: "Theo Whitfield's notes from the stretch", column: "Dorian Fairbanks's big opinion piece", fairbanks30: 'all 30 teams ranked, with movement', featured: 'three top-10 teams a paper on the League tab (your pins first)',
     rebuttal: 'the morning debate show', nightShift: 'the late-night studio show', tenDay: "Jace Rudd's streaming show with guests, clips, locks and calls", ladders: 'from edition 3 on',
   };
   const canEdit = () => !!window.boxscore;
@@ -2795,6 +2829,40 @@
     if (!root?.style?.setProperty) return;
     if (c?.primary) root.style.setProperty('--accent', c.primary); else root.style.removeProperty('--accent');
     if (c?.secondary) root.style.setProperty('--deep', c.secondary); else root.style.removeProperty('--deep');
+  }
+
+  // ---------- The owner's photos, behind the score banners (PressBox's applyPhotos) ----------
+  // A different one each edition; they stay on this computer.
+  let PHOTOS = [];
+  const photoApi = {
+    list: async () => (window.boxscore?.listPhotos ? window.boxscore.listPhotos() : fetch('/api/photos').then((r) => (r.ok ? r.json() : [])).catch(() => [])),
+    add: async (files) => {
+      if (window.boxscore?.addPhotos) return window.boxscore.addPhotos();
+      const data = await Promise.all([...files].map((f) => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res({ name: f.name, data: fr.result }); fr.onerror = rej; fr.readAsDataURL(f); })));
+      const r = await fetch('/api/photos', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ files: data }) });
+      const x = await r.json().catch(() => ({})); if (!r.ok) throw new Error(x.error ?? `HTTP ${r.status}`); return x;
+    },
+    remove: async (name) => {
+      if (window.boxscore?.removePhoto) return window.boxscore.removePhoto(name);
+      const r = await fetch('/api/photos/remove', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name }) });
+      const x = await r.json().catch(() => ({})); if (!r.ok) throw new Error(x.error ?? `HTTP ${r.status}`); return x;
+    },
+  };
+  function applyPhotos(scope = document) {
+    const n = Number(E?.number ?? 0);
+    scope.querySelectorAll?.('.hero-band')?.forEach((h, i) => {
+      if (!PHOTOS.length) { h.classList.remove('has-photo'); h.style.removeProperty('--photo'); return; }
+      h.style.setProperty('--photo', `url("${PHOTOS[(n + i) % PHOTOS.length].url}")`);
+      h.classList.add('has-photo');
+    });
+  }
+  async function loadPhotos() { if (isDemo) { PHOTOS = []; return; } try { PHOTOS = (await photoApi.list()) ?? []; } catch { PHOTOS = []; } applyPhotos(); }
+  if (typeof MutationObserver !== 'undefined') new MutationObserver((list) => { if (PHOTOS.length && list.some((m) => m.addedNodes.length)) applyPhotos(); }).observe(document.querySelector('main') ?? document.body, { childList: true, subtree: true });
+  function photosFieldHtml(edit) {
+    return `<div class="field"><h3>Photos</h3>
+      <p class="hint">Your own photos (the arena, the city, the team) go behind the score banners, a different one each edition. They stay on this computer. JPG, PNG or WebP, up to 30.</p>
+      <div class="photo-grid" id="photoGrid">${PHOTOS.map((p) => `<figure><img src="${esc(p.url)}" alt="" loading="lazy">${edit ? `<button class="btn quiet small" data-photo-remove="${esc(p.name)}" title="Remove">×</button>` : ''}</figure>`).join('') || '<p class="muted" style="margin:0">No photos yet.</p>'}</div>
+      ${edit ? `<button class="btn quiet" id="addPhotos">Add photos</button>${window.boxscore ? '' : '<input type="file" id="photoFiles" accept=".jpg,.jpeg,.png,.webp" multiple hidden>'}` : ''}</div>`;
   }
 
   function renderSettings(cfg, reachable) {
@@ -2841,7 +2909,8 @@
       <div class="field"><h3>Team colors</h3>
         <p class="hint">${cfg?.colors ? 'Using your colors.' : "Using the Hornets' colors."}</p>
         <div class="row"><label>Highlight <input type="color" id="c1" value="${esc(cfg?.colors?.primary ?? '#00b2a9')}"${dis}></label><label>Field <input type="color" id="c2" value="${esc(cfg?.colors?.secondary ?? '#1d1160')}"${dis}></label>
-        ${cfg?.colors && edit ? '<button class="btn quiet" id="resetColors">Use the Hornets\' colors</button>' : ''}</div></div>`;
+        ${cfg?.colors && edit ? '<button class="btn quiet" id="resetColors">Use the Hornets\' colors</button>' : ''}</div></div>
+      ${isDemo ? '' : photosFieldHtml(edit || reachable)}`;
     renderBudget(cfg).catch(() => {});
     const on = (id, ev, fn) => document.getElementById(id)?.addEventListener(ev, async (e) => { try { await fn(e); } catch (err) { toast(errText(err)); } });
     const rerender = (next) => renderSettings(next, reachable);
@@ -2863,6 +2932,11 @@
     on('voiceOn', 'change', (e) => { voice.on = e.target.checked; setPref('voiceOn', voice.on); if (!voice.on) stopSpeaking(); document.body.classList.toggle('no-voice', !voice.on); });
     on('voiceRate', 'input', (e) => { voice.rate = Number(e.target.value); setPref('voiceRate', voice.rate); document.getElementById('voiceRateVal').textContent = `${voice.rate.toFixed(2)}×`; });
     on('testVoice', 'click', () => speak([{ who: 'Jace Rudd', role: 'streamer', text: 'This is The Box Score. Charlotte is three and three, and the room wants answers.' }], 'test'));
+    // Photos work in the preview too (the dev server's /api/photos).
+    const afterPhotos = (r) => { PHOTOS = r?.photos ?? r ?? PHOTOS; if (r?.skipped?.length) toast(`Not added: ${r.skipped.join(', ')}`); applyPhotos(); rerender(appSettings ?? cfg); };
+    on('addPhotos', 'click', async () => { if (window.boxscore) { afterPhotos(await photoApi.add()); toast('Photos added.'); } else document.getElementById('photoFiles')?.click(); });
+    on('photoFiles', 'change', async (e) => { if (!e.target.files?.length) return; afterPhotos(await photoApi.add(e.target.files)); toast('Photos added.'); });
+    on('photoGrid', 'click', async (e) => { const b = e.target.closest?.('[data-photo-remove]'); if (!b) return; afterPhotos(await photoApi.remove(b.dataset.photoRemove)); });
     if (!edit) return;
     on('pickExports', 'click', async () => { rerender(await window.boxscore.chooseExports()); await boot(); });
     on('watchExports', 'change', async (e) => { await settingsApi({ watch: e.target.checked }); });
@@ -2935,7 +3009,7 @@
     TEAMS = state?.edition ? (state.teams ?? null) : null;
     HAS_KEY = !!state?.hasApiKey; LATEST = state?.editions?.at(-1) ?? null;
     if (Array.isArray(state?.rivals) && state.rivals.length) RIVAL_LIST = state.rivals;
-    INJURIES = state?.injuries ?? {}; INJURIES_AS_OF = state?.injuriesAsOf ?? null; PRESS_INFO = state?.pressInfo ?? null;
+    INJURIES = state?.injuries ?? {}; INJURIES_AS_OF = state?.injuriesAsOf ?? null; PINS = state?.featuredPins ?? []; loadPhotos(); PRESS_INFO = state?.pressInfo ?? null;
     SCENES = state?.scenes ?? []; ROOM = state?.room ?? null; SCENE_DUE = !!state?.sceneDue; MEETING_DUE = !!state?.teamMeetingDue;
 
     renderTicker();

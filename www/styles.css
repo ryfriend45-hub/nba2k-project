@@ -849,3 +849,25 @@ blockquote.pull { margin: 22px 0; padding: 4px 0 4px 20px; border-left: 3px soli
 blockquote.pull p { font: italic 600 23px/1.35 var(--serif); margin: 0 0 6px; }
 .aw-bar { display: inline-block; height: 8px; border-radius: 0 4px 4px 0; background: var(--ink-3); vertical-align: middle; margin-right: 6px; }
 .aw-bar.win { background: var(--accent); }
+
+/* ---------- PressBox's featured teams (web/index.html) ---------- */
+.feat { margin-bottom: 16px; } .feat-hd { display: flex; gap: 12px; align-items: center; } .feat-team { font: 800 22px var(--cond); text-transform: uppercase; }
+.tt-num b { font: 800 18px var(--cond); color: var(--accent); }
+[data-layout="newsroom"] .tt-num b { color: var(--ink); }
+
+/* ---------- PressBox's photos behind the banners (web/index.html) ---------- */
+/* ---------- The owner's photos behind the banners (both layouts) ---------- */
+.hero-band.has-photo, .team-banner.has-photo {
+  background-image:
+    linear-gradient(90deg, color-mix(in oklab, var(--deep) 97%, #000) 0%, color-mix(in oklab, var(--deep) 80%, transparent) 30%, color-mix(in oklab, var(--deep) 38%, transparent) 55%, color-mix(in oklab, var(--deep) 88%, transparent) 76%, color-mix(in oklab, var(--deep) 97%, #000) 100%),
+    linear-gradient(0deg, color-mix(in oklab, var(--deep) 88%, #000) 0%, transparent 60%),
+    var(--photo);
+  background-size: cover; background-position: center 45%;
+}
+.hero-band.has-photo { padding-top: 64px; }
+:is(.hero-band, .team-banner).has-photo :is(.label, .kicker, .meta, .sl-sub) { text-shadow: 0 1px 6px rgba(0,0,0,.85); }
+.team-banner.has-photo { min-height: 200px; }
+.photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin: 8px 0 10px; }
+.photo-grid figure { position: relative; margin: 0; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+.photo-grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-grid .btn { position: absolute; top: 4px; right: 4px; padding: 0 8px; min-height: 0; line-height: 1.6; background: rgba(0,0,0,.6); }

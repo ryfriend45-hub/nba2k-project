@@ -116,6 +116,26 @@ Choices are what Ryan does or says, four genuinely different ways (e.g. talk to 
     maxTokens: 1200,
   },
 
+  // The League section's featured pages (PressBox's featured desk): three teams a paper.
+  featured: {
+    tier: 'main',
+    task: `Write the LEAGUE SECTION's featured pages, one per team in THIS PAPER'S FEATURED TEAMS, in that order, from SPOTLIGHT TEAMS and the rest of FACTS. For each:
+- team (the abbreviation as given), headline (the team's stretch in one idea), dek.
+- story: 3-5 paragraphs, 250-400 words: the stretch the way a national writer files it (the games that mattered, by date and opponent; who carried it, with his numbers from SPOTLIGHT TEAMS; what it means for the standings and the Fairbanks 30), then the season so far in a sentence or two.
+- next: its next game: opponent (as in FACTS) and 2-3 sentences on the matchup and why it matters; nothing about it the facts don't hold.
+- keyNumber: one number from FACTS that explains its stretch, with a short label.
+Every fact from FACTS; a stat you can't find there doesn't go in. Rank and record exactly as FACTS gives them. No quotes from anyone: players and coaches are real people.`,
+    schema: () => obj({
+      teams: arr(obj({
+        team: str(), headline: str(), dek: str(),
+        story: arr(str(), '3-5 paragraphs', { min: 2, max: 6, lenient: true }),
+        next: obj({ opponent: str(), blurb: str() }),
+        keyNumber: obj({ value: str(), label: str('what it counts, a few words; never empty') }),
+      }), 'one per featured team, in order', { min: 1, max: 3 }),
+    }),
+    maxTokens: 6000,
+  },
+
   // The season in review (PressBox's review desk): the beat writer's long read.
   seasonReview: {
     tier: 'main',
