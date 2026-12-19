@@ -226,6 +226,16 @@ details.box[open] summary { margin-bottom: 10px; }
 .ctabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
 table.box-t thead + tbody + thead th { padding-top: 14px; }
 
+/* PressBox's records page (lines 544, 671-677). */
+.wa-title { font: 800 24px var(--display, var(--cond)); text-transform: uppercase; margin: 0 0 12px; }
+.rec-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+.rec-t td { padding: 6px 8px; } .rec-t td.b { font-weight: 800; }
+.chases { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.chase { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.chase .ch-top { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+.chase .ch-bar { height: 8px; border-radius: 4px; background: var(--line); margin: 8px 0 6px; overflow: hidden; } .chase .ch-bar i { display: block; height: 100%; background: var(--accent); }
+.chase .ch-bot { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted, #9aa4b2); flex-wrap: wrap; }
+
 /* PressBox's card dialog and toast (lines 969-973, 992), for Add to lore. */
 dialog#card { width: min(1040px, 94vw); max-height: 90vh; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 16px; padding: 0; overflow: auto; }
 dialog#card::backdrop { background: rgba(0,0,0,.72); backdrop-filter: blur(3px); }

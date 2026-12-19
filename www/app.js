@@ -236,7 +236,7 @@
       ...r.broken.map((x) => `<li><small class="up">New record</small><b>${esc(x.name)}</b> · ${SCOPE_LABEL[x.scope].toLowerCase()} ${esc(x.label.toLowerCase())}: <b class="num">${x.value}</b>${x.previous ? ` <span class="muted">(was ${x.previous.value}, ${esc(x.previous.name)})</span>` : ''}</li>`),
       ...r.chases.slice(0, 4 - Math.min(2, r.broken.length)).map((c) => `<li><small>${c.kind === 'record' ? 'Record chase' : 'Milestone'}</small><b>${esc(c.name)}</b> needs <b class="num">${c.need}</b> ${esc(c.label.toLowerCase())} for ${c.kind === 'record' ? `the ${c.scope} record (${c.target})` : `${c.target} ${c.scope === 'career' ? `since ${esc(r.since)}` : 'this season'}`}</li>`),
     ];
-    return `<div class="panel"><h2>Record watch<span class="label">Since ${esc(r.since)}</span></h2><ul class="heads">${items.join('')}</ul></div>`;
+    return `<div class="panel"><h2 class="golink" data-go="Awards:records">Record watch<span class="label">Since ${esc(r.since)} →</span></h2><ul class="heads">${items.join('')}</ul></div>`;
   }
 
   // PressBox's top25Card(10): the Fairbanks 30's top ten, with each team's
@@ -303,9 +303,12 @@
   }
 
   // Switches to a tab by its nav label - PressBox's data-go links.
-  function jumpToTab(label) {
+  // "Awards:records" jumps to the tab, then to that section (PressBox's program:records).
+  function jumpToTab(target) {
+    const [label, section] = String(target).split(':');
     const btn = [...$('nav.tabs').querySelectorAll('button')].find((b) => b.textContent === label);
     btn?.onclick?.();
+    if (section) document.getElementById?.(section)?.scrollIntoView?.({ block: 'start' });
   }
 
   // PressBox's card dialog and toast (web/index.html openCard()/toast()).
@@ -908,11 +911,29 @@
   </div>`;
   }
 
+  // PressBox's recordsHtml() (its Program page): the chase, then the record
+  // book by scope and the team's marks (src/gen/records.js), since the archive began.
+  function recordsHtml() {
+    const r = E.records;
+    if (!r) return '';
+    const pctOf = (c) => Math.min(100, Math.round((c.current / c.target) * 100));
+    const who = (x) => `<b${x.current ? pdata(x.name) : ''}>${esc(x.name)}</b>${x.current ? '' : ' <span class="muted" style="font-size:12px">(former)</span>'}`;
+    const table = (scope) => `<div class="panel"><h2>${SCOPE_LABEL[scope]}</h2><table class="t rec-t"><tbody>${r.records.filter((x) => x.scope === scope).map((x) => {
+      const fresh = r.broken.some((b) => b.stat === x.stat && b.scope === scope);
+      return `<tr class="${fresh ? 'me' : ''}"><td>${esc(x.label)}</td><td class="num b">${x.value}</td><td>${who(x)}${fresh ? ' <span class="keytag">New</span>' : ''}${x.inProgress ? ' <span class="muted" style="font-size:11px">· active</span>' : ''}</td><td class="muted">${scope === 'career' ? '' : scope === 'game' ? `${esc(shortDate(x.date))}${x.opponent ? ` vs ${esc(x.opponent)}` : ''}` : esc(x.season ?? '')}</td></tr>`; }).join('')}</tbody></table></div>`;
+    const chases = r.chases.length ? `<div class="panel"><h2>The chase<span class="label">Current players</span></h2><div class="chases">${r.chases.map((c) => `<div class="chase"><div class="ch-top"><b${pdata(c.name)}>${esc(c.name)}</b><span class="muted">${esc(c.label)} · ${c.scope}</span></div>
+        <div class="ch-bar"><i style="width:${pctOf(c)}%"></i></div><div class="ch-bot"><span class="num"><b>${c.current}</b> / ${c.target}</span><span>${c.kind === 'record' ? `Record: ${esc(c.holder)}${c.holderSeason && c.scope === 'season' ? ` (${esc(c.holderSeason)})` : ''}` : 'Milestone'}</span><span class="num">${c.need} to go${c.pace ? ` · pace ${c.pace}` : ''}</span></div></div>`).join('')}</div></div>` : '';
+    const team = `<div class="panel"><h2>Team</h2><table class="t rec-t"><tbody>${r.teamRecords.map((t) => `<tr class="${t.isNew ? 'me' : ''}"><td>${esc(t.label)}</td><td class="num b">${t.value}</td><td>${esc(t.detail ?? '')}${t.opponent ? ` vs ${esc(t.opponent)}` : ''}${t.isNew ? ' <span class="keytag">New</span>' : ''}${t.inProgress ? ' <span class="muted" style="font-size:11px">· active</span>' : ''}</td><td class="muted">${esc(t.season)}</td></tr>`).join('')}
+        <tr><td>Record since ${esc(r.since)}</td><td class="num b">${r.totals.w}-${r.totals.l}</td><td>Current streak: ${r.current.streak ? `W${r.current.streak}` : '–'}</td><td></td></tr></tbody></table></div>`;
+    return `<section class="records" id="records"><h2 class="wa-title" style="margin-top:28px">Hornets records<span class="muted" style="font:400 13px var(--sans);text-transform:none;margin-left:10px">Since ${esc(r.since)}, from every game the paper has archived. The archive doesn't know the franchise's history before that.</span></h2>
+      ${chases}<div class="grid rec-grid" style="margin-top:16px">${table('game')}${table('season')}${table('career')}${team}</div></section>`;
+  }
+
   function renderAwards() {
     const root = el('div');
     const ladders = ladderHtml('mvpLadder', 'MVP ladder') + ladderHtml('rookieLadder', 'Rookie ladder');
     root.innerHTML = `${ladders ? `<div class="grid row2">${ladders}</div>` : '<div class="panel"><p class="note">The MVP and Rookie ladders start with the third edition, once there\'s enough of the season to rank.</p></div>'}
-      ${seasonAwardsHtml() ? `<div style="margin-top:16px">${seasonAwardsHtml()}</div>` : ''}${honorsHtml()}`;
+      ${seasonAwardsHtml() ? `<div style="margin-top:16px">${seasonAwardsHtml()}</div>` : ''}${honorsHtml()}${recordsHtml()}`;
     return root;
   }
 
