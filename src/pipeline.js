@@ -111,8 +111,10 @@ export function prepareEdition({ archive, season, team, asOfLast = null }) {
   const games = archive.seasonGames(season).filter((g) => g.away.abbr === team || g.home.abbr === team);
   const since = asOfLast ? games.filter((g) => g.date > asOfLast) : games;
   if (since.length < 3) return { ready: false, reason: `only ${since.length} ${team} game(s) since the last edition (needs 3-4)`, games: since };
-  const take = since.slice(0, 4);
   const number = Number(archive.getMeta('last_edition_number') ?? 0) + 1;
+  // The first edition catches the paper up: every game so far (owner, December
+  // 2026). From edition 2 on, the usual 3-4.
+  const take = number === 1 && !asOfLast ? since : since.slice(0, 4);
   return { ready: true, games: take, asOf: take.at(-1).date, dateRange: [take[0].date, take.at(-1).date], number };
 }
 

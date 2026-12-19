@@ -17,7 +17,7 @@ async function archiveFourGames() {
   return openArchive(dataDir);
 }
 
-test('prepareEdition: not ready with fewer than 3 games, ready and capped at 4 with more', async () => {
+test('prepareEdition: not ready with fewer than 3 games; the first edition takes every game, later ones cap at 4', async () => {
   const twoGame = await openArchive(await (async () => {
     const ex = await tmpDir('ex'), data = await tmpDir('data');
     await fs.mkdir(ex, { recursive: true });
@@ -36,6 +36,13 @@ test('prepareEdition: not ready with fewer than 3 games, ready and capped at 4 w
   assert.equal(ready.ready, true);
   assert.equal(ready.games.length, 4);
   assert.equal(ready.asOf, '2026-10-26');
+  // Six games: edition 1 takes all six; once an edition exists, the next takes 4.
+  const six = [...ready.games, ...ready.games.map((g, i) => ({ ...g, id: `X${i}`, date: `2026-11-0${i + 1}` }))].slice(0, 6);
+  const fake = (meta) => ({ seasonGames: () => six, getMeta: (k) => meta[k] ?? null });
+  const first = prepareEdition({ archive: fake({}), season: '2026-27', team: 'AAA' });
+  assert.deepEqual([first.number, first.games.length, first.asOf], [1, 6, '2026-11-02']);
+  const later = prepareEdition({ archive: fake({ last_edition_number: 1 }), season: '2026-27', team: 'AAA', asOfLast: '2026-10-01' });
+  assert.deepEqual([later.number, later.games.length], [2, 4]);
   a.close();
 });
 

@@ -106,7 +106,7 @@
 
   // Evergreen explainer (docs/STYLE-GUIDE.md section 0) - the same for every
   // edition, so it's not part of the generated edition data.
-  const CADENCE_NOTE = 'An edition runs every 3-4 Hornets games played, not a calendar week (docs/STYLE-GUIDE.md section 0).';
+  const CADENCE_NOTE = 'An edition runs every 3-4 Hornets games played, not a calendar week; the first one covers every game so far (docs/STYLE-GUIDE.md section 0).';
 
   // ---------- Home: PressBox's RENDER.home (web/index.html) ----------
   // Left rail programCard/nextCard/recordWatchCard/top25Card, the hero

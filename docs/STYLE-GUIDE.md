@@ -14,6 +14,10 @@ an early-season bye) and won't cram too much into one during a heavy one (a
 back-to-back-laden stretch). Supersedes the "a paper a week" decision in
 `HANDOFF.md` section 1. Every "weekly" below means "every edition."
 
+**The first edition is the exception (owner, December 2026):** it takes every
+Hornets game played so far, however many, so the paper starts caught up. From
+edition 2 on, the usual 3-4.
+
 ## 1. Shared voice rules (apply to every piece)
 
 - Plain, modern sports-media sentences. No parody, no purple prose. Short paragraphs.
