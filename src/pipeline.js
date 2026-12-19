@@ -21,6 +21,7 @@ import { standings, CONFERENCE } from './ingest/sigil.js';
 import { leagueTeams } from './gen/teams.js';
 import { keyPlayerVoices, voicesFacts } from './gen/voices.js';
 import { lockerFacts, SCENE_LENGTH } from './gen/scenes.js';
+import { stancesOf, settle, receiptsFacts } from './gen/receipts.js';
 
 // MVP/Rookie ladders start once there's enough of the season to rank
 // (docs/STYLE-GUIDE.md section 2: "every edition from the 3rd on").
@@ -418,6 +419,12 @@ export async function gradePress({ config, presser, answers }) {
   return { grade, usage };
 }
 
+// A team name as the shows say it ("Thunder", "the Heat", "OKC") to its abbreviation.
+export function teamResolver(archive, season) {
+  const rows = archive.all('SELECT DISTINCT home AS abbr, home_name AS name FROM games WHERE season = ?', [season]);
+  return (nick) => { const n = String(nick ?? '').trim().toLowerCase().replace(/^the /, ''); if (!n) return null; return rows.find((r) => r.abbr.toLowerCase() === n || String(r.name).toLowerCase().endsWith(n))?.abbr ?? null; };
+}
+
 // The owner's storyline edits (PressBox's editStoryline): a new title, summary
 // or "what answers it", or closed with how it ended. Kept by id, so every
 // later edition carries the owner's version.
@@ -548,8 +555,12 @@ export async function publishEdition({ archive, season, games, asOf, config, num
       t.lastRank = t.prev ?? t.rank; // the archive's own, over whatever the model wrote
     }
   }
-  edition.shows.rebuttal = keep('rebuttal') ? existing.shows?.rebuttal ?? null : await optional('rebuttal', 'rebuttal', { facts: [stretchFacts, leagueFacts], task: DESKS.rebuttal.task, schema: DESKS.rebuttal.schema(), maxTokens: DESKS.rebuttal.maxTokens });
-  edition.shows.nightShift = keep('nightShift') ? existing.shows?.nightShift ?? null : await optional('nightShift', 'nightShift', { facts: [stretchFacts, leagueFacts], task: DESKS.nightShift.task, schema: DESKS.nightShift.schema(), maxTokens: DESKS.nightShift.maxTokens });
+  // The cast hears its record: last paper's takes, settled, and the owner's call.
+  const teamOf = teamResolver(archive, season);
+  const prevStances = previous ? settle(stancesOf(previous, Number(number) - 1, previous.dateRange?.[1] ?? '', teamOf), archive, season) : [];
+  const showReceipts = (src) => receiptsFacts(prevStances, previous?.shows?.[src]?.userVerdict ?? null);
+  edition.shows.rebuttal = keep('rebuttal') ? existing.shows?.rebuttal ?? null : await optional('rebuttal', 'rebuttal', { facts: [stretchFacts, leagueFacts, showReceipts('rebuttal')], task: DESKS.rebuttal.task, schema: DESKS.rebuttal.schema(), maxTokens: DESKS.rebuttal.maxTokens });
+  edition.shows.nightShift = keep('nightShift') ? existing.shows?.nightShift ?? null : await optional('nightShift', 'nightShift', { facts: [stretchFacts, leagueFacts, showReceipts('nightShift')], task: DESKS.nightShift.task, schema: DESKS.nightShift.schema(), maxTokens: DESKS.nightShift.maxTokens });
   edition.shows.tenDay = keep('tenDay') ? existing.shows?.tenDay ?? null : await optional('tenDay', 'tenDay', { facts: [leagueFacts, stretchFacts, upcomingFacts], task: DESKS.tenDay.task, schema: DESKS.tenDay.schema(), maxTokens: DESKS.tenDay.maxTokens });
   if (keep('tenDay')) { if (existing.shows?.ryanSegment) edition.shows.ryanSegment = existing.shows.ryanSegment; }
   else if (ryanAnswers.length) {

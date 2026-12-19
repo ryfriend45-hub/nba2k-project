@@ -1859,7 +1859,7 @@
         <div class="kicker" style="margin:18px 0 8px">On the show this week</div>
         <div class="guests">${(sh.guests ?? []).map((g) => `<div class="guest${abbrOf(g.team) === TEAM ? ' ours' : ''}">${lower(g, true)}</div>`).join('')}${ps ? `<div class="guest ours"><div class="l3 big" style="--tc:${esc(readableColor(TEAM))}">${teamChip(TEAM)}<div><b>${esc(ps.name)}</b><span>The Hornets segment</span></div></div></div>` : ''}</div>
         ${locks.length ? `<div class="kicker" style="margin:18px 0 8px">${esc(host)}'s locks</div>
-        <div class="locks">${locks.map((lk) => `<div class="lock">${lk.wa ? teamChip(lk.wa) : ''}<div><b>${esc(lk.winner)} ${lk.ws}-${lk.ls}</b><span>over ${esc(lk.loser)}</span><p>${esc(lk.why)}</p></div></div>`).join('')}</div>`
+        <div class="locks">${locks.map((lk, i) => { const st = stanceById(`${E.number}:tenDay:${i}`); return `<div class="lock">${lk.wa ? teamChip(lk.wa) : ''}<div><b>${esc(lk.winner)} ${lk.ws}-${lk.ls}</b><span>over ${esc(lk.loser)}</span><p>${esc(lk.why)}</p>${st ? `<div>${verdictTag(st)}${st.ruling ? ` <span class="muted" style="font-size:12px">${esc(st.ruling.why)}</span>` : ''}</div>` : ''}</div></div>`; }).join('')}</div>`
           : sh.locks?.note ? `<div class="kicker" style="margin:18px 0 8px">${esc(host)}'s locks</div><p class="note">${esc(sh.locks.note)}</p>` : ''}
         ${(sh.calls ?? []).length ? `<div class="kicker" style="margin:18px 0 8px">On the phones</div><div class="calls">${sh.calls.map((c) => `<div class="call"><div class="call-hd" style="margin:0"><span class="call-ico">☎</span><b>${esc(c.caller)}</b></div>${callLine(c) ? `<p>“${esc(callLine(c))}”</p>` : ''}${ending[c.outcome] ? `<p class="muted" style="font-size:12px">${ending[c.outcome]}</p>` : ''}</div>`).join('')}</div>` : ''}
         ${showFull ? `<div class="episode">${segs.map((sg, c) => `<div class="seg" data-chapter="${c + 1}">${sg.guest ? lower(sg.guest, true) : `<h3>${esc(sg.title)}</h3>`}
@@ -1890,13 +1890,65 @@
     return root;
   }
 
+  // ---------- Receipts (PressBox's stances) and "Who actually won?" ----------
+  let RECEIPTS = null, receiptsAt = null;
+  const SOURCE_LABEL = { tenDay: 'The Ten-Day', rebuttal: 'The Rebuttal', nightShift: 'The Night Shift' };
+  const verdictTag = (s) => `<span class="ruling r-${s.status === 'right' ? 'kept' : s.status === 'wrong' ? 'broken' : 'open'}">${s.status === 'right' ? 'Called it' : s.status === 'wrong' ? 'Busted' : 'Open'}${s.ruling ? ' · by the numbers' : ''}</span>`;
+  async function loadReceipts() {
+    if (isDemo) { RECEIPTS = { cast: [], stances: [] }; return RECEIPTS; }
+    if (RECEIPTS && receiptsAt === E.number) return RECEIPTS;
+    try { RECEIPTS = window.boxscore?.receipts ? await window.boxscore.receipts() : await fetch('/api/receipts').then((r) => (r.ok ? r.json() : { cast: [], stances: [] })); }
+    catch { RECEIPTS = { cast: [], stances: [] }; }
+    receiptsAt = E.number;
+    return RECEIPTS;
+  }
+  const stanceById = (id) => (RECEIPTS?.stances ?? []).find((x) => x.id === id);
+  function receiptsPanel() {
+    const r = RECEIPTS?.cast ?? [];
+    if (!r.length) return `<div class="panel receipts"><h2>Receipts<span class="label">Every take, settled by the numbers</span></h2><p class="note" style="margin:0">${isDemo ? 'Receipts are kept per league.' : 'The cast\'s takes and locks show up here and settle as the games are played.'}</p></div>`;
+    const settled = (RECEIPTS.stances ?? []).filter((s) => s.ruling).sort((a, b) => (a.ruling.date < b.ruling.date ? 1 : -1)).slice(0, 3);
+    return `<div class="panel receipts"><h2>Receipts<span class="label">All seasons</span></h2>
+      ${r.map((p) => `<div class="rcpt"><div class="who"><b>${esc(p.name)}</b><span>${p.right}-${p.wrong}${p.rate != null ? ` · ${p.rate}%` : ''}${p.open ? ` · ${p.open} open` : ''}${p.viewerWins ? ` · ${p.viewerWins} viewer win${p.viewerWins > 1 ? 's' : ''}` : ''}</span></div>
+        <div class="rbar"><i class="r" style="flex:${p.right}"></i><i class="w" style="flex:${p.wrong}"></i><i class="o" style="flex:${p.open}"></i></div></div>`).join('')}
+      ${settled.length ? `<div class="label" style="margin:12px 0 4px">Just settled</div>${settled.map((s) => `<div class="rset">${verdictTag(s)} <b>${esc(s.name)}</b>: “${esc(s.claim)}”<div class="muted" style="font-size:12px">${esc(s.ruling.why ?? '')}</div></div>`).join('')}` : ''}
+      <button class="btn quiet" data-receipts style="margin-top:10px">Every take</button></div>`;
+  }
+  document.addEventListener?.('click', (e) => {
+    if (!e.target.closest?.('[data-receipts]')) return;
+    const list = (RECEIPTS?.stances ?? []).slice().reverse();
+    openCard('Receipts', `<div class="kicker">Receipts</div><h1 class="hed" style="margin:6px 0 12px">Every take, and how it held up</h1>
+      ${list.map((s) => `<div class="rset">${verdictTag(s)} <b>${esc(s.name)}</b> · <span class="label">Edition ${s.edition} · ${esc(SOURCE_LABEL[s.source] ?? s.source)}</span><p style="margin:4px 0">“${esc(s.claim)}”</p><div class="muted" style="font-size:13px">${esc(s.ruling?.why ?? s.progress ?? '')}</div></div>`).join('') || '<p class="note">No takes yet.</p>'}`);
+  });
+  function verdictHtml(key) {
+    const sh = E.shows?.[key];
+    if (isDemo || !sh) return '';
+    const cast = String(sh.cast ?? '').split(',').map((c) => c.trim()).filter(Boolean);
+    const mine = (RECEIPTS?.cast ?? []).filter((p) => p.viewerWins).map((p) => `${esc(p.name)} ${p.viewerWins}`).join(' · ');
+    return `<div class="seg verdict-seg"><div class="verdict"><span class="label">Who actually won?</span>${cast.map((n) => `<button class="btn quiet" data-verdict="${esc(n)}" data-verdict-show="${key}" aria-pressed="${sh.userVerdict === n}">${esc(n)}</button>`).join('')}</div>
+      <p class="note verdict-note">${sh.userVerdict ? `Your call on this episode: <b>${esc(sh.userVerdict)}</b> won it.${mine ? ` Your picks so far: ${mine}.` : ''} Next paper's show will bring it up.` : "Pick who really won this episode. It goes on the cast's record now, and next paper's show brings it up."}</p>
+      ${(sh.takes ?? []).length ? `<div class="label" style="margin:10px 0 4px">On the record from this episode</div>${sh.takes.map((t, i) => { const st = stanceById(`${E.number}:${key}:${i}`); return `<div class="rset">${st ? verdictTag(st) : '<span class="ruling r-open">Not checkable</span>'} <b>${esc(t.by)}</b>: “${esc(t.claim)}”${st ? `<div class="muted" style="font-size:12px">${esc(st.ruling?.why ?? st.progress ?? '')}</div>` : ''}</div>`; }).join('')}` : ''}</div>`;
+  }
+  document.addEventListener?.('click', async (e) => {
+    const b = e.target.closest?.('[data-verdict]');
+    if (!b) return;
+    const key = b.dataset.verdictShow, name = b.dataset.verdict;
+    try {
+      if (window.boxscore?.setVerdict) await window.boxscore.setVerdict(E.number, key, name);
+      else { const r = await fetch('/api/verdict', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ number: E.number, show: key, name }) }); const x = await r.json().catch(() => ({})); if (!r.ok) throw new Error(x.error ?? `HTTP ${r.status}`); }
+      E.shows[key].userVerdict = name;
+      RECEIPTS = null; await loadReceipts();
+      redrawShows?.();
+      toast(`Noted: ${name} won this episode.`);
+    } catch (err) { toast(errText(err)); }
+  });
+
   function renderShows() {
     const root = el('div');
     const select = el('div', 'show-select');
     const body = el('div');
     const views = {
-      'The Rebuttal': () => el('div', null, talkShowHtml('rebuttal')),
-      'The Night Shift': () => el('div', null, talkShowHtml('nightShift')),
+      'The Rebuttal': () => el('div', null, talkShowHtml('rebuttal') + verdictHtml('rebuttal')),
+      'The Night Shift': () => el('div', null, talkShowHtml('nightShift') + verdictHtml('nightShift')),
       'The Ten-Day': () => el('div', null, tenDayHtml()),
       ...(E.shows?.ryanSegment ? { "Ryan's Ten-Day segment": renderRyanSegment } : {}),
     };
@@ -1916,11 +1968,13 @@
       }
       body.innerHTML = '';
       body.appendChild(views[active]());
+      body.appendChild(el('div', 'receipts-wrap', receiptsPanel()));
       listenButtons();
     }
     root.appendChild(select);
     root.appendChild(body);
     draw();
+    loadReceipts().then(() => draw());
     redrawShows = draw;
     return root;
   }

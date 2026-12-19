@@ -11,7 +11,8 @@ import path from 'node:path';
 import { openArchive } from '../archive.js';
 import { syncLeague, latestSnapshot } from '../sync.js';
 import { readLore, writeLore } from '../lore.js';
-import { prepareEdition, publishEdition, REWRITE_SECTIONS, applyStoryEdits, pressDesk, gradePress, pressWords, lockerDesk } from '../pipeline.js';
+import { prepareEdition, publishEdition, REWRITE_SECTIONS, applyStoryEdits, pressDesk, gradePress, pressWords, lockerDesk, teamResolver } from '../pipeline.js';
+import { stancesOf, settle, castRecord } from '../gen/receipts.js';
 import { sceneTriggers, applyMeeting, SCENE_LENGTH, ROOM_START } from '../gen/scenes.js';
 import { hasApiKey, summarizeUsage } from '../gen/claude.js';
 import { leagueTeams, teamMentions } from '../gen/teams.js';
@@ -175,6 +176,35 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     fs.writeFileSync(recordFile(), JSON.stringify(all, null, 2));
   }
   async function pressRecord() { return demo ? [] : readRecord(); }
+
+  // ---- Receipts (PressBox's stances): every take, settled by the numbers ----
+  async function receipts() {
+    if (demo) return { cast: [], stances: [] };
+    const nums = listEditionNumbers();
+    if (!nums.length) return { cast: [], stances: [] };
+    const a = await openArchive(dataDir());
+    try {
+      const season = a.one('SELECT season FROM syncs ORDER BY id DESC LIMIT 1')?.season;
+      const teamOf = teamResolver(a, season);
+      const eds = nums.map((k) => ({ k, x: readEdition(k) })).filter((e) => e.x?.edition);
+      const all = settle(eds.flatMap(({ k, x }) => stancesOf(x.edition, k, (x.dateRange ?? x.edition.dateRange ?? [])[1] ?? '', teamOf)), a, season);
+      const verdicts = eds.flatMap(({ x }) => ['rebuttal', 'nightShift'].map((src) => x.edition.shows?.[src]?.userVerdict).filter(Boolean));
+      return { cast: castRecord(all, verdicts), stances: all };
+    } finally { a.close(); }
+  }
+  // "Who actually won?" on a debate show: the owner's call, on the cast's record now.
+  async function setVerdict(number, show, name) {
+    if (demo) throw new Error('Verdicts are kept per league.');
+    if (!['rebuttal', 'nightShift'].includes(show)) throw new Error('Unknown show.');
+    const x = readEdition(Number(number));
+    const sh = x?.edition?.shows?.[show];
+    if (!sh) throw new Error('That episode is not in this paper.');
+    const cast = String(sh.cast ?? '').split(',').map((c) => c.trim()).filter(Boolean);
+    if (name && !cast.includes(name)) throw new Error('That is not one of the cast.');
+    sh.userVerdict = name || null;
+    writeEdition(x);
+    return { ok: true, verdict: sh.userVerdict };
+  }
 
   // ---- The Locker Room (PressBox's scenes and team meeting) ----
   const scenesFile = () => path.join(dataDir(), 'scenes.json');
@@ -582,5 +612,5 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     return writeLore(dataDir(), input);
   }
 
-  return { sync, run, syncIfChanged, getState, watch, usageReport, teamStory, frontPages, rewrite, predict, rivalry, editStoryline, saveVoice, press, pressRecord, lockerRoom, teamMeeting, getLore, saveLore, status: () => ({ ...status }) };
+  return { sync, run, syncIfChanged, getState, watch, usageReport, teamStory, frontPages, rewrite, predict, rivalry, editStoryline, saveVoice, press, pressRecord, lockerRoom, teamMeeting, receipts, setVerdict, getLore, saveLore, status: () => ({ ...status }) };
 }
