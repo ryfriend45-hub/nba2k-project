@@ -206,3 +206,13 @@ test('teamSchedule: a played game shows its real final, an unplayed one shows as
   assert.deepEqual(a.leagueSlate('2026-27', []), []);
   a.close();
 });
+
+test('export folder: a space for the underscore ("2026-27 games.csv") is found too', async () => {
+  const dir = await tmpDir('spaced'), data = await tmpDir('data');
+  await fs.copyFile(path.join(fx, 'games.csv'), path.join(dir, '2026-27 games.csv'));
+  await fs.copyFile(path.join(fx, 'lines.csv'), path.join(dir, '2026-27 lines.csv'));
+  const r = await syncLeague({ exportsDir: dir, dataDir: data });
+  assert.equal(r.status, 'synced');
+  assert.equal(r.season, '2026-27');
+  assert.ok(r.games > 0);
+});
