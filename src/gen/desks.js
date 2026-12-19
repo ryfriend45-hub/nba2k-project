@@ -116,6 +116,29 @@ Choices are what Ryan does or says, four genuinely different ways (e.g. talk to 
     maxTokens: 1200,
   },
 
+  // Lore picks (PressBox's loreCandidates): what a paper created worth keeping.
+  lorePicks: {
+    tier: 'fast',
+    task: `THIS PAPER below is everything the paper, the shows, the press room and the locker room produced this edition. Pick the things worth making CANON for this league: what the save can't know and the writers should remember from now on. Good picks: a nickname that stuck, a feud or grudge (a player answering a columnist, a host's shot at a team), a promise or guarantee someone made (Ryan Friend's own words included), a running bit or catchphrase, a tradition, a player's story beat, a memorable quote, a relationship (who respects or can't stand whom). NOT picks: stats, scores, records and rankings (the save already has them), or anything already in CANON.
+- 4-8 candidates, the best first. Each: kind (Fact, Event, Person, Relationship or Storyline), text (one plain sentence, past tense, stating it as established and saying when: "In edition 3 of 2026-27, ..."; a quote is attributed and word for word from THIS PAPER), from (where it came from, e.g. "The Rebuttal", "The Ten-Day", "The press room"), and why (a few words on why it matters later).
+Only what THIS PAPER says; invent nothing.`,
+    schema: () => obj({
+      candidates: arr(obj({ kind: oneOf('Fact', 'Event', 'Person', 'Relationship', 'Storyline'), text: str('one plain sentence'), from: str('the piece it came from'), why: str('a few words') }), '4-8 picks', { min: 1, max: 8, lenient: true }),
+    }),
+    maxTokens: 1500,
+  },
+  // The owner's account, brought up to date (PressBox's loreNarrative).
+  loreNarrative: {
+    tier: 'main',
+    task: `Redraft THE OWNER'S ACCOUNT: the backstory the writers read for tone. Keep his voice (the same register, sentence rhythm and feel as his current account, if he has one), but bring it up to today from THE CAREER below and the ESTABLISHED CANON.
+- The whole arc, in order: who Ryan Friend was before the league (only what the background and canon say), the draft (pick 18, Charlotte), and every stretch of his career so far: the defining games, teammates and rivals named in canon or THE CAREER.
+- End in the present: where he and the Hornets are now. Never predict results or invent his plans or reasons.
+- Every fact (score, record, name, season, number) from THE CAREER or canon exactly; when the two disagree, canon wins. Leave out a detail rather than guess. No quotes from Ryan except his own words in canon.
+- 5-10 paragraphs of plain prose (blank line between), no headings or lists.`,
+    schema: () => obj({ narrative: str('the redrafted account, paragraphs separated by a blank line') }),
+    maxTokens: 3500,
+  },
+
   // The mailbag (PressBox's mailbag desk): fan letters to Ryan Friend.
   mailbag: {
     tier: 'main',

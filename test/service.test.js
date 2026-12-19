@@ -273,3 +273,27 @@ test('service.lockerRoom and teamMeeting: a story starts from the save, Ryan dec
   assert.ok(fsx.existsSync(pathx.join(dataDir, 'room.json')));
   setClientForTests(null);
 });
+
+test('lore picks come with the paper; ticked ones go into canon with the season; the account is drafted from the career', async () => {
+  const { exportsDir, dataDir } = await writeFourGameExport();
+  const { service } = makeService({ dataDir, exportsDir, team: 'AAA', models: { main: 'claude-sonnet-5' } });
+  setClientForTests(fakeGenerator());
+  await service.run();
+  let st = await service.getState(1);
+  assert.equal(st.edition.loreCandidates.items.length, 1);
+  assert.equal(st.edition.loreCandidates.items[0].status, null);
+  const r = await service.settleLorePicks(1, { add: [{ i: 0, text: 'In edition 1, the bench started calling him Professor.', kind: 'Person' }] });
+  assert.equal(r.candidates.items[0].status, 'added');
+  const fact = r.lore.canon.at(-1);
+  assert.equal(fact.text, 'In edition 1, the bench started calling him Professor.');
+  assert.equal(fact.kind, 'Person');
+  assert.match(fact.season, /^\d{4}-\d{2}$/);
+  // Looking again keeps what was already settled.
+  await service.findLorePicks(1);
+  st = await service.getState(1);
+  assert.equal(st.edition.loreCandidates.items.length, 2);
+  assert.equal(st.edition.loreCandidates.items[0].status, 'added');
+  const d = await service.draftLore();
+  assert.ok(d.narrative.length > 10);
+  setClientForTests(null);
+});

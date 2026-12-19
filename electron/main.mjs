@@ -97,6 +97,9 @@ function register() {
   ipcMain.handle('usage:report', () => service.usageReport());
   ipcMain.handle('rivalry', (_e, opponent, number) => service.rivalry(String(opponent ?? ''), number ?? null));
   ipcMain.handle('predict', (_e, number, forced) => service.predict(number ?? null, forced ?? {}));
+  ipcMain.handle('findLorePicks', (_e, number) => service.findLorePicks(number));
+  ipcMain.handle('settleLorePicks', (_e, number, opts) => service.settleLorePicks(number, opts ?? {}));
+  ipcMain.handle('draftLore', () => service.draftLore());
   ipcMain.handle('receipts', () => service.receipts());
   ipcMain.handle('setVerdict', (_e, number, show, name) => service.setVerdict(number, show, name));
   ipcMain.handle('lockerRoom', (_e, number, opts) => service.lockerRoom(number, opts ?? {}));

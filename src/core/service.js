@@ -11,10 +11,12 @@ import path from 'node:path';
 import { openArchive } from '../archive.js';
 import { syncLeague, latestSnapshot } from '../sync.js';
 import { readLore, writeLore } from '../lore.js';
-import { prepareEdition, publishEdition, REWRITE_SECTIONS, applyStoryEdits, pressDesk, gradePress, pressWords, lockerDesk, teamResolver } from '../pipeline.js';
+import { prepareEdition, publishEdition, REWRITE_SECTIONS, applyStoryEdits, pressDesk, gradePress, pressWords, lockerDesk, teamResolver, lorePicksDesk, careerLines } from '../pipeline.js';
 import { stancesOf, settle, castRecord } from '../gen/receipts.js';
 import { sceneTriggers, applyMeeting, SCENE_LENGTH, ROOM_START } from '../gen/scenes.js';
-import { hasApiKey, summarizeUsage } from '../gen/claude.js';
+import { hasApiKey, summarizeUsage, generate } from '../gen/claude.js';
+import { DESKS } from '../gen/desks.js';
+import { loreFacts } from '../lore.js';
 import { leagueTeams, teamMentions } from '../gen/teams.js';
 import { playoffInputs, simulatePlayoffs } from '../gen/playoffs.js';
 import { rivalryReport, rivalsOf } from '../gen/rivalry.js';
@@ -176,6 +178,69 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     fs.writeFileSync(recordFile(), JSON.stringify(all, null, 2));
   }
   async function pressRecord() { return demo ? [] : readRecord(); }
+
+  // ---- Lore picks and the account (PressBox's lore picks / draftLoreNarrative) ----
+  // One short call reads a paper for what it created worth keeping; the owner
+  // ticks, edits and adds them to canon, or sets them aside.
+  async function findLorePicks(number) {
+    if (demo) throw new Error('Lore picks work on your own editions.');
+    if (!hasApiKey()) throw new Error('Add your Anthropic API key in Settings.');
+    const n = Number(number ?? listEditionNumbers().at(-1));
+    const x = readEdition(n);
+    if (!x?.edition) throw new Error('That edition no longer exists.');
+    const cfg = getConfig();
+    return job(async () => {
+      emit('Reading the paper for lore…');
+      const r = await lorePicksDesk({ edition: x.edition, number: n, lore: await readLore(dataDir()).catch(() => null), config: cfg });
+      if (!r.items.length) throw new Error('Nothing in this paper stood out as lore.');
+      const kept = (x.edition.loreCandidates?.items ?? []).filter((c) => c.status);
+      x.edition.loreCandidates = { items: [...kept, ...r.items] };
+      x.usage = mergeUsage(x.usage, summarizeUsage(r.usage, cfg.pricing));
+      writeEdition(x);
+      emit('Lore picks ready.');
+      return x.edition.loreCandidates;
+    });
+  }
+  async function settleLorePicks(number, { add = [], dismiss = [] } = {}) {
+    if (demo) throw new Error('Lore picks work on your own editions.');
+    const n = Number(number);
+    const x = readEdition(n);
+    const items = x?.edition?.loreCandidates?.items;
+    if (!items) throw new Error('There are no lore picks on that paper.');
+    const lore = await readLore(dataDir());
+    const season = SEASON_OF(x);
+    const fresh = [];
+    for (const a of add) {
+      const c = items[a.i];
+      if (!c || c.status) continue;
+      const text = String(a.text ?? c.text).trim().slice(0, 2000);
+      if (!text) continue;
+      fresh.push({ kind: ['Fact', 'Event', 'Person', 'Relationship', 'Storyline'].includes(a.kind) ? a.kind : c.kind, season, text, source: 'lore-pick', from: c.from ?? null, addedAt: new Date().toISOString() });
+      c.status = 'added';
+    }
+    for (const i of dismiss) if (items[i] && !items[i].status) items[i].status = 'dismissed';
+    const saved = fresh.length ? await writeLore(dataDir(), { ...lore, canon: [...(lore.canon ?? []), ...fresh] }) : lore;
+    writeEdition(x);
+    return { candidates: x.edition.loreCandidates, lore: saved };
+  }
+  // Draft the owner's account from canon and every season in the archive (one call).
+  async function draftLore() {
+    if (demo) throw new Error('The lore works on your own league.');
+    if (!hasApiKey()) throw new Error('Add your Anthropic API key in Settings.');
+    const cfg = getConfig();
+    const lore = await readLore(dataDir());
+    const a = await openArchive(dataDir());
+    let lines, season;
+    try { season = a.one('SELECT season FROM syncs ORDER BY id DESC LIMIT 1')?.season; lines = careerLines(a, cfg.team ?? 'CHA', cfg.focusPlayer ?? 'Ryan Friend'); } finally { a.close(); }
+    if (!lines.length) throw new Error('Sync your exports first.');
+    const usage = [];
+    const out = await generate({ facts: [loreFacts(lore, season), lore.narrative?.trim() ? `THE OWNER'S CURRENT ACCOUNT\n${lore.narrative}` : '', `THE CAREER (from the archive)\n${lines.join('\n')}`].filter(Boolean),
+      task: DESKS.loreNarrative.task, schema: DESKS.loreNarrative.schema(), model: cfg.models?.main, maxTokens: DESKS.loreNarrative.maxTokens, label: 'lore narrative', ctx: { usage, responseCache: false } });
+    const n = listEditionNumbers().at(-1);
+    const x = n ? readEdition(n) : null;
+    if (x) { x.usage = mergeUsage(x.usage, summarizeUsage(usage, cfg.pricing)); writeEdition(x); }
+    return { narrative: String(out?.narrative ?? '').trim() };
+  }
 
   // ---- Receipts (PressBox's stances): every take, settled by the numbers ----
   async function receipts() {
@@ -388,6 +453,12 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
         const { edition, usage } = await publishEdition({ archive: a, season, games: prep.games, asOf: prep.asOf, config: { ...cfg, storyEdits: readStoryEdits(), playerVoices: readVoices(), lockerStories: readScenes().stories }, number: prep.number, players, lore, previous: readEdition(prep.number - 1)?.edition ?? null, ryanWords: pressWords(readEdition(prep.number - 1)?.edition?.press) });
         edition.number = prep.number;
         edition.dateRange = prep.dateRange;
+        // Lore picks come with each paper (one short call; PressBox's lorePicksFor).
+        try {
+          const lp = await lorePicksDesk({ edition, number: prep.number, lore, config: cfg });
+          if (lp.items.length) edition.loreCandidates = { items: lp.items };
+          usage.push(...lp.usage);
+        } catch { /* the owner can look again from the Lore tab */ }
         writeEdition({ number: prep.number, dateRange: prep.dateRange, edition, usage: summarizeUsage(usage, cfg.pricing) });
         a.setMeta('last_edition_asof', prep.asOf);
         a.setMeta('last_edition_number', prep.number);
@@ -612,5 +683,5 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     return writeLore(dataDir(), input);
   }
 
-  return { sync, run, syncIfChanged, getState, watch, usageReport, teamStory, frontPages, rewrite, predict, rivalry, editStoryline, saveVoice, press, pressRecord, lockerRoom, teamMeeting, receipts, setVerdict, getLore, saveLore, status: () => ({ ...status }) };
+  return { sync, run, syncIfChanged, getState, watch, usageReport, teamStory, frontPages, rewrite, predict, rivalry, editStoryline, saveVoice, press, pressRecord, lockerRoom, teamMeeting, receipts, setVerdict, findLorePicks, settleLorePicks, draftLore, getLore, saveLore, status: () => ({ ...status }) };
 }

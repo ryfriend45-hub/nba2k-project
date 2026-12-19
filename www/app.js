@@ -525,6 +525,7 @@
     const root = el('div');
     if (isDemo) root.appendChild(el('div', 'demo-badge', 'Sample edition — set your export folder in Settings for the real paper <button class="btn quiet small" data-open-settings>Open Settings</button>'));
     root.appendChild(el('div', 'cadence-note', E.cadenceNote ?? CADENCE_NOTE));
+    if (lorePicksNudge()) root.appendChild(el('div', null, lorePicksNudge()));
     const h = heroGame();
     root.appendChild(el('div', 'grid home', `<div class="rail left">${programCardHtml()}${nextCardHtml()}${recordWatchCardHtml()}${top10CardHtml()}</div>
       <div>${heroHtml(h)}${flowHtml(h)}</div>
@@ -2286,6 +2287,40 @@
     },
   };
   const LORE_KINDS = ['Fact', 'Event', 'Person', 'Relationship', 'On the record', 'Storyline'];
+  // ---------- Lore picks: what this paper created, ready to make canon ----------
+  const lorePending = () => (E?.loreCandidates?.items ?? []).filter((c) => !c.status);
+  async function loreCall(path, body) {
+    const b = window.boxscore;
+    if (path === 'find' && b?.findLorePicks) return b.findLorePicks(E.number);
+    if (path === 'settle' && b?.settleLorePicks) return b.settleLorePicks(E.number, body);
+    if (path === 'draft' && b?.draftLore) return b.draftLore();
+    const r = await fetch(path === 'draft' ? '/api/loredraft' : '/api/lorepicks', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ number: E.number, ...(path === 'find' ? { find: true } : body) }) });
+    const x = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(x.error ?? `HTTP ${r.status}`);
+    return x;
+  }
+  function lorePicksHtml() {
+    const list = E?.loreCandidates;
+    if (isDemo || !E) return '';
+    if (!list?.items?.length) return HAS_KEY ? `<div class="panel lore-picks"><div class="kicker">Edition ${E.number}'s paper</div><p class="note" style="margin:4px 0 10px">Pull the nicknames, feuds, promises and lines worth keeping out of this paper, ready to tick. About a cent.</p><button class="btn quiet" data-lp-find>Find lore picks in this paper</button></div>` : '';
+    const open = list.items.map((c, i) => ({ c, i })).filter(({ c }) => !c.status);
+    const added = list.items.filter((c) => c.status === 'added').length, set = list.items.filter((c) => c.status === 'dismissed').length;
+    const done = `${added ? `${added} added to canon` : ''}${added && set ? ', ' : ''}${set ? `${set} set aside` : ''}`;
+    if (!open.length) return `<p class="note lp-done">From edition ${E.number}'s paper: ${done || 'all reviewed'}.${HAS_KEY ? ' <button class="btn quiet small" data-lp-find>Look again</button>' : ''}</p>`;
+    return `<section class="panel lore-picks"><div class="kicker">From edition ${E.number}'s paper · lore picks</div>
+      <p class="note" style="margin:4px 0 10px">Things this paper created that the save can't know. Untick what you don't want, edit any wording, then add them all at once.${done ? ` Already: ${done}.` : ''}</p>
+      ${open.map(({ c, i }) => `<div class="lp" data-lp="${i}"><label class="lp-check"><input type="checkbox" checked data-lp-on="${i}"></label>
+        <div class="lp-body"><div class="lp-meta"><select data-lp-kind="${i}">${['Fact', 'Event', 'Person', 'Relationship', 'Storyline'].map((k) => `<option ${k === c.kind ? 'selected' : ''}>${k}</option>`).join('')}</select><span class="label">${esc(c.from ?? '')}${c.why ? ` · ${esc(c.why)}` : ''}</span></div>
+        <textarea data-lp-text="${i}" rows="${Math.min(4, Math.ceil(c.text.length / 110) + 1)}">${esc(c.text)}</textarea></div></div>`).join('')}
+      <div class="row-actions" style="justify-content:flex-start;margin-top:10px"><button class="btn" data-lp-add>Add the ticked ones to canon</button><button class="btn quiet" data-lp-dismiss>Set the rest aside</button></div></section>`;
+  }
+  // Home: a nudge when this paper's picks are waiting.
+  function lorePicksNudge() {
+    const n = lorePending().length;
+    if (!n || isDemo || E.number !== LATEST) return '';
+    return `<div class="kt" style="margin-bottom:18px"><b>${n} lore pick${n > 1 ? 's' : ''} from this paper</b>Nicknames, feuds, promises and lines worth keeping. <a href="#lore" class="linkish" data-go="Lore">Review them</a></div>`;
+  }
+
   function renderLore() {
     const wrap = el('div');
     const draw = () => {
@@ -2297,7 +2332,7 @@
         .sort((a, b) => String(b.f.season ?? '').localeCompare(String(a.f.season ?? '')) || a.i - b.i);
       const tab = (id, label, n) => `<button data-lore-tab="${id}" aria-pressed="${loreEd.tab === id}">${label}${n != null ? ` <span>${n}</span>` : ''}</button>`;
       const body = {
-        canon: `<div class="lore-tools"><input type="search" id="loreFilter" placeholder="Search canon…" value="${esc(loreEd.filter)}"><button class="btn quiet" data-lore-add="canon"${off}>Add a fact</button></div>
+        canon: `${lorePicksHtml()}<div class="lore-tools"><input type="search" id="loreFilter" placeholder="Search canon…" value="${esc(loreEd.filter)}"><button class="btn quiet" data-lore-add="canon"${off}>Add a fact</button></div>
           <p class="note">Canon outranks everything except the save. A fact with a season is only known from that season on; leave it blank for facts that were always true.</p>
           ${canon.map(({ f, i }) => `<div class="lore-fact">
             <div class="lf-meta"><input class="lf-season" data-lore="canon.${i}.season" value="${esc(f.season ?? '')}" placeholder="Season"${off}>
@@ -2306,7 +2341,7 @@
               <button class="lf-del" data-lore-del="canon.${i}" title="Delete"${off}>Delete</button></div>
             <textarea data-lore="canon.${i}.text" rows="${Math.min(6, Math.ceil((f.text?.length ?? 0) / 110) + 1)}"${off}>${esc(f.text)}</textarea></div>`).join('') || '<p class="note">No facts match.</p>'}`,
         story: `<div class="field"><h3>Ryan Friend's background</h3><p class="hint">Who he is. Canon wins on any detail.</p><textarea data-lore="background" rows="10"${off}>${esc(l.background ?? '')}</textarea></div>
-          <div class="field"><h3>The season in your words</h3><p class="hint">Tone and backstory for the writers. Canon wins on any detail.</p><textarea data-lore="narrative" rows="12"${off}>${esc(l.narrative ?? '')}</textarea></div>`,
+          <div class="field"><h3>The season in your words</h3><p class="hint">Tone and backstory for the writers. Canon wins on any detail.${l.demo || !HAS_KEY ? '' : ' <button class="btn quiet small" data-lore-draft>Draft an update</button>'}</p><textarea data-lore="narrative" rows="12"${off}>${esc(l.narrative ?? '')}</textarea></div>`,
         cast: `<div class="lore-tools"><span class="note">Invented recurring people. Real players and coaches play themselves.</span><button class="btn quiet" data-lore-add="cast"${off}>Add someone</button></div>
           ${(l.cast ?? []).map((c, i) => `<div class="lore-cast"><div class="lc-top"><span class="avatar">${esc((c.name ?? '?').trim()[0] ?? '?')}</span>
             <input data-lore="cast.${i}.name" value="${esc(c.name)}" placeholder="Name"${off}><input data-lore="cast.${i}.role" value="${esc(c.role ?? '')}" placeholder="Role (e.g. analytics writer)"${off}><input data-lore="cast.${i}.outlet" value="${esc(c.outlet ?? '')}" placeholder="Outlet"${off}>
@@ -2354,6 +2389,32 @@
       }
       const del = e.target.closest?.('[data-lore-del]');
       if (del) { const [k, i] = del.dataset.loreDel.split('.'); if (!confirm('Delete this?')) return; loreEd.data[k].splice(Number(i), 1); loreEd.dirty = true; draw(); return; }
+      const dr = e.target.closest?.('[data-lore-draft]');
+      if (dr) {
+        if (loreEd.data?.narrative?.trim() && !confirm('Draft a new version from your canon and every season in the archive? It replaces the text in the box; nothing is saved until you click Save lore, and Discard brings the old one back.')) return;
+        dr.disabled = true; dr.textContent = 'Drafting…';
+        try { const { narrative } = await loreCall('draft'); set('narrative', narrative); draw(); toast('Draft ready. Edit it, then Save lore (or Discard to keep the old one).'); }
+        catch (err) { toast(errText(err)); dr.disabled = false; dr.textContent = 'Draft an update'; }
+        return;
+      }
+      const lpf = e.target.closest?.('[data-lp-find]');
+      if (lpf) { lpf.disabled = true; lpf.textContent = 'Reading the paper…'; try { E.loreCandidates = await loreCall('find'); draw(); } catch (err) { toast(errText(err)); lpf.disabled = false; lpf.textContent = 'Find lore picks in this paper'; } return; }
+      const addB = e.target.closest?.('[data-lp-add]'), disB = e.target.closest?.('[data-lp-dismiss]');
+      if (addB || disB) {
+        const idx = [...wrap.querySelectorAll('[data-lp]')].map((x) => Number(x.dataset.lp));
+        const on = (i) => wrap.querySelector(`[data-lp-on="${i}"]`)?.checked;
+        const add = addB ? idx.filter(on).map((i) => ({ i, text: wrap.querySelector(`[data-lp-text="${i}"]`).value.trim(), kind: wrap.querySelector(`[data-lp-kind="${i}"]`).value })) : [];
+        const dismiss = addB ? idx.filter((i) => !on(i)) : idx;
+        try {
+          const r = await loreCall('settle', { add, dismiss: addB ? [] : dismiss });
+          E.loreCandidates = r.candidates;
+          const fresh = (r.lore?.canon ?? []).slice(-add.length);
+          if (loreEd.dirty) loreEd.data.canon = [...(loreEd.data.canon ?? []), ...(add.length ? fresh : [])]; else loreEd.data = r.lore;
+          toast(addB ? `Added ${add.length} to canon.` : 'Set aside.');
+          draw();
+        } catch (err) { toast(errText(err)); }
+        return;
+      }
       if (e.target.closest?.('[data-lore-revert]')) { loreEd.data = null; loreEd.dirty = false; loreEd.msg = ''; load(); return; }
       if (e.target.closest?.('[data-lore-save]')) {
         try {

@@ -53,6 +53,8 @@ export function startServer({ config, demo = null }) {
       if (req.method === 'GET' && url.pathname === '/api/usage') return send(200, await service.usageReport());
       if (req.method === 'GET' && url.pathname === '/api/rivalry') { const n = url.searchParams.get('edition'); return send(200, await service.rivalry(url.searchParams.get('opponent') ?? '', n ? Number(n) : null)); }
       if (req.method === 'POST' && url.pathname === '/api/predict') { const b = await readBody(); return send(200, await service.predict(b.number ?? null, b.forced ?? {})); }
+      if (req.method === 'POST' && url.pathname === '/api/lorepicks') { const b = await readBody(); return send(200, b.find ? await service.findLorePicks(b.number) : await service.settleLorePicks(b.number, b)); }
+      if (req.method === 'POST' && url.pathname === '/api/loredraft') return send(200, await service.draftLore());
       if (req.method === 'GET' && url.pathname === '/api/receipts') return send(200, await service.receipts());
       if (req.method === 'POST' && url.pathname === '/api/verdict') { const b = await readBody(); return send(200, await service.setVerdict(b.number, b.show, b.name)); }
       if (req.method === 'POST' && url.pathname === '/api/locker') { const b = await readBody(); return send(200, await service.lockerRoom(b.number ?? null, b)); }

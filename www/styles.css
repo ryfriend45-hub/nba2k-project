@@ -834,3 +834,11 @@ textarea { width: 100%; min-height: 90px; background: var(--panel-2); border: 1p
 .ruling.r-open { color: var(--ink-3); }
 .verdict { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .receipts-wrap { margin-top: 18px; } .verdict-seg { border-top: 1px solid var(--line); }
+
+/* ---------- PressBox's lore picks (web/index.html) ---------- */
+#atlKind, #atlSeason, .lp select { background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+.lore-picks { margin: 10px 0 18px; }
+.lp { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
+.lp-check { padding-top: 6px; }
+.lp-meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
+.lp textarea { width: 100%; }

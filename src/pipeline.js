@@ -425,6 +425,58 @@ export function teamResolver(archive, season) {
   return (nick) => { const n = String(nick ?? '').trim().toLowerCase().replace(/^the /, ''); if (!n) return null; return rows.find((r) => r.abbr.toLowerCase() === n || String(r.name).toLowerCase().endsWith(n))?.abbr ?? null; };
 }
 
+// ---- Lore picks and the account (PressBox's loreCandidates / loreNarrative) ----
+// What an edition created, in short, labelled by where it ran (PressBox's weekDigest).
+export function editionDigest(e) {
+  const out = [];
+  const add = (label, text) => { const t = String(text ?? '').replace(/\s+/g, ' ').trim(); if (t) out.push(`[${label}] ${t.slice(0, 400)}`); };
+  const fp = e?.frontPage;
+  if (fp?.lead) add('Front page', `${fp.lead.headline}. ${fp.lead.dek ?? ''}`);
+  if (fp?.routine) add('Front page', `${fp.routine.headline}. ${fp.routine.dek ?? ''}`);
+  for (const p of (e?.notebook?.body ?? []).slice(0, 4)) add('The Notebook', p);
+  if (e?.column) add('The Column', `${e.column.headline}. ${(e.column.body ?? [])[0] ?? ''}`);
+  if (e?.preview) add('The Preview', `${e.preview.headline}. ${e.preview.xFactor ?? ''}`);
+  if (e?.fairbanks30?.note) add('The Fairbanks 30', e.fairbanks30.note);
+  for (const k of ['rebuttal', 'nightShift']) {
+    const sh = e?.shows?.[k];
+    if (!sh) continue;
+    const name = k === 'rebuttal' ? 'The Rebuttal' : 'The Night Shift';
+    add(name, sh.subtitle);
+    for (const l of (sh.lines ?? []).slice().sort((a, b) => String(b.text).length - String(a.text).length).slice(0, 4)) add(name, `${l.speaker}: "${l.text}"`);
+    for (const t of sh.takes ?? []) add(name, `${t.by} on the record: "${t.claim}"`);
+  }
+  const td = e?.shows?.tenDay;
+  if (td) { add('The Ten-Day', td.title); for (const c of td.clips ?? []) add('The Ten-Day clip', c.title); if (td.locks?.note) add('The Ten-Day locks', td.locks.note); }
+  for (const w of pressWords(e?.press)) add(w.label === 'Mailbag' ? 'The mailbag' : 'The press room', `Asked "${w.question}", Ryan Friend said: "${w.answer}"`);
+  for (const x of e?.storylines ?? []) add('Storylines', `${x.title}: ${x.summary ?? ''}`);
+  return out.slice(0, 70).join('\n');
+}
+export async function lorePicksDesk({ edition, number, lore, config }) {
+  const digest = editionDigest(edition);
+  if (!digest) return { items: [], usage: [] };
+  const usage = [];
+  const ctx = { usage, cacheDir: config?.cacheDir, ttl: config?.cache?.ttl ?? '1h', responseCache: false };
+  const canon = (lore?.canon ?? []).slice(-60).map((f) => `  [${f.kind}${f.season ? `, ${f.season}` : ''}] ${f.text}`).join('\n');
+  const out = await generate({ facts: [`THIS PAPER (edition ${number}):\n${digest}`, `CANON (already in the lore):\n${canon || '  (nothing yet)'}`], task: DESKS.lorePicks.task, schema: DESKS.lorePicks.schema(), model: config?.models?.fast ?? config?.models?.main, maxTokens: DESKS.lorePicks.maxTokens, label: 'lore picks', ctx });
+  return { items: (out?.candidates ?? []).filter((c) => c.text?.trim()).map((c) => ({ ...c, status: null })), usage };
+}
+// THE CAREER: every season in the archive, the Hornets' record and Ryan's numbers.
+export function careerLines(archive, team, focus) {
+  const seasons = archive.all('SELECT DISTINCT season FROM games ORDER BY season').map((r) => r.season);
+  const lines = [];
+  for (const season of seasons) {
+    const gs = archive.seasonGames(season).filter((g) => g.home.abbr === team || g.away.abbr === team);
+    if (!gs.length) continue;
+    const w = gs.filter((g) => (g.home.abbr === team ? g.home.pts > g.away.pts : g.away.pts > g.home.pts)).length;
+    const ids = gs.map((g) => g.id);
+    const mine = archive.all(`SELECT * FROM player_game_lines WHERE name = ? AND game_id IN (${ids.map(() => '?').join(',')})`, [focus, ...ids]);
+    const per = (k) => (mine.length ? Math.round((mine.reduce((s, l) => s + (l[k] ?? 0), 0) / mine.length) * 10) / 10 : null);
+    const best = mine.slice().sort((a, b) => b.pts - a.pts)[0];
+    lines.push(`${season}: the Hornets ${w}-${gs.length - w} through ${gs.at(-1).date}.${mine.length ? ` ${focus}: ${mine.length} games, ${per('pts')} points, ${per('reb')} rebounds, ${per('ast')} assists a game; best night ${best.pts} points against ${best.opp}.` : ''}`);
+  }
+  return lines;
+}
+
 // The owner's storyline edits (PressBox's editStoryline): a new title, summary
 // or "what answers it", or closed with how it ended. Kept by id, so every
 // later edition carries the owner's version.
