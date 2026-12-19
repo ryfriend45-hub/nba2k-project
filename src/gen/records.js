@@ -165,6 +165,6 @@ export function recordsFacts(r, team) {
   out.push(`  Single game: ${byScope('game')}.`);
   out.push(`  Single season: ${byScope('season')}.`);
   out.push(`  Career: ${byScope('career')}.`);
-  out.push(`  Team: ${r.teamRecords.map((t) => `${t.label} ${t.value}${t.detail ? ` (${t.detail}${t.opponent ? ` vs ${t.opponent}` : ''}, ${t.season})` : ` (${t.season})`}`).join('; ')}. Record since ${r.since}: ${r.totals.w}-${r.totals.l}; current winning streak: ${r.current.streak}.`);
+  out.push(`  Team: ${r.teamRecords.map((t) => `${t.label} ${t.value}${t.detail ? ` (${t.detail}${t.opponent ? ` vs ${t.opponent}` : ''}, ${t.season})` : ` (${t.season})`}`).join('; ')}. Record since ${r.since}: ${r.totals.w}-${r.totals.l}; winning streak after the edition's last game: ${r.current.streak} (for any earlier game, use that game's own "Records right after this game").`);
   return out.join('\n');
 }

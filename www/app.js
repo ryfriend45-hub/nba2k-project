@@ -1163,6 +1163,15 @@
   }
   const tabSlug = (n) => String(n).toLowerCase().replace(/\s+/g, '-');
 
+  // ['2026-10-21', '2026-10-30'] -> 'October 21–30, 2026' (the sample's own wording).
+  function rangeText([a, b]) {
+    const FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const [y1, m1, d1] = String(a).split('-').map(Number), [y2, m2, d2] = String(b ?? a).split('-').map(Number);
+    if (!y1 || !y2) return `${a}–${b}`;
+    if (y1 !== y2) return `${FULL[m1 - 1]} ${d1}, ${y1}–${FULL[m2 - 1]} ${d2}, ${y2}`;
+    if (m1 !== m2) return `${FULL[m1 - 1]} ${d1}–${FULL[m2 - 1]} ${d2}, ${y2}`;
+    return d1 === d2 ? `${FULL[m1 - 1]} ${d1}, ${y1}` : `${FULL[m1 - 1]} ${d1}–${d2}, ${y1}`;
+  }
   function renderPicker(state) {
     const picker = $('#editionPicker');
     const numbers = state?.editions?.length ? state.editions : [E?.number ?? 1];
@@ -1172,7 +1181,7 @@
       const opt = document.createElement('option');
       opt.value = n;
       const dr = n === current ? (state?.dateRange ?? E?.dateRange) : null;
-      const drText = Array.isArray(dr) ? `${dr[0]}–${dr[1]}` : dr;
+      const drText = Array.isArray(dr) ? rangeText(dr) : dr;
       opt.textContent = `Edition ${n}` + (drText ? ` · ${drText}` : '') + (isDemo && n === current ? ' (sample)' : '');
       opt.selected = n === current;
       picker.appendChild(opt);

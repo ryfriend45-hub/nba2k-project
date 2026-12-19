@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { syncLeague } from '../src/sync.js';
 import { openArchive } from '../src/archive.js';
 import { scoreboard } from '../src/gen/scores.js';
+import { gameFacts, weekday } from '../src/gen/boxfacts.js';
 import { tmpDir, writeExport, player } from './helpers.js';
 
 // Two invented games: AAA at BBB (10-12), then BBB at AAA in overtime (9-11).
@@ -31,5 +32,19 @@ test('scoreboard: the games after the last edition, quarters with overtime, box 
   assert.equal(g.home.pts, 11);
   assert.deepEqual({ name: g.players[0].name, pts: g.players[0].pts, starter: g.players[0].starter }, { name: 'Ann Invented', pts: 11, starter: true });
   assert.equal(scoreboard(a, '2026-27', { from: '2026-10-22', through: '2026-10-22', team: 'AAA' }), null);
+  a.close();
+});
+
+test("gameFacts: the day of the week, and each team's record right after that game (not the edition's end)", async () => {
+  const ex = await tmpDir('ex'), data = await tmpDir('data');
+  await writeExport(ex, { games: GAMES, lines: LINES, players: [player({ id: 1, name: 'Ann Invented', team: 'AAA' })] });
+  await syncLeague({ exportsDir: ex, dataDir: data });
+  const a = await openArchive(data);
+  assert.equal(weekday('2026-10-23'), 'Friday');
+  const g1 = a.one('SELECT * FROM games WHERE game_id = ?', ['G1']);
+  const text = gameFacts(g1, [], { seasonGames: a.seasonGames('2026-27') });
+  assert.match(text, /\(Tuesday 2026-10-20,/);
+  // After G1 AAA is 0-1 (L1), though by G2 it has won: the later game must not leak in.
+  assert.match(text, /Records right after this game: .*\(AAA\): 0-1, streak L1.*\(BBB\): 1-0, streak W1/);
   a.close();
 });

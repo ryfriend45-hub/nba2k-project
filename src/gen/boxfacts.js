@@ -15,8 +15,12 @@ export function scoreLine(g) {
   const quarters = aq.length
     ? `Quarter-by-quarter: ${g.away} ${aq.join('-')}; ${g.home} ${hq.join('-')}.`
     : '';
-  return `Final: ${g.away} ${g.away_pts}, ${g.home} ${g.home_pts}${ot} (${g.date}, ${g.away_name} at ${g.home_name}, ${g.stage}).${quarters ? ' ' + quarters : ''}`;
+  return `Final: ${g.away} ${g.away_pts}, ${g.home} ${g.home_pts}${ot} (${weekday(g.date)} ${g.date}, ${g.away_name} at ${g.home_name}, ${g.stage}).${quarters ? ' ' + quarters : ''}`;
 }
+
+// The day of the week, so a writer never guesses "Thursday night" (edition 1 did).
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+export const weekday = (date) => DAYS[new Date(`${date}T12:00:00Z`).getUTCDay()] ?? '';
 
 /** One player's full line: minutes, points, boards, assists, steals, blocks, turnovers, splits. */
 export function statLine(l) {
@@ -54,8 +58,12 @@ export function teamStatsLine(g, side) {
 }
 
 /** One game's whole FACTS block: the score, both teams' stat lines, and the box score. */
-export function gameFacts(g, lines, { depth = 0 } = {}) {
+// seasonGames (archive.seasonGames): adds each team's record and streak right
+// after this game, so a story about an earlier game never borrows the streak
+// the team has at the end of the edition (edition 1 did).
+export function gameFacts(g, lines, { depth = 0, seasonGames = null } = {}) {
   const parts = [scoreLine(g)];
+  if (seasonGames) parts.push(`Records right after this game: ${teamRecordLine(seasonGames, g.away, g.date)} ${teamRecordLine(seasonGames, g.home, g.date)}`);
   for (const side of ['away', 'home']) {
     const t = teamStatsLine(g, side);
     if (t) parts.push(t);

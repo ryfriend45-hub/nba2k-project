@@ -293,8 +293,9 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   const marqueeRow = rawGames.find(isMarquee) ?? rawGames.at(-1);
   const routineRows = rawGames.filter((g) => g.game_id !== marqueeRow?.game_id);
 
-  const stretchFacts = [...rawGames.map((g) => gameFacts(g, linesFor(g.game_id), { depth: 5 })), standingsLines(archive.seasonGames(season), asOf)].join('\n\n');
-  const marqueeFacts = marqueeRow ? gameFacts(marqueeRow, linesFor(marqueeRow.game_id), { depth: 0 }) : '';
+  const seasonSoFar = archive.seasonGames(season);
+  const stretchFacts = [...rawGames.map((g) => gameFacts(g, linesFor(g.game_id), { depth: 5, seasonGames: seasonSoFar })), standingsLines(seasonSoFar, asOf)].join('\n\n');
+  const marqueeFacts = marqueeRow ? gameFacts(marqueeRow, linesFor(marqueeRow.game_id), { depth: 0, seasonGames: seasonSoFar }) : '';
 
   // The team's next 3-4 games and the league's slate for those dates - so "next up"
   // mentions in the notebook/column and The Ten-Day's locks pick against real
@@ -326,11 +327,12 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   const edition = { frontPage: {}, shows: {} };
   if (marqueeRow) {
     edition.frontPage.lead = await run('gameStoryMarquee', { facts: [marqueeFacts], task: DESKS.gameStory.task('marquee'), schema: DESKS.gameStory.schema(), maxTokens: DESKS.gameStory.maxTokens });
-    edition.frontPage.matchup = matchupContext(archive, season, marqueeRow.game_id, asOf);
+    // As of the game itself, not the edition's last day: the records and streaks that night.
+    edition.frontPage.matchup = matchupContext(archive, season, marqueeRow.game_id, marqueeRow.date);
     edition.frontPage.heroDetail = heroGameDetail(marqueeRow, linesFor(marqueeRow.game_id));
   }
   if (routineRows.length) {
-    const routineFacts = routineRows.map((g) => gameFacts(g, linesFor(g.game_id), { depth: 3 })).join('\n\n');
+    const routineFacts = routineRows.map((g) => gameFacts(g, linesFor(g.game_id), { depth: 3, seasonGames: seasonSoFar })).join('\n\n');
     edition.frontPage.routine = await run('gameStoryRoutine', { facts: [routineFacts], task: DESKS.gameStory.task('routine'), schema: DESKS.gameStory.schema(), maxTokens: DESKS.gameStory.maxTokens });
   }
   edition.notebook = await run('notebook', { facts: [stretchFacts, upcomingFacts], task: DESKS.notebook.task, schema: DESKS.notebook.schema(), maxTokens: DESKS.notebook.maxTokens });
