@@ -21,7 +21,7 @@ import { standings, CONFERENCE } from './ingest/sigil.js';
 import { leagueTeams } from './gen/teams.js';
 import { keyPlayerVoices, voicesFacts } from './gen/voices.js';
 import { lockerFacts, SCENE_LENGTH } from './gen/scenes.js';
-import { stancesOf, settle, receiptsFacts } from './gen/receipts.js';
+import { stancesOf, settle, receiptsFacts, fillTakes } from './gen/receipts.js';
 import { seasonFacts, finalistsFacts, tallyVote, leagueFacts } from './gen/season.js';
 import { pickFeatured, featuredFacts } from './gen/featured.js';
 
@@ -676,6 +676,7 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   const showReceipts = (src) => receiptsFacts(prevStances, previous?.shows?.[src]?.userVerdict ?? null);
   edition.shows.rebuttal = keep('rebuttal') ? existing.shows?.rebuttal ?? null : await optional('rebuttal', 'rebuttal', { facts: [stretchFacts, leagueFacts, showReceipts('rebuttal')], task: DESKS.rebuttal.task, schema: DESKS.rebuttal.schema(), maxTokens: DESKS.rebuttal.maxTokens });
   edition.shows.nightShift = keep('nightShift') ? existing.shows?.nightShift ?? null : await optional('nightShift', 'nightShift', { facts: [stretchFacts, leagueFacts, showReceipts('nightShift')], task: DESKS.nightShift.task, schema: DESKS.nightShift.schema(), maxTokens: DESKS.nightShift.maxTokens });
+  fillTakes(edition.shows.rebuttal); fillTakes(edition.shows.nightShift);
   edition.shows.tenDay = keep('tenDay') ? existing.shows?.tenDay ?? null : await optional('tenDay', 'tenDay', { facts: [leagueFacts, stretchFacts, upcomingFacts], task: DESKS.tenDay.task, schema: DESKS.tenDay.schema(), maxTokens: DESKS.tenDay.maxTokens });
   if (keep('tenDay')) { if (existing.shows?.ryanSegment) edition.shows.ryanSegment = existing.shows.ryanSegment; }
   else if (ryanAnswers.length) {

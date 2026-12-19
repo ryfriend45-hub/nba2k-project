@@ -7,10 +7,16 @@
 // "Thunder 118, Rockets 109 — why; ..." (the Ten-Day desk writes the locks as one note).
 export function parseLocks(note, teamOf) {
   const out = [];
-  const re = /([A-Z][\w.' ]*?) (\d{2,3}), ([A-Z][\w.' ]*?) (\d{2,3})\s*[—–-]+\s*([^;]+)/g;
-  for (const m of String(note ?? '').matchAll(re)) {
-    out.push({ winner: m[1].trim(), ws: +m[2], loser: m[3].trim(), ls: +m[4], why: m[5].trim().replace(/\.$/, ''), wa: teamOf(m[1]), la: teamOf(m[3]) });
-  }
+  // Each lock is "Winner 118, Loser 112 — why", one after another, split by
+  // semicolons or by sentences: a lock's why runs to the next lock.
+  const text = String(note ?? '');
+  const name = "(?:[A-Z]|76)[\\w']*(?: [A-Z0-9][\\w']*)*"; // capitalized words only (and the 76ers), so a name never starts mid-sentence
+  const re = new RegExp(`(${name}) (\\d{2,3}), (${name}) (\\d{2,3})\\s*[—–-]+\\s*`, 'g');
+  const heads = [...text.matchAll(re)];
+  heads.forEach((m, i) => {
+    const why = text.slice(m.index + m[0].length, heads[i + 1]?.index ?? text.length).trim().replace(/[;.\s]+$/, '');
+    out.push({ winner: m[1].trim(), ws: +m[2], loser: m[3].trim(), ls: +m[4], why, wa: teamOf(m[1]), la: teamOf(m[3]) });
+  });
   return out;
 }
 
@@ -30,13 +36,28 @@ export function stancesOf(edition, number, asOf, teamOf) {
         : t.kind === 'team_wins' && team && t.games > 0 ? { kind: 'team_wins', team, value: t.value, games: Math.min(10, t.games), after: asOf }
         : t.kind === 'player_avg' && t.player && ['pts', 'reb', 'ast'].includes(t.stat) && t.games > 0 ? { kind: 'player_avg', player: t.player, stat: t.stat, value: t.value, games: Math.min(10, t.games), after: asOf }
         : null;
-      if (test && t.claim?.trim()) out.push({ id: `${number}:${src}:${i}`, edition: number, source: src, name: t.by, claim: t.claim, test });
+      const claim = t.claim?.trim() || takeLine(t);
+      if (test && claim) out.push({ id: `${number}:${src}:${i}`, edition: number, source: src, name: t.by, claim, test });
     });
   }
   return out;
 }
 
 const STAT = { pts: 'points', reb: 'rebounds', ast: 'assists' };
+
+// A take whose sentence came back empty (the fact gate can cut a line it
+// couldn't place) still made its call on air: say it from its own fields.
+export function takeLine(t) {
+  if (t.kind === 'player_avg' && t.player) return `${t.player} averages ${t.value} ${STAT[t.stat] ?? t.stat} a game over the next ${t.games} games.`;
+  if (t.kind === 'team_wins' && t.team) return `${t.team} wins ${t.value} of its next ${t.games} games.`;
+  if (t.kind === 'game_winner' && t.team && t.opponent) return `${t.team} beats ${t.opponent} the next time they meet.`;
+  return '';
+}
+export function fillTakes(show) {
+  for (const t of show?.takes ?? []) if (!String(t.claim ?? '').trim()) t.claim = takeLine(t);
+  if (show?.takes) show.takes = show.takes.filter((t) => t.claim);
+  return show;
+}
 const won = (g, abbr) => (g.home.abbr === abbr ? g.home.pts > g.away.pts : g.away.pts > g.home.pts);
 const final = (g) => `${g.away.abbr} ${g.away.pts}, ${g.home.abbr} ${g.home.pts} on ${g.date}`;
 

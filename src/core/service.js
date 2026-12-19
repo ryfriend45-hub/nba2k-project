@@ -675,6 +675,8 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     const only = redo ? REWRITE_SECTIONS : (sections ?? []).filter((k) => REWRITE_SECTIONS.includes(k));
     if (!only.length) throw new Error('Pick at least one section.');
     const cfg = getConfig();
+    // A redo writes everything fresh: no section may come back from the saved-reply
+    // cache just because its facts didn't change.
     job(async () => {
       emit(redo ? `Redoing edition ${n}…` : `Rewriting edition ${n}…`);
       if (redo) await sync({ force: false }).catch(() => null);
@@ -687,7 +689,7 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
         if (!games.length) throw new Error(`The archive has none of edition ${n}'s games.`);
         const players = (await latestSnapshot(dataDir()).catch(() => null))?.players ?? [];
         const lore = await readLore(dataDir()).catch(() => null);
-        const { edition, usage } = await publishEdition({ archive: a, season, games, asOf: through, config: { ...cfg, storyEdits: readStoryEdits(), playerVoices: readVoices(), lockerStories: readScenes().stories, carriedStories: readCarried(), featuredPins: readPins() }, number: n, players, lore,
+        const { edition, usage } = await publishEdition({ archive: a, season, games, asOf: through, config: { ...cfg, ...(redo ? { cache: { ...cfg.cache, responses: false } } : {}), storyEdits: readStoryEdits(), playerVoices: readVoices(), lockerStories: readScenes().stories, carriedStories: readCarried(), featuredPins: readPins() }, number: n, players, lore,
           previous: readEdition(n - 1)?.edition ?? null, only, note: redo ? '' : note, existing: x.edition, ryanWords: pressWords(readEdition(n - 1)?.edition?.press) });
         edition.number = n;
         edition.dateRange = x.dateRange ?? x.edition.dateRange;

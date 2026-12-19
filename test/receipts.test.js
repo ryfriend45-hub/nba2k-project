@@ -37,3 +37,20 @@ test('receipts: the locks and the takes are settled by the numbers', () => {
   assert.match(f, /CALLED IT/);
   assert.match(f, /he said Rodney Albrecht won it/);
 });
+
+test('a take whose sentence was cut still reads from its own call', async () => {
+  const { fillTakes, stancesOf } = await import('../src/gen/receipts.js');
+  const show = { takes: [{ by: 'T', claim: '', kind: 'player_avg', player: 'Naz Reid', stat: 'reb', value: 10, games: 5 }, { by: 'U', claim: ' ', kind: 'game_winner', team: '', opponent: '' }] };
+  fillTakes(show);
+  assert.equal(show.takes.length, 1);
+  assert.equal(show.takes[0].claim, 'Naz Reid averages 10 rebounds a game over the next 5 games.');
+  const st = stancesOf({ shows: { nightShift: { takes: [{ by: 'T', claim: '', kind: 'player_avg', player: 'Naz Reid', stat: 'reb', value: 10, games: 5 }] } } }, 1, '2026-10-30', () => null);
+  assert.equal(st.length, 1);
+});
+
+test('locks split by sentences each count', () => {
+  const t = (n) => ({ Thunder: 'OKC', Rockets: 'HOU', Timberwolves: 'MIN', Spurs: 'SA' }[n.trim()] ?? null);
+  const l = parseLocks("Thunder 118, Rockets 112 — OKC's defense travels. Timberwolves 109, Spurs 101 — Minnesota's length bothers Wembanyama.", t);
+  assert.deepEqual(l.map((x) => [x.wa, x.la, x.why]), [['OKC', 'HOU', "OKC's defense travels"], ['MIN', 'SA', "Minnesota's length bothers Wembanyama"]]);
+  assert.equal(parseLocks('Lakers 114, Kings 110 — a track meet; Hornets 120, Pistons 108 — the heater.', () => 'X').length, 2);
+});
