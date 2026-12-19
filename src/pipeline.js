@@ -15,6 +15,7 @@ import { playerTracker } from './gen/tracker.js';
 import { playerCard, leagueLeaders, teamLeaders } from './gen/players.js';
 import { franchiseHonors, seasonAwards } from './gen/honors.js';
 import { loreFacts } from './lore.js';
+import { computeRecords, recordsFacts } from './gen/records.js';
 import { standings, CONFERENCE } from './ingest/sigil.js';
 
 // MVP/Rookie ladders start once there's enough of the season to rank
@@ -306,8 +307,13 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   // PressBox hands every desk the lore: canon up to this season, the background,
   // the owner's account, the cast. It rides along as one more facts block.
   const loreBlock = loreFacts(lore, season);
+  // And the records since the archive began (PressBox's recordsFacts, which
+  // its desks.js puts in every desk's snapshot facts).
+  const records = computeRecords(archive, team, asOf, { nowIds: gameIds, season });
+  const recordsBlock = recordsFacts(records, team);
+  const shared = [loreBlock, recordsBlock].filter(Boolean);
   async function run(label, { facts: own, task, schema, maxTokens }) {
-    const facts = loreBlock ? [...own, loreBlock] : own;
+    const facts = shared.length ? [...own, ...shared] : own;
     const draft = await generate({ facts, task, schema, model, maxTokens, label, ctx });
     const { section, report } = await gateSection(label, draft, { idx, facts, model, ctx });
     reports[label] = report;
@@ -379,6 +385,7 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   // pure arithmetic over the archive, same as matchupContext/playerTracker.
   edition.standings = standings(archive.seasonGames(season).filter((g) => g.date <= asOf), (abbr) => CONFERENCE[abbr] ?? 'League');
   edition.nextGame = nextGameContext(archive, season, team, asOf);
+  edition.records = records;
   edition.leaders = leagueLeaders(archive, season, asOf, team, { positions });
   edition.teamLeaders = teamLeaders(archive, season, team, asOf, { positions });
 

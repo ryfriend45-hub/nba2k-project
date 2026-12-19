@@ -108,266 +108,264 @@
   // edition, so it's not part of the generated edition data.
   const CADENCE_NOTE = 'An edition runs every 3-4 Hornets games played, not a calendar week (docs/STYLE-GUIDE.md section 0).';
 
-  // The lead story's matchup box (src/pipeline.js matchupContext): every
-  // number here is read straight from the archive, never generated, so it's
-  // safe to show even though it isn't fact-gated prose.
-  // The lead story's score band - PressBox's actual .hero-band/.scoreline/
-  // .sl-* component (reference RENDER.home's scorelineBand helper), reskinned
-  // with real NBA records/streaks in place of its CFB fields.
-  function renderMatchup(m) {
+  // ---------- Home: PressBox's RENDER.home (web/index.html) ----------
+  // Left rail programCard/nextCard/recordWatchCard/top25Card, the hero
+  // (scorelineBand + the front page) and its flow, right rail headlines/
+  // storylines/standingsCard, then leaderCards. Every number is the archive's.
+
+  // NBA nicknames, so a team reads the way PressBox's school does: the city as
+  // the name and the nickname under it (scorelineBand's sl-name / sl-sub).
+  const NICK = {
+    ATL: 'Hawks', BOS: 'Celtics', BKN: 'Nets', CHA: 'Hornets', CHI: 'Bulls', CLE: 'Cavaliers', DET: 'Pistons', IND: 'Pacers',
+    MIA: 'Heat', MIL: 'Bucks', NY: 'Knicks', ORL: 'Magic', PHI: '76ers', TOR: 'Raptors', WAS: 'Wizards', DAL: 'Mavericks',
+    DEN: 'Nuggets', GS: 'Warriors', HOU: 'Rockets', LAC: 'Clippers', LAL: 'Lakers', MEM: 'Grizzlies', MIN: 'Timberwolves',
+    NO: 'Pelicans', OKC: 'Thunder', PHX: 'Suns', POR: 'Trail Blazers', SAC: 'Kings', SA: 'Spurs', UTA: 'Jazz',
+  };
+  const nick = (abbr) => NICK[abbr] ?? abbr;
+  const city = (abbr, name) => (name && NICK[abbr] && name.endsWith(' ' + NICK[abbr]) ? name.slice(0, -NICK[abbr].length - 1) : name ?? abbr);
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const shortDate = (d) => { if (!d) return ''; const [, m, day] = String(d).split('-'); return `${MONTHS[Number(m) - 1]} ${Number(day)}`; };
+  // PressBox's rk(): a team's rank in small type before its name. Its AP rank
+  // is the Fairbanks 30's here.
+  const f30Rank = (abbr) => (E.fairbanks30?.teams ?? []).find((t) => t.abbr === abbr)?.rank ?? null;
+  const rk = (r) => (r ? `<span class="rk">${r}</span>` : '');
+  const standingRow = (abbr) => Object.values(E.standings ?? {}).flat().find((x) => x.abbr === abbr) ?? null;
+  const myConference = () => Object.entries(E.standings ?? {}).find(([, list]) => list.some((x) => x.abbr === TEAM)) ?? null;
+  const confName = (c) => (c === 'East' ? 'Eastern Conference' : c === 'West' ? 'Western Conference' : c);
+  const gb = (x) => (x.gb === 0 ? '–' : x.gb.toFixed(1));
+
+  // The lead story's game (src/pipeline.js matchupContext) and its date, from the schedule.
+  function heroGame() {
+    const m = E.frontPage?.matchup;
     if (!m) return null;
-    const awayWon = m.away.pts > m.home.pts;
-    const otLabel = m.overtimes > 1 ? ` ${m.overtimes}OT` : m.overtimes === 1 ? ' OT' : '';
-    const box = el('div', 'hero-band');
-    box.appendChild(el('div', 'kicker', 'FINAL' + otLabel));
-    const score = el('div', 'scoreline');
-    score.innerHTML = `
-      <div class="sl-team">${teamChip(m.away.abbr, 'lg')}<div><div class="sl-name">${m.away.name}</div><div class="sl-sub">${m.away.record ?? ''}${m.away.streak ? ` &middot; ${m.away.streak}` : ''}</div></div></div>
-      <div class="sl-mid"><div class="sl-score"><span${awayWon ? '' : ' class="lose"'}>${m.away.pts}</span><span class="label">&ndash;</span><span${!awayWon ? '' : ' class="lose"'}>${m.home.pts}</span></div></div>
-      <div class="sl-team right">${teamChip(m.home.abbr, 'lg')}<div><div class="sl-name">${m.home.name}</div><div class="sl-sub">${m.home.record ?? ''}${m.home.streak ? ` &middot; ${m.home.streak}` : ''}</div></div></div>`;
-    box.appendChild(score);
-    const grid = el('div', 'stat-grid');
-    const stat = (label, value) => { const b = el('div', 'stat-box'); b.appendChild(el('div', 'label', label)); b.appendChild(el('div', 'value', value)); grid.appendChild(b); };
-    if (m.seriesThisSeason) stat('SERIES THIS SEASON', `${m.away.abbr} ${m.seriesThisSeason.away}-${m.seriesThisSeason.home} ${m.home.abbr}`);
-    if (m.lastMeeting) stat('LAST MEETING', `${m.lastMeeting.date}: ${m.lastMeeting.awayAbbr} ${m.lastMeeting.awayPts}-${m.lastMeeting.homePts} ${m.lastMeeting.homeAbbr}`);
-    if (grid.children.length) box.appendChild(grid);
-    return box;
+    const g = (E.schedule?.games ?? []).find((x) => x.away === m.away.abbr && x.home === m.home.abbr && x.result?.awayPts === m.away.pts && x.result?.homePts === m.home.pts);
+    const us = m.home.abbr === TEAM ? m.home : m.away.abbr === TEAM ? m.away : m.home;
+    return { m, us, them: us === m.home ? m.away : m.home, date: g?.date ?? null };
   }
 
-  // The lead story's full hero card - PressBox's RENDER.home composition:
-  // `<div class="hero">${scorelineBand}<div class="hero-body">${body}</div></div>`
-  // - the scoreline band and the lead story share ONE card (one border, one
-  // background), not two separate stacked panels.
-  function renderHero(m, lead) {
-    const hero = el('div', 'hero');
-    const band = renderMatchup(m);
-    if (band) hero.appendChild(band);
-    const body = el('div', 'hero-body');
-    if (lead) {
-      body.appendChild(el('div', 'kicker', lead.kicker));
-      body.appendChild(el('h1', 'hed', lead.headline));
-      if (lead.dek) body.appendChild(el('p', 'dek', lead.dek));
-      body.appendChild(el('div', 'byline', 'By ' + lead.byline));
-      const story = el('div', 'story');
-      for (const p of lead.body) story.appendChild(el('p', null, p));
-      body.appendChild(story);
-    }
-    hero.appendChild(body);
-    return hero;
+  // PressBox's scorelineBand(): our team on the left, theirs on the right.
+  function scorelineBand(h, extra) {
+    const t = (x, right) => `<div class="sl-team ${right ? 'right' : ''}">${teamChip(x.abbr, 'lg')}<div><div class="sl-name">${rk(f30Rank(x.abbr))}${esc(city(x.abbr, x.name))}</div>
+      <div class="sl-sub">${esc(nick(x.abbr))}</div></div></div>`;
+    const a = h.us.pts, b = h.them.pts;
+    const ot = h.m.overtimes > 1 ? `${h.m.overtimes}OT` : h.m.overtimes === 1 ? 'OT' : '';
+    const mid = `<div class="sl-mid"><div class="label">Final${ot ? ` · ${ot}` : ''}</div><div class="sl-score num"><span class="${a > b ? '' : 'lose'}">${a}</span><span class="${b > a ? '' : 'lose'}">${b}</span></div></div>`;
+    return `<div class="hero-band"><div class="kicker">Final${h.date ? ` · ${esc(shortDate(h.date))}` : ''}${extra ? ` · <span style="color:var(--ink-2)">${esc(extra)}</span>` : ''}</div>
+      <div class="scoreline">${t(h.us)}${mid}${t(h.them, true)}</div></div>`;
   }
 
-  // The hero game's line score and stars of the game - PressBox's RENDER.home
-  // "flow" section (lineScore()/gameLeaders()): real per-quarter box score
-  // and real per-player lines, no model call, nothing to fact-check.
-  function renderLineScoreAndStars(detail) {
-    if (!detail) return null;
-    const panel = el('div', 'panel');
-    const grid = el('div', 'grid row2');
-
-    const left = el('div');
-    left.appendChild(el('div', 'panel-hd', 'Line score'));
-    const n = Math.max(detail.away.quarters.length, detail.home.quarters.length);
-    const hdr = Array.from({ length: n }, (_, i) => `<th>${i < 4 ? i + 1 : 'OT'}</th>`).join('');
-    const row = (side) => {
-      const d = detail[side], total = d.quarters.reduce((a, b) => a + b, 0);
-      return `<tr><td><span class="tn">${teamChip(d.abbr)}${d.abbr}</span></td>${d.quarters.map((x) => `<td>${x}</td>`).join('')}<td class="b">${total}</td></tr>`;
-    };
-    const table = el('table', 't');
-    table.innerHTML = `<thead><tr><th></th>${hdr}<th>T</th></tr></thead><tbody>${row('away')}${row('home')}</tbody>`;
-    left.appendChild(table);
-    grid.appendChild(left);
-
-    if (detail.stars.length) {
-      const right = el('div');
-      for (const s of detail.stars) {
-        right.appendChild(el('div', 'leader', `${teamChip(s.team)}<div class="who"><b>${s.name}</b><span>${s.team}</span></div><div class="v num">${s.pts}<small>${s.reb} reb &middot; ${s.ast} ast</small></div>`));
-      }
-      grid.appendChild(right);
-    }
-    panel.appendChild(grid);
-    return panel;
-  }
-
-  // The Hornets' own row in the standings - used by Home's left rail
-  // (src/pipeline.js edition.standings, from src/ingest/sigil.js standings()).
-  function myStandingsRow() {
-    return Object.values(E.standings ?? {}).flat().find((x) => x.abbr === 'CHA') ?? null;
-  }
-
-  // Home's left-rail team-identity card - PressBox's programCard(), with its
-  // CFB-only "Conference record"/"AP rank" cells swapped for real NBA ones
-  // (games back, last 10) since neither of PressBox's has an NBA equivalent.
-  function renderProgramCard() {
-    const panel = el('div', 'panel');
-    const row = myStandingsRow();
-    panel.appendChild(el('div', 'team-banner', `${teamChip('CHA', 'xl')}<div><div class="tb-name">Charlotte Hornets</div></div>`));
-    if (row) {
-      const grid = el('div', 'stat-grid');
-      const stat = (label, value) => { const b = el('div', 'stat-box'); b.appendChild(el('div', 'label', label)); b.appendChild(el('div', 'value', value)); grid.appendChild(b); };
-      stat('RECORD', `${row.w}-${row.l}`);
-      stat('GAMES BACK', row.gb === 0 ? '&mdash;' : row.gb.toFixed(1));
-      stat('STREAK', row.streak);
-      stat('LAST 10', row.last10);
-      panel.appendChild(grid);
+  function heroHtml(h) {
+    const f = E.frontPage?.lead;
+    let body;
+    if (f) {
+      const paras = f.body.map((p, i) => `<p>${esc(p)}</p>${i === 1 && f.pullQuote ? `<blockquote class="pull"><p>${esc(f.pullQuote.text)}</p><cite>${esc(f.pullQuote.speaker)}</cite></blockquote>` : ''}`).join('');
+      body = `<h1 class="hed">${esc(f.headline)}</h1>${f.dek ? `<p class="dek">${esc(f.dek)}</p>` : ''}<div class="byline">By ${esc(f.byline)}${isDemo ? '' : ` <button class="atl" data-add-lore="${esc(`${f.headline}. ${f.dek ?? ''}`.trim())}" data-lore-kind="Event">Add to lore</button>`}</div><div class="story">${paras}</div>`;
+    } else if (h) {
+      const won = h.us.pts > h.them.pts;
+      body = `<h1 class="hed">${won ? `${esc(city(h.us.abbr, h.us.name))} ${h.us.pts}, ${esc(city(h.them.abbr, h.them.name))} ${h.them.pts}` : `${esc(city(h.them.abbr, h.them.name))} ${h.them.pts}, ${esc(city(h.us.abbr, h.us.name))} ${h.us.pts}`}</h1>
+        <p class="dek">The story isn't written yet. Here's how the game went, straight from the box score.</p>`;
     } else {
-      panel.appendChild(el('p', 'note', 'Standings appear once games are archived.'));
+      body = '<h1 class="hed">The season starts here.</h1><p class="dek">Once a game is played, the result, box score and coverage land on this page.</p>';
     }
-    return panel;
+    return `<div class="hero">${h ? scorelineBand(h, f?.kicker) : ''}<div class="hero-body">${body}</div></div>`;
   }
 
-  // Home's left-rail "next up" card - PressBox's nextCard() (src/pipeline.js
-  // nextGameContext: the next scheduled game plus this season's head-to-head).
-  function renderNextCard() {
-    const panel = el('div', 'panel');
-    panel.appendChild(el('h2', null, 'Up next'));
+  // An article panel for the edition's other pieces (the routine game story,
+  // the notebook, the column): PressBox's hero-body type in a panel.
+  const articleHtml = (kicker, s) => (s ? `<div class="panel"><div class="kicker">${esc(kicker)}</div><h1 class="hed" style="margin:6px 0 10px">${esc(s.headline)}</h1>${s.dek ? `<p class="dek">${esc(s.dek)}</p>` : ''}<div class="byline">By ${esc(s.byline)}</div><div class="story">${(s.body ?? []).map((p) => `<p>${esc(p)}</p>`).join('')}</div></div>` : '');
+
+  // PressBox's flow under the hero: line score and stars of the game in one
+  // panel. Its Scoring panel has no basketball equivalent; the edition's other
+  // stories take that place.
+  function flowHtml(h) {
+    const d = E.frontPage?.heroDetail;
+    const parts = [];
+    if (d) {
+      const n = Math.max(d.away.quarters.length, d.home.quarters.length);
+      const hdr = Array.from({ length: n }, (_, i) => `<th>${i < 4 ? i + 1 : n > 5 ? `OT${i - 3}` : 'OT'}</th>`).join('');
+      const row = (sd) => { const x = d[sd]; return `<tr class="${x.abbr === TEAM ? 'me' : ''}"><td><span class="tn">${teamChip(x.abbr)}${esc(nick(x.abbr))}</span></td>${x.quarters.map((q) => `<td>${q}</td>`).join('')}<td class="b">${x.quarters.reduce((a, b) => a + b, 0)}</td></tr>`; };
+      const stars = d.stars?.length ? `<div class="panel-hd">Stars of the game</div>${d.stars.map((s) => `<div class="leader">${teamChip(s.team)}<div class="who"><b>${esc(s.name)}</b><span>${esc(s.team)} · ${s.pts} pts, ${s.reb} reb, ${s.ast} ast</span></div></div>`).join('')}` : '';
+      parts.push(`<div class="panel"><div class="grid row2" style="gap:22px">
+        <div><div class="panel-hd">Line score<span class="label">${esc(shortDate(h?.date))}</span></div><table class="t"><thead><tr><th></th>${hdr}<th>T</th></tr></thead><tbody>${row('away')}${row('home')}</tbody></table></div>
+        <div>${stars}</div></div></div>`);
+    }
+    parts.push(articleHtml(E.frontPage?.routine?.kicker ?? 'Game story', E.frontPage?.routine), articleHtml('Notebook', E.notebook), articleHtml('Column', E.column));
+    const html = parts.filter(Boolean).join('');
+    return html ? `<div class="grid" style="margin-top:16px">${html}</div>` : '';
+  }
+
+  // PressBox's programCard(). Its conference record and AP rank have no NBA
+  // equivalent in the data; games back and the conference place stand in.
+  function programCardHtml() {
+    const row = standingRow(TEAM), conf = myConference();
+    const place = conf ? conf[1].findIndex((x) => x.abbr === TEAM) + 1 : null;
+    return `<div class="panel"><div style="display:flex;gap:12px;align-items:center">${teamChip(TEAM, 'lg')}<div><div style="font:800 20px/1 var(--cond);text-transform:uppercase">${rk(f30Rank(TEAM))}${esc(row?.name ?? 'Charlotte Hornets')}</div><div class="muted" style="font-size:13px">${esc(conf ? confName(conf[0]) : '')}</div></div></div>
+      ${row ? `<div class="grid row2" style="margin-top:14px;gap:10px">
+        <div><span class="label">Record</span><div class="big-stat num">${row.w}-${row.l}</div></div>
+        <div><span class="label">Games back</span><div class="big-stat num">${gb(row)}</div></div>
+        <div><span class="label">${esc(conf[0])} rank</span><div class="big-stat">#${place}</div></div>
+        <div><span class="label">Streak</span><div class="big-stat">${esc(row.streak || '–')}</div></div></div>` : '<p class="note" style="margin-top:12px">Standings appear once games are archived.</p>'}</div>`;
+  }
+
+  // PressBox's nextCard() (src/pipeline.js nextGameContext). Its venue line
+  // carries the opponent's record; there's no betting line.
+  function nextCardHtml() {
     const n = E.nextGame;
-    if (!n) { panel.appendChild(el('p', 'note', 'No scheduled game found.')); return panel; }
-    panel.appendChild(el('div', 'team-banner', `${teamChip(n.opponent, 'lg')}<div><div class="tb-name">${n.home ? 'vs' : 'at'} ${n.opponentName}</div><div class="muted" style="font-size:13px">${n.date}${n.tentative ? ' (tentative)' : ''}</div></div>`));
-    if (n.seriesThisSeason) panel.appendChild(el('p', 'note', `Series this season: CHA ${n.seriesThisSeason.team}-${n.seriesThisSeason.opponent} ${n.opponent}.`));
-    if (n.lastMeeting) panel.appendChild(el('p', 'note', `Last meeting ${n.lastMeeting.date}: ${n.lastMeeting.awayAbbr} ${n.lastMeeting.awayPts}-${n.lastMeeting.homePts} ${n.lastMeeting.homeAbbr}.`));
-    return panel;
+    if (!n) return '';
+    const o = standingRow(n.opponent), l = n.lastMeeting;
+    const last = l ? (() => { const home = l.homeAbbr === TEAM; const a = home ? l.homePts : l.awayPts, b = home ? l.awayPts : l.homePts; return `${esc(shortDate(l.date))} ${a > b ? 'W' : 'L'} ${Math.max(a, b)}-${Math.min(a, b)}`; })() : '';
+    const rows = [
+      n.seriesThisSeason ? `<div class="stat-row"><span class="k">This season</span><span class="v num">${n.seriesThisSeason.team}-${n.seriesThisSeason.opponent}</span></div>` : '',
+      last ? `<div class="stat-row"><span class="k">Last meeting</span><span class="v num" style="font-size:16px">${last}</span></div>` : '',
+    ].join('');
+    return `<div class="panel"><h2 class="golink" data-go="Schedule">Up next<span class="label">${esc(shortDate(n.date))} · Schedule →</span></h2>
+      <div style="display:flex;gap:12px;align-items:center">${teamChip(n.opponent, 'lg')}<div><div style="font:800 20px/1.05 var(--cond);text-transform:uppercase">${n.home ? 'vs' : 'at'} ${rk(f30Rank(n.opponent))}${esc(n.opponentName)}</div>
+      <div class="muted" style="font-size:13px">${o ? `${o.w}-${o.l}${o.streak ? ` · ${esc(o.streak)}` : ''}` : ''}${n.tentative ? `${o ? ' · ' : ''}date tentative` : ''}</div></div></div>
+      ${rows ? `<div style="margin-top:10px">${rows}</div>` : ''}</div>`;
   }
 
-  // Home's left-rail power-rankings snippet - PressBox's top25Card().
-  function renderTop10Card() {
-    const panel = el('div', 'panel');
-    panel.appendChild(el('h2', null, 'The Fairbanks 30 <span class="label">Top 10</span>'));
-    const rows = (E.fairbanks30?.teams ?? []).slice(0, 10)
-      .map((t) => `<tr><td class="muted num">${t.rank}</td><td><span class="tn">${t.abbr ? teamChip(t.abbr) : ''}${t.team}</span></td><td class="num">${t.record}</td></tr>`).join('');
-    const table = el('table', 't');
-    table.innerHTML = `<tbody>${rows}</tbody>`;
-    panel.appendChild(table);
-    return panel;
+  // PressBox's recordWatchCard() (src/gen/records.js): records set in this
+  // edition, then who's closing in on one.
+  const SCOPE_LABEL = { game: 'Single game', season: 'Single season', career: 'Career' };
+  function recordWatchCardHtml() {
+    const r = E.records;
+    if (!r || (!r.broken.length && !r.chases.length)) return '';
+    const items = [
+      ...r.broken.map((x) => `<li><small class="up">New record</small><b>${esc(x.name)}</b> · ${SCOPE_LABEL[x.scope].toLowerCase()} ${esc(x.label.toLowerCase())}: <b class="num">${x.value}</b>${x.previous ? ` <span class="muted">(was ${x.previous.value}, ${esc(x.previous.name)})</span>` : ''}</li>`),
+      ...r.chases.slice(0, 4 - Math.min(2, r.broken.length)).map((c) => `<li><small>${c.kind === 'record' ? 'Record chase' : 'Milestone'}</small><b>${esc(c.name)}</b> needs <b class="num">${c.need}</b> ${esc(c.label.toLowerCase())} for ${c.kind === 'record' ? `the ${c.scope} record (${c.target})` : `${c.target} ${c.scope === 'career' ? `since ${esc(r.since)}` : 'this season'}`}</li>`),
+    ];
+    return `<div class="panel"><h2>Record watch<span class="label">Since ${esc(r.since)}</span></h2><ul class="heads">${items.join('')}</ul></div>`;
   }
 
-  // Conference standings - PressBox's standingsCard() (Home's right rail;
-  // limit=null for the full table on a future League tab).
-  function renderStandingsCard(limit = 8) {
-    const panel = el('div', 'panel');
-    panel.appendChild(el('h2', null, 'Standings'));
-    const confTable = E.standings ?? {};
-    const confs = Object.keys(confTable).sort((a, b) => (a === 'East' ? -1 : b === 'East' ? 1 : a.localeCompare(b)));
-    if (!confs.length) { panel.appendChild(el('p', 'note', 'Standings appear once games are archived.')); return panel; }
-    for (const conf of confs) {
-      panel.appendChild(el('div', 'panel-hd', conf));
-      const rows = (limit ? confTable[conf].slice(0, limit) : confTable[conf])
-        .map((t, i) => `<tr class="${t.abbr === 'CHA' ? 'me' : ''}"><td class="muted num">${i + 1}</td><td><span class="tn">${teamChip(t.abbr)}${t.name}</span></td><td class="num b">${t.w}-${t.l}</td></tr>`).join('');
-      const table = el('table', 't');
-      table.innerHTML = `<tbody>${rows}</tbody>`;
-      panel.appendChild(table);
-    }
-    return panel;
+  // PressBox's top25Card(10): the Fairbanks 30's top ten, with each team's
+  // move since the last board and its record from the standings.
+  function top10CardHtml() {
+    const teams = (E.fairbanks30?.teams ?? []).slice(0, 10);
+    if (!teams.length) return '';
+    const rows = teams.map((x) => {
+      const mv = x.prev ? x.prev - x.rank : null, st = standingRow(x.abbr);
+      return `<tr class="${x.abbr === TEAM ? 'me' : ''}"><td class="muted num">${x.rank}</td><td><span class="tn">${teamChip(x.abbr)}${esc(nick(x.abbr))}</span></td><td class="num">${st ? `${st.w}-${st.l}` : esc(x.record ?? '')}</td><td>${mv ? `<span class="mv ${mv > 0 ? 'up' : 'dn'}">${mv > 0 ? '▲' : '▼'}${Math.abs(mv)}</span>` : ''}</td></tr>`;
+    }).join('');
+    return `<div class="panel"><h2>Fairbanks Top 10</h2><table class="t"><tbody>${rows}</tbody></table></div>`;
+  }
+
+  // PressBox's standingsCard(8): the Hornets' conference only.
+  function standingsCardHtml(n = 8) {
+    const conf = myConference();
+    if (!conf) return '';
+    const rows = conf[1].slice(0, n).map((x, i) => `<tr class="${x.abbr === TEAM ? 'me' : ''}"><td class="muted num">${i + 1}</td><td><span class="tn">${teamChip(x.abbr)}${rk(f30Rank(x.abbr))}${esc(nick(x.abbr))}</span></td><td class="num b">${x.w}-${x.l}</td><td class="num muted">${gb(x)}</td></tr>`).join('');
+    return `<div class="panel"><h2>${esc(confName(conf[0]))} standings</h2><table class="t"><thead><tr><th></th><th></th><th>W-L</th><th>GB</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+
+  // PressBox's "Top headlines": the edition's headlines, then its
+  // dataHeadlines() - news from the data alone (the last final, the ranking,
+  // the next game). Nine at most.
+  function headlinesHtml(h) {
+    const heads = [];
+    const fp = E.frontPage ?? {};
+    for (const s of [fp.lead, fp.routine]) if (s?.headline) heads.push({ tag: 'Headline', text: s.headline });
+    if (E.notebook?.headline) heads.push({ tag: 'Notebook', text: E.notebook.headline });
+    if (E.column?.headline) heads.push({ tag: 'Column', text: E.column.headline });
+    if (h) heads.push({ tag: `${shortDate(h.date)} · Final`, text: `${h.us.pts > h.them.pts ? `Hornets beat the ${nick(h.them.abbr)}` : `${nick(h.them.abbr)} beat the Hornets`}, ${Math.max(h.us.pts, h.them.pts)}-${Math.min(h.us.pts, h.them.pts)}` });
+    const me = (E.fairbanks30?.teams ?? []).find((t) => t.abbr === TEAM), row = standingRow(TEAM);
+    if (me) heads.push({ go: 'Rankings', tag: 'The Fairbanks 30', text: `Hornets ${me.prev && me.prev !== me.rank ? `move to No. ${me.rank}` : me.prev ? `stay at No. ${me.rank}` : `open at No. ${me.rank}`}${row ? ` at ${row.w}-${row.l}` : ''}` });
+    const n = E.nextGame;
+    if (n) heads.push({ go: 'Schedule', tag: `${shortDate(n.date)} · Up next`, text: `Hornets ${n.home ? 'vs' : 'at'} ${n.opponentName}${n.seriesThisSeason ? ` (${n.seriesThisSeason.team}-${n.seriesThisSeason.opponent} this season)` : ''}` });
+    if (!heads.length) return '';
+    return `<div class="panel"><h2>Top headlines</h2><ul class="heads">${heads.slice(0, 9).map((x) => `<li class="${x.go ? 'clicky' : ''}" ${x.go ? `data-go="${esc(x.go)}"` : ''}><small>${esc(x.tag)}</small>${esc(x.text)}</li>`).join('')}</ul></div>`;
+  }
+
+  // PressBox's Home "Storylines" card: the four hottest active stories.
+  function storylinesCardHtml() {
+    const stories = (Array.isArray(E.storylines) ? E.storylines : [])
+      .filter((x) => x.status === 'open' || x.status === 'advanced').sort((a, b) => (b.heat ?? 0) - (a.heat ?? 0)).slice(0, 4);
+    if (!stories.length) return '';
+    return `<div class="panel"><h2 class="golink" data-go="Storylines">Storylines<span class="label">All →</span></h2><ul class="heads">${stories.map((x) => `<li class="clicky" data-go="Storylines"><small>${esc(x.status)}${heat(x.heat)}</small>${esc(x.title)}</li>`).join('')}</ul></div>`;
   }
 
   // Home's bottom row - PressBox's leaderCards(): four panels, each our own
   // team's top three in one part of the game (src/gen/players.js teamLeaders).
   // PressBox's are passing/rushing/receiving/defense; ours are the basketball
   // equivalents, per game.
-  function renderLeaderCards() {
+  function leaderCardsHtml() {
     const ps = E.teamLeaders ?? [];
-    if (!ps.length) return null;
+    if (!ps.length) return '';
     const card = (title, list, val, sub) => `<div class="panel"><h2>${title}</h2>${list.length ? list.slice(0, 3).map((p) => `<div class="leader">${teamChip(TEAM)}<div class="who"><b>${esc(p.name)}</b><span>${esc(p.position ?? '')}</span></div><div class="v num">${val(p)}<small>${sub(p)}</small></div></div>`).join('') : '<p class="note">None yet.</p>'}</div>`;
     const by = (k) => ps.slice().sort((a, b) => b[k] - a[k]);
-    const row = el('div', 'grid row4');
-    row.style.marginTop = '16px';
-    row.innerHTML = [
+    return [
       card('Scoring', by('pts'), (p) => p.pts, (p) => `ppg · ${p.fgPct ?? '-'}% FG`),
       card('Rebounding', by('reb'), (p) => p.reb, (p) => `rpg · ${p.orb} off`),
       card('Playmaking', by('ast'), (p) => p.ast, (p) => `apg · ${p.tov} TO`),
       card('Defense', ps.slice().sort((a, b) => (b.stl + b.blk) - (a.stl + a.blk)), (p) => p.stl, (p) => `spg · ${p.blk} blk`),
     ].join('');
-    return row;
   }
 
-  // Switches to a tab by its nav label - used by Home's right-rail teasers,
-  // which jump to the full tab the way PressBox's own data-go links do.
+  // Switches to a tab by its nav label - PressBox's data-go links.
   function jumpToTab(label) {
     const btn = [...$('nav.tabs').querySelectorAll('button')].find((b) => b.textContent === label);
     btn?.onclick?.();
   }
 
-  // Home's right-rail "Top headlines" teaser - PressBox's headlines panel.
-  function renderHeadlinesTeaser() {
-    const items = [];
-    if (E.frontPage?.lead) items.push({ tag: E.frontPage.lead.kicker, headline: E.frontPage.lead.headline });
-    if (E.frontPage?.routine) items.push({ tag: E.frontPage.routine.kicker, headline: E.frontPage.routine.headline });
-    if (E.column) items.push({ tag: 'COLUMN', headline: E.column.headline });
-    if (!items.length) return null;
-    const panel = el('div', 'panel');
-    panel.appendChild(el('h2', null, 'Top headlines'));
-    const ul = el('ul', 'heads');
-    for (const it of items) ul.appendChild(el('li', null, `<small>${it.tag}</small>${it.headline}`));
-    panel.appendChild(ul);
-    return panel;
+  // PressBox's card dialog and toast (web/index.html openCard()/toast()).
+  let toastTimer = null;
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 5000);
   }
+  function openCard(kind, html) {
+    const d = document.getElementById('card');
+    document.getElementById('cardKind').textContent = kind;
+    document.getElementById('cardBody').innerHTML = html;
+    if (!d.open) d.showModal();
+    d.scrollTop = 0;
+    return d;
+  }
+  document.getElementById?.('cardClose')?.addEventListener('click', () => document.getElementById('card').close());
 
-  // Home's right-rail "Storylines" teaser - PressBox's storylines panel.
-  // PressBox's Home "Storylines" card: the four hottest active stories,
-  // <small>status + heat</small> then the title (web/index.html RENDER.home).
-  function renderStorylinesTeaser() {
-    const stories = (Array.isArray(E.storylines) ? E.storylines : [])
-      .filter((x) => x.status === 'open' || x.status === 'advanced').sort((a, b) => (b.heat ?? 0) - (a.heat ?? 0)).slice(0, 4);
-    if (!stories.length) return null;
-    const panel = el('div', 'panel');
-    const hd = el('h2', 'golink', 'Storylines<span class="label">All →</span>');
-    hd.style.cursor = 'pointer';
-    hd.onclick = () => jumpToTab('Storylines');
-    panel.appendChild(hd);
-    const ul = el('ul', 'heads');
-    for (const x of stories) {
-      const li = el('li', 'clicky', `<small>${esc(x.status)}${heat(x.heat)}</small>${esc(x.title)}`);
-      li.onclick = () => jumpToTab('Storylines');
-      ul.appendChild(li);
-    }
-    panel.appendChild(ul);
-    return panel;
+  // PressBox's addToLore(): a headline becomes a canon fact, edited first if
+  // you like. Saved straight to the lore file; an open, unsaved Lore editor
+  // gets the fact too.
+  function addToLore(text, kind = 'Fact') {
+    const d = openCard('lore', `<div class="kicker">Add to lore</div><h1 class="hed" style="margin:6px 0 10px">Make it canon</h1>
+      <p class="note">Edit it into a plain fact if you like. From now on the writers treat it as established. Ctrl+Enter adds it.</p>
+      <textarea id="atlText" rows="4" style="width:100%">${esc(text)}</textarea>
+      <div class="row" style="display:flex;gap:10px;align-items:center;margin-top:10px"><label>Season <input id="atlSeason" value="${esc(E.schedule?.season ?? '')}" style="width:80px"></label>
+        <select id="atlKind">${['Fact', 'Event', 'Person', 'Relationship', 'Storyline'].map((k) => `<option ${k === kind ? 'selected' : ''}>${k}</option>`).join('')}</select>
+        <button class="btn" id="atlSave">Add to canon</button></div>`);
+    const save = async () => {
+      try {
+        const fact = { text: $('#atlText').value.trim(), season: $('#atlSeason').value.trim() || null, kind: $('#atlKind').value, source: 'story' };
+        if (!fact.text) return;
+        const cur = await loreApi.get();
+        if (cur.demo) throw new Error('Sample lore. Choose your export folder in Settings to edit your own.');
+        const saved = await loreApi.save({ ...cur, canon: [...(cur.canon ?? []), fact] });
+        if (loreEd.data && loreEd.dirty) loreEd.data.canon = [...(loreEd.data.canon ?? []), saved.canon.at(-1)]; else loreEd.data = saved;
+        d.close(); toast('Added to canon.');
+      } catch (err) { toast(String(err.message ?? err)); }
+    };
+    $('#atlSave').addEventListener('click', save);
+    $('#atlText').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); save(); } });
+    $('#atlText').focus();
   }
 
   function renderHome() {
     const root = el('div');
     if (isDemo) root.appendChild(el('div', 'demo-badge', 'Sample edition — set your export folder in Settings for the real paper'));
     root.appendChild(el('div', 'cadence-note', E.cadenceNote ?? CADENCE_NOTE));
-
-    const grid = el('div', 'grid home');
-    const left = el('div', 'rail left');
-    left.appendChild(renderProgramCard());
-    left.appendChild(renderNextCard());
-    left.appendChild(renderTop10Card());
-    grid.appendChild(left);
-
-    const center = el('div');
-    center.appendChild(renderHero(E.frontPage.matchup, E.frontPage.lead));
-    const detail = renderLineScoreAndStars(E.frontPage.heroDetail);
-    if (detail) center.appendChild(detail);
-    if (E.frontPage.routine) center.appendChild(renderStory(E.frontPage.routine));
-
-    const nb = el('div', 'panel');
-    nb.appendChild(el('h2', null, 'Notebook <span class="label">' + E.notebook.byline + '</span>'));
-    const nbStory = el('div', 'story');
-    for (const p of E.notebook.body) nbStory.appendChild(el('p', null, p));
-    nb.appendChild(nbStory);
-    center.appendChild(nb);
-
-    const col = el('div', 'panel');
-    col.appendChild(el('h2', null, 'Column <span class="label">' + E.column.byline + '</span>'));
-    col.appendChild(el('h1', 'hed', E.column.headline));
-    const colStory = el('div', 'story');
-    for (const p of E.column.body) colStory.appendChild(el('p', null, p));
-    col.appendChild(colStory);
-    center.appendChild(col);
-    grid.appendChild(center);
-
-    const right = el('div', 'rail');
-    const headlines = renderHeadlinesTeaser();
-    if (headlines) right.appendChild(headlines);
-    const storyTeaser = renderStorylinesTeaser();
-    if (storyTeaser) right.appendChild(storyTeaser);
-    right.appendChild(renderStandingsCard(8));
-    grid.appendChild(right);
-    root.appendChild(grid);
-
-    const bottom = renderLeaderCards();
-    if (bottom) root.appendChild(bottom);
+    const h = heroGame();
+    root.appendChild(el('div', 'grid home', `<div class="rail left">${programCardHtml()}${nextCardHtml()}${recordWatchCardHtml()}${top10CardHtml()}</div>
+      <div>${heroHtml(h)}${flowHtml(h)}</div>
+      <div class="rail">${headlinesHtml(h)}${storylinesCardHtml()}${standingsCardHtml(8)}</div>`));
+    const leaders = leaderCardsHtml();
+    if (leaders) { const row = el('div', 'grid row4', leaders); row.style.marginTop = '16px'; root.appendChild(row); }
+    root.onclick = (e) => {
+      const go = e.target.closest?.('[data-go]');
+      if (go) { jumpToTab(go.dataset.go); return; }
+      const b = e.target.closest?.('[data-add-lore]');
+      if (b) addToLore(b.dataset.addLore, b.dataset.loreKind ?? 'Fact');
+    };
     return root;
   }
 
