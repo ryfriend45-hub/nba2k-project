@@ -728,3 +728,6 @@ table.t tr.cut td { border-top: 2px solid var(--accent); } table.t tr.cut.out td
 .nt-bar i { display: block; height: 100%; background: var(--ink-3); } .edge-a .nt-cell:first-child .nt-bar i, .edge-b .nt-cell.r .nt-bar i { background: var(--accent); }
 .qb-strip { display: grid; grid-template-columns: 1fr 40px 1fr; gap: 12px; align-items: center; } .qb-side { display: flex; gap: 10px; align-items: center; } .qb-vs { font: 800 18px var(--cond); color: var(--ink-3); text-align: center; }
 @media (max-width: 640px) { .nt-row { grid-template-columns: 1fr 110px 1fr; } .qb-strip { grid-template-columns: 1fr; } }
+.story-edit { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); }
+.story-edit label { display: flex; flex-direction: column; gap: 4px; font: 700 11px var(--cond); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.story-edit input, .story-edit textarea { background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 8px; font: 400 14px var(--sans); text-transform: none; letter-spacing: 0; } .story-edit textarea { min-height: 70px; }

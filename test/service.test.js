@@ -156,3 +156,35 @@ test('service.rewrite: rewrites the chosen sections, keeps the rest and a backup
   assert.equal(shelf[0].headline, before.frontPage.lead.headline);
   assert.ok(Array.isArray(shelf[0].dateRange));
 });
+
+test('service.editStoryline: the owner edits or closes a storyline; the edit is kept for later editions', async () => {
+  const fsx = await import('node:fs');
+  const pathx = await import('node:path');
+  const { applyStoryEdits } = await import('../src/pipeline.js');
+  const { exportsDir, dataDir } = await writeFourGameExport();
+  const { service } = makeService({ dataDir, exportsDir, team: 'AAA', models: { main: 'claude-sonnet-5' } });
+  setClientForTests(fakeGenerator());
+  await service.run();
+  setClientForTests(null);
+  const file = pathx.join(dataDir, 'editions', 'edition-001.json');
+  const x = JSON.parse(fsx.readFileSync(file, 'utf8'));
+  x.edition.storylines = [{ id: 'rookie-race', title: 'The race', summary: 'Two rookies.', next: 'March.', status: 'open' }];
+  fsx.writeFileSync(file, JSON.stringify(x));
+  await assert.rejects(() => service.editStoryline('nope', { title: 'x' }), /no longer in the record/);
+  await service.editStoryline('rookie-race', { title: 'The rookie race', summary: '', next: 'The All-Star break.' });
+  let s = (await service.getState(1)).edition.storylines[0];
+  assert.equal(s.title, 'The rookie race');
+  assert.equal(s.summary, 'Two rookies.'); // a blank field keeps the old text
+  assert.equal(s.next, 'The All-Star break.');
+  assert.equal(s.originalTitle, 'The race');
+  await service.editStoryline('rookie-race', { close: true, ending: 'Friend won it.' });
+  s = (await service.getState(1)).edition.storylines[0];
+  assert.equal(s.status, 'resolved');
+  assert.equal(s.next, 'Friend won it.');
+  // The next edition's freshly built storyline gets the owner's version.
+  const kept = JSON.parse(fsx.readFileSync(pathx.join(dataDir, 'storyline-edits.json'), 'utf8'));
+  const later = applyStoryEdits([{ id: 'rookie-race', title: 'The race', summary: 'New numbers.', status: 'advanced' }], kept);
+  assert.equal(later[0].title, 'The rookie race');
+  assert.equal(later[0].summary, 'New numbers.');
+  assert.equal(later[0].status, 'resolved');
+});

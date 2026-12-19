@@ -317,6 +317,21 @@ export function rivalRookieStoryline(r) {
 // rewrite, added to each rewritten desk's task. The archive arithmetic
 // (standings, scores, cards) is always recomputed: it costs nothing.
 export const REWRITE_SECTIONS = ['frontPage', 'preview', 'notebook', 'column', 'fairbanks30', 'rebuttal', 'nightShift', 'tenDay', 'ladders'];
+// The owner's storyline edits (PressBox's editStoryline): a new title, summary
+// or "what answers it", or closed with how it ended. Kept by id, so every
+// later edition carries the owner's version.
+export function applyStoryEdits(list, edits) {
+  if (!edits) return list;
+  return list.map((x) => {
+    const e = edits[x.id];
+    if (!e) return x;
+    const next = { ...x, originalTitle: x.originalTitle ?? x.title, editedByOwner: true };
+    for (const k of ['title', 'summary', 'next']) if (e[k]) next[k] = e[k];
+    if (e.close) Object.assign(next, { status: 'resolved', closedIn: 'owner', next: e.ending || 'Closed by the owner.' });
+    return next;
+  });
+}
+
 export async function publishEdition({ archive, season, games, asOf, config, number = null, ryanAnswers = [], players = [], previous = null, lore = null, only = null, note = '', existing = null }) {
   const keep = (sec) => !!(only && existing && !only.includes(sec));
   const noteText = only && note?.trim() ? `\n\nTHE OWNER ASKED FOR A REWRITE OF THIS SECTION. His direction: "${note.trim().slice(0, 600)}". Follow it within the rules above (facts still come only from FACTS).` : '';
@@ -451,7 +466,7 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   // The Friend/Flemings rival-rookie storyline (HANDOFF.md section 1): same shape,
   // pure arithmetic, nothing invented. null once there's nothing to show yet.
   const rivalRookies = rivalRookieStoryline(friendVsFlemings(archive, season, asOf));
-  edition.storylines = rivalRookies ? [rivalRookies] : [];
+  edition.storylines = applyStoryEdits(rivalRookies ? [rivalRookies] : [], config?.storyEdits);
 
   // Home-page dashboard data (PressBox's standingsCard/nextCard/leaderCards):
   // pure arithmetic over the archive, same as matchupContext/playerTracker.

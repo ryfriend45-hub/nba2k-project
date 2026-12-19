@@ -11,7 +11,7 @@ import path from 'node:path';
 import { openArchive } from '../archive.js';
 import { syncLeague, latestSnapshot } from '../sync.js';
 import { readLore, writeLore } from '../lore.js';
-import { prepareEdition, publishEdition, REWRITE_SECTIONS } from '../pipeline.js';
+import { prepareEdition, publishEdition, REWRITE_SECTIONS, applyStoryEdits } from '../pipeline.js';
 import { hasApiKey, summarizeUsage } from '../gen/claude.js';
 import { leagueTeams, teamMentions } from '../gen/teams.js';
 import { playoffInputs, simulatePlayoffs } from '../gen/playoffs.js';
@@ -47,6 +47,27 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
   function readEdition(n) {
     try { return JSON.parse(fs.readFileSync(editionFile(n), 'utf8')); } catch { return null; }
   }
+  // The owner's storyline edits, kept beside the editions (PressBox's ledger).
+  const storyEditsFile = () => path.join(dataDir(), 'storyline-edits.json');
+  const readStoryEdits = () => { try { return JSON.parse(fs.readFileSync(storyEditsFile(), 'utf8')); } catch { return {}; } };
+  async function editStoryline(id, patch = {}) {
+    if (demo) throw new Error('Storylines are kept per league. Point Settings at your exports.');
+    const n = listEditionNumbers().at(-1);
+    const latest = n ? readEdition(n) : null;
+    if (!(latest?.edition?.storylines ?? []).some((x) => x.id === id)) throw new Error('That storyline is no longer in the record.');
+    const clean = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+    const all = readStoryEdits();
+    const prev = all[id] ?? {};
+    const e = { ...prev };
+    for (const [k, max] of [['title', 120], ['summary', 600], ['next', 300]]) { const v = clean(patch[k], max); if (v) e[k] = v; }
+    if (patch.close) Object.assign(e, { close: true, ending: clean(patch.ending, 400) });
+    all[id] = e;
+    fs.mkdirSync(dataDir(), { recursive: true });
+    fs.writeFileSync(storyEditsFile(), JSON.stringify(all, null, 2));
+    writeEdition({ ...latest, edition: { ...latest.edition, storylines: applyStoryEdits(latest.edition.storylines, { [id]: e }) } });
+    return { ok: true };
+  }
+
   function writeEdition(payload) {
     fs.mkdirSync(editionsDir(), { recursive: true });
     fs.writeFileSync(editionFile(payload.number), JSON.stringify(payload, null, 2));
@@ -84,7 +105,7 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
         emit(`Writing edition ${prep.number}…`);
         const players = (await latestSnapshot(dataDir()).catch(() => null))?.players ?? [];
         const lore = await readLore(dataDir()).catch(() => null);
-        const { edition, usage } = await publishEdition({ archive: a, season, games: prep.games, asOf: prep.asOf, config: cfg, number: prep.number, players, lore, previous: readEdition(prep.number - 1)?.edition ?? null });
+        const { edition, usage } = await publishEdition({ archive: a, season, games: prep.games, asOf: prep.asOf, config: { ...cfg, storyEdits: readStoryEdits() }, number: prep.number, players, lore, previous: readEdition(prep.number - 1)?.edition ?? null });
         edition.number = prep.number;
         edition.dateRange = prep.dateRange;
         writeEdition({ number: prep.number, dateRange: prep.dateRange, edition, usage: summarizeUsage(usage, cfg.pricing) });
@@ -123,7 +144,7 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
         if (!games.length) throw new Error(`The archive has none of edition ${n}'s games.`);
         const players = (await latestSnapshot(dataDir()).catch(() => null))?.players ?? [];
         const lore = await readLore(dataDir()).catch(() => null);
-        const { edition, usage } = await publishEdition({ archive: a, season, games, asOf: through, config: cfg, number: n, players, lore,
+        const { edition, usage } = await publishEdition({ archive: a, season, games, asOf: through, config: { ...cfg, storyEdits: readStoryEdits() }, number: n, players, lore,
           previous: readEdition(n - 1)?.edition ?? null, only, note: redo ? '' : note, existing: x.edition });
         edition.number = n;
         edition.dateRange = x.dateRange ?? x.edition.dateRange;
@@ -312,5 +333,5 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     return writeLore(dataDir(), input);
   }
 
-  return { sync, run, syncIfChanged, getState, watch, usageReport, teamStory, frontPages, rewrite, predict, rivalry, getLore, saveLore, status: () => ({ ...status }) };
+  return { sync, run, syncIfChanged, getState, watch, usageReport, teamStory, frontPages, rewrite, predict, rivalry, editStoryline, getLore, saveLore, status: () => ({ ...status }) };
 }

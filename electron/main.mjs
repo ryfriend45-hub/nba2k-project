@@ -97,6 +97,7 @@ function register() {
   ipcMain.handle('usage:report', () => service.usageReport());
   ipcMain.handle('rivalry', (_e, opponent, number) => service.rivalry(String(opponent ?? ''), number ?? null));
   ipcMain.handle('predict', (_e, number, forced) => service.predict(number ?? null, forced ?? {}));
+  ipcMain.handle('editStoryline', (_e, id, patch) => service.editStoryline(id, patch ?? {}));
   ipcMain.handle('rewrite', (_e, number, opts) => service.rewrite(number, opts ?? {}));
   ipcMain.handle('frontpages', () => service.frontPages());
   ipcMain.handle('teamstory', (_e, abbr) => service.teamStory(String(abbr ?? '')));

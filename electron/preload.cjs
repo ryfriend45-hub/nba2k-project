@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('boxscore', {
   usageReport: () => ipcRenderer.invoke('usage:report'),
   rivalry: (opponent, number) => ipcRenderer.invoke('rivalry', opponent, number),
   predict: (number, forced) => ipcRenderer.invoke('predict', number, forced),
+  editStoryline: (id, patch) => ipcRenderer.invoke('editStoryline', id, patch),
   rewrite: (number, opts) => ipcRenderer.invoke('rewrite', number, opts),
   frontPages: () => ipcRenderer.invoke('frontpages'),
   teamStory: (abbr) => ipcRenderer.invoke('teamstory', abbr),

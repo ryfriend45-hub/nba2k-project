@@ -743,6 +743,14 @@
       catch (err) { toast(errText(err)); }
     };
   }
+  let storyEdit = null;
+  async function storyApi(id, patch) {
+    if (window.boxscore?.editStoryline) return window.boxscore.editStoryline(id, patch);
+    const r = await fetch('/api/storyline', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, ...patch }) });
+    const b = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(b.error ?? `HTTP ${r.status}`);
+    return b;
+  }
   async function rewriteApi(number, opts) {
     if (window.boxscore?.rewrite) return window.boxscore.rewrite(number, opts);
     const r = await fetch('/api/rewrite', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ number, ...opts }) });
@@ -1662,7 +1670,10 @@
     const pills = (games) => games.map((g) => `<span class="pill mini">${esc(g.date)} · ${esc(g.away)} ${g.awayPts}-${g.homePts} ${esc(g.home)}</span>`).join('');
     return `<article class="story-card v2 ${x.status === 'open' || x.status === 'advanced' ? '' : 'quiet'}" data-story="${esc(x.id)}">
     <div class="sc-top"><span class="status">${esc(STORY_STATUS_LABEL(x.status))}</span>${heat(x.heat ?? 1)}<span class="label sc-since">${x.openedIn ? `Since ${esc(x.openedIn)}` : ''}</span></div>
-    <h3>${esc(x.title)}</h3><p>${esc(x.summary)}</p>
+    <h3>${esc(x.title)}</h3><p>${esc(x.summary)}</p>${isDemo ? '' : `<button class="atl" data-add-lore="${esc(x.summary)}" data-lore-kind="Storyline">Add to lore</button>${x.status !== 'resolved' ? ` <button class="atl" data-story-edit="${esc(x.id)}">Edit</button> <button class="atl" data-story-close="${esc(x.id)}">Close</button>` : ''}`}${x.editedByOwner ? ' <span class="label">Edited by you</span>' : ''}
+    ${storyEdit?.id === x.id ? `<div class="story-edit">${storyEdit.mode === 'close'
+      ? `<label>How it ended (optional)<textarea id="seEnding" maxlength="400" placeholder="e.g. Friend took the rookie lead for good in March."></textarea></label><div class="row"><button class="btn" data-story-save="close">Close the storyline</button><button class="btn quiet" data-story-cancel>Cancel</button></div>`
+      : `<label>Title<input id="seTitle" maxlength="120" value="${esc(x.title)}"></label><label>Summary<textarea id="seSummary" maxlength="600">${esc(x.summary ?? '')}</textarea></label><label>What answers it<input id="seNext" maxlength="300" value="${esc(x.next ?? '')}"></label><div class="row"><button class="btn" data-story-save="edit">Save</button><button class="btn quiet" data-story-cancel>Cancel</button></div><p class="note">The writers pick up your version from the next paper.</p>`}</div>` : ''}
     ${x.next ? `<p class="sc-next"><b>${x.status === 'resolved' ? 'How it ended' : 'Next'}</b>${esc(x.next)}</p>` : ''}
     ${(x.teams?.length || x.players?.length) ? `<div class="sc-who">${(x.teams ?? []).slice(0, 6).map((t) => `<span class="tcell">${teamChip(t)}${esc(t)}</span>`).join('')}${(x.players ?? []).slice(0, 5).map((n) => `<span class="pill mini">${esc(n)}</span>`).join('')}</div>` : ''}
     ${hist.length ? `<details ${open ? 'open' : ''}><summary>Timeline · ${hist.length} meeting${hist.length > 1 ? 's' : ''}</summary><ol class="timeline">${hist.map((h) => `<li><span class="label">${esc(h.label)}</span>
@@ -1685,6 +1696,24 @@
       <div class="feed-filters" style="margin-top:14px">${[['active', 'Active'], ['quiet', 'Gone quiet'], ['resolved', 'Resolved']].map(([k, l]) => `<button data-story-filter="${k}" aria-pressed="${storyFilter === k}">${l} <span>${groups[k].length}</span></button>`).join('')}</div>
       ${list.map((x, i) => storyCard(x, i < 2 && storyFilter === 'active')).join('') || '<p class="note">Nothing here yet.</p>'}</div>`;
       wrap.querySelectorAll('[data-story-filter]').forEach((b) => { b.onclick = () => { storyFilter = b.dataset.storyFilter; draw(); }; });
+    };
+    // PressBox's storyline editing: Edit / Close open a form on the card.
+    wrap.onclick = async (e) => {
+      const t = (sel) => e.target.closest?.(sel);
+      const ed = t('[data-story-edit]'), cl = t('[data-story-close]'), sv = t('[data-story-save]'), cn = t('[data-story-cancel]');
+      if (ed) { storyEdit = { id: ed.dataset.storyEdit, mode: 'edit' }; draw(); return; }
+      if (cl) { storyEdit = { id: cl.dataset.storyClose, mode: 'close' }; draw(); return; }
+      if (cn) { storyEdit = null; draw(); return; }
+      if (!sv || !storyEdit) return;
+      const v = (id) => document.getElementById(id)?.value ?? '';
+      const patch = sv.dataset.storySave === 'close' ? { close: true, ending: v('seEnding') } : { title: v('seTitle'), summary: v('seSummary'), next: v('seNext') };
+      sv.disabled = true;
+      try {
+        await storyApi(storyEdit.id, patch);
+        toast(patch.close ? 'Storyline closed.' : 'Storyline updated. The writers use your version from the next paper.');
+        storyEdit = null;
+        await boot(E.number); jumpToTab('Storylines');
+      } catch (err) { toast(errText(err)); sv.disabled = false; }
     };
     draw();
     return wrap;
