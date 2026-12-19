@@ -14,6 +14,7 @@ import { readLore, writeLore } from '../lore.js';
 import { prepareEdition, publishEdition, REWRITE_SECTIONS } from '../pipeline.js';
 import { hasApiKey, summarizeUsage } from '../gen/claude.js';
 import { leagueTeams, teamMentions } from '../gen/teams.js';
+import { playoffInputs, simulatePlayoffs } from '../gen/playoffs.js';
 
 export function createService({ getConfig, storeRoot, demo = null, onStatus = () => {}, onReady = () => {} }) {
   const status = { running: false, message: 'Idle', lastError: null };
@@ -217,6 +218,25 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     return teamMentions(editions, a, { name, nick: name ? name.split(' ').at(-1) === 'Blazers' ? 'Trail Blazers' : name.split(' ').at(-1) : null });
   }
 
+  // PressBox's predict(): the playoff picture as of the edition on screen,
+  // with any results the owner picked (gen/playoffs.js). The inputs are read
+  // once per date; each pick reruns only the simulation.
+  let poCache = null;
+  async function predict(number, forced = {}) {
+    if (demo) throw new Error('The playoff picture runs on your own league. Choose your export folder in Settings.');
+    const n = number ?? listEditionNumbers().at(-1);
+    const x = n ? readEdition(n) : null;
+    const a = await openArchive(dataDir());
+    try {
+      const season = a.one('SELECT season FROM syncs ORDER BY id DESC LIMIT 1')?.season;
+      if (!season) throw new Error('Sync your exports first.');
+      const asOf = x?.dateRange?.[1] ?? a.one('SELECT MAX(date) d FROM games WHERE season = ?', [season])?.d ?? null;
+      if (poCache?.key !== `${season}|${asOf}`) poCache = { key: `${season}|${asOf}`, inputs: playoffInputs(a, season, asOf) };
+    } finally { a.close(); }
+    const clean = Object.fromEntries(Object.entries(forced ?? {}).filter(([, v]) => v === 'home' || v === 'away'));
+    return simulatePlayoffs(poCache.inputs, { forced: clean });
+  }
+
   // PressBox's frontPages()/pageSummary(): the archive of front pages, one
   // card per edition, newest first.
   async function frontPages() {
@@ -261,5 +281,5 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     return writeLore(dataDir(), input);
   }
 
-  return { sync, run, syncIfChanged, getState, watch, usageReport, teamStory, frontPages, rewrite, getLore, saveLore, status: () => ({ ...status }) };
+  return { sync, run, syncIfChanged, getState, watch, usageReport, teamStory, frontPages, rewrite, predict, getLore, saveLore, status: () => ({ ...status }) };
 }

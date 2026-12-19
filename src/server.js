@@ -51,6 +51,7 @@ export function startServer({ config, demo = null }) {
       if (req.method === 'GET' && url.pathname === '/api/lore') return send(200, await service.getLore());
       if (req.method === 'POST' && url.pathname === '/api/lore') return send(200, await service.saveLore(await readBody()));
       if (req.method === 'GET' && url.pathname === '/api/usage') return send(200, await service.usageReport());
+      if (req.method === 'POST' && url.pathname === '/api/predict') { const b = await readBody(); return send(200, await service.predict(b.number ?? null, b.forced ?? {})); }
       if (req.method === 'POST' && url.pathname === '/api/rewrite') { const b = await readBody(); return send(202, await service.rewrite(b.number, b)); }
       if (req.method === 'GET' && url.pathname === '/api/frontpages') return send(200, await service.frontPages());
       if (req.method === 'GET' && url.pathname === '/api/teamstory') return send(200, await service.teamStory(url.searchParams.get('team') ?? ''));

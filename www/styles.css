@@ -621,3 +621,60 @@ dialog#rewrite::backdrop { background: rgba(0,0,0,.65); }
 #rewriteBody .redo { border-top: 1px solid var(--line); padding-top: 14px; }
 #rewriteBody .row { display: flex; flex-wrap: wrap; gap: 0 16px; }
 .rewrite-this { margin-top: 10px; }
+
+/* ---------- PressBox's League page (web/index.html) ---------- */
+.wire-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }
+@media (max-width: 1080px) { .wire-grid { grid-template-columns: 1fr; } }
+.season-so-far { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+.res-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.res-strip .res { font: 600 12px var(--cond); padding: 3px 6px; border-radius: 4px; background: var(--panel); }
+.res-strip .res.w { color: var(--win); } .res-strip .res.l { color: var(--loss); } .res-strip .res[data-game] { cursor: pointer; }
+.league-rest { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; } .lr-team { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: var(--panel-2); }
+.lr-team .tt-head button { margin-left: auto; } .lr-team h3 { font: 700 17px/1.25 var(--serif); margin: 8px 0 4px; } .lr-team p { font-size: 14px; color: var(--ink-2); margin: 8px 0 0; }
+.tt-head { display: flex; align-items: center; gap: 8px; font: 700 14px var(--cond); }
+.rnews { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.rival-pick { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.rival-pick .rp { display: inline-flex; align-items: center; gap: 8px; background: var(--panel); color: var(--ink-2); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font: 700 14px var(--cond); cursor: pointer; }
+.rival-pick .rp.on { color: var(--ink); border-color: var(--accent); }
+table.t tr.cut td { border-top: 2px solid var(--accent); } table.t tr.cut.out td { border-top: 2px dashed var(--line); }
+
+/* ---------- PressBox's playoff predictor page (web/index.html) ---------- */
+.po-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.po-whatif { display: flex; gap: 10px; align-items: center; background: color-mix(in oklab, var(--accent) 16%, var(--panel)); border: 1px solid var(--accent); border-radius: 10px; padding: 8px 12px; }
+.po-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.po-tile { position: relative; display: grid; justify-items: center; gap: 6px; padding: 22px 6px 10px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; transition: transform .12s, border-color .12s; }
+.po-tile:hover { transform: translateY(-2px); border-color: var(--ink-3); }
+.po-tile.on { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 10%, var(--panel)); }
+.po-tile.mine b { color: var(--accent); }
+.po-tile b { font: 700 13px/1.1 var(--cond); text-transform: uppercase; letter-spacing: .03em; text-align: center; }
+.po-tile .po-rec { font: 600 12px var(--cond); color: var(--ink-3); }
+.po-pct { position: absolute; top: -1px; left: 50%; transform: translateX(-50%); background: #d8263d; color: #fff; font: 800 12px var(--cond); padding: 2px 7px; border-radius: 0 0 6px 6px; }
+.po-main { grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 16px; }
+.po-team-hd { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+.po-odds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.po-odds > div { position: relative; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow: hidden; }
+.po-odds b { display: block; font: 800 30px/1.1 var(--cond); margin-top: 4px; }
+.po-odds i { position: absolute; left: 0; bottom: 0; height: 3px; width: var(--w); background: var(--accent); }
+.po-odds em, .po-table em { font: 700 12px var(--cond); font-style: normal; margin-left: 6px; }
+.po-odds em.up, .po-table em.up { color: var(--win); } .po-odds em.dn, .po-table em.dn { color: var(--loss); }
+.po-why { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.po-why span { background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 13px; color: var(--ink-2); }
+.po-game { display: grid; grid-template-columns: 56px 26px minmax(90px, 1fr) 150px 170px auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.po-game.picked { background: color-mix(in oklab, var(--accent) 7%, transparent); }
+.po-game .wk { font: 700 13px var(--cond); color: var(--ink-3); }
+.po-game .opp { font: 700 15px var(--cond); }
+.po-game .wp { position: relative; font: 600 12px var(--cond); color: var(--ink-2); padding-top: 7px; }
+.po-game .wp i { position: absolute; top: 0; left: 0; height: 4px; width: 100%; background: var(--line); border-radius: 2px; }
+.po-game .wp i::after { content: ""; position: absolute; inset: 0; width: var(--w); background: var(--accent); border-radius: 2px; }
+.po-game .ifs { font-size: 13px; color: var(--ink-2); }
+.po-pick { display: flex; gap: 4px; }
+.po-pick button { width: 30px; height: 28px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); cursor: pointer; font: 800 13px var(--cond); }
+.po-pick button[aria-pressed=true] { background: var(--accent); color: #0b0d12; border-color: var(--accent); }
+.po-seed { display: flex; align-items: center; gap: 8px; padding: 5px 0; font: 700 15px var(--cond); }
+.po-seed .n { width: 18px; color: var(--ink-3); text-align: right; }
+.po-seed em { margin-left: auto; font-style: normal; color: var(--ink-3); font-weight: 600; }
+.po-seed.mine span[data-team] { color: var(--accent); }
+.po-pair { border-left: 2px solid var(--line); padding-left: 8px; margin: 6px 0; }
+.po-table tr[data-po-team] { cursor: pointer; }
+.busy { opacity: .6; pointer-events: none; }
+@media (max-width: 1100px) { .po-main { grid-template-columns: 1fr; } .po-odds { grid-template-columns: repeat(2, 1fr); } .po-game { grid-template-columns: 48px 26px 1fr auto; } .po-game .wp, .po-game .ifs { grid-column: 3 / -1; } }

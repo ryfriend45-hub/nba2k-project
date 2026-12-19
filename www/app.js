@@ -406,6 +406,7 @@
       ${t.ranks ? `<div class="panel-hd" style="margin-top:18px">Per game, and where that ranks<span class="label">of ${t.ranks.points?.of ?? 30} NBA teams</span></div>
         ${rankBars(t.ranks, ['points', 'allowed', 'margin', 'fgPct', 'tpPct', 'tpm', 'reb', 'ast', 'tov', 'stl', 'blk'])}
         <p class="note">For points allowed and turnovers, #1 is the fewest in the league.</p>` : ''}
+      ${isDemo ? '' : (() => { const o = po.base?.teams?.find((x) => x.abbr === abbr); return `<div class="panel-hd" style="margin-top:18px">The playoff picture</div><p>${o ? `${poPct(o.playoff)} to make the playoffs · ${poPct(o.top6)} to finish top 6 · ${poPct(o.title)} to win it all. ` : ''}<a href="#playoff" data-close-card data-go="Playoff" data-po-focus="${esc(abbr)}" class="btn quiet" style="text-decoration:none">See the path</a></p>`; })()}
       ${h?.length ? `<div class="panel-hd" style="margin-top:18px">Against the ${esc(nick(TEAM))}<span class="label">${h.filter((x) => x.usPts > x.themPts).length}-${h.filter((x) => x.usPts < x.themPts).length}</span></div>
         <div class="pills">${h.slice().reverse().map((x) => `<div class="pill ${x.usPts > x.themPts ? 'L' : 'W'}"${gameById(x.id) ? ` data-game="${esc(x.id)}"` : ''}><b class="num">${Math.max(x.usPts, x.themPts)}-${Math.min(x.usPts, x.themPts)}</b><span>${esc(x.season)} · ${esc(shortDate(x.date))} · ${esc(nick(TEAM))} ${x.usPts > x.themPts ? 'won' : 'lost'}</span></div>`).join('')}</div>` : ''}
       ${next ? `<div class="panel-hd" style="margin-top:18px">Next against the ${esc(nick(TEAM))}</div><p>${esc(shortDate(next.date))}: ${next.home === TEAM ? 'at' : 'vs'} ${tlink(TEAM, teamFullName(TEAM))}</p>` : ''}
@@ -435,7 +436,9 @@
     if (e.target.closest?.('[data-close-card]')) {
       e.preventDefault();
       const go = e.target.closest('[data-go]')?.dataset.go;
+      const focus = e.target.closest('[data-po-focus]')?.dataset.poFocus;
       document.getElementById('card')?.close();
+      if (focus) { po.team = focus; po.draw?.(); }
       if (go) jumpToTab(go);
       return;
     }
@@ -851,6 +854,146 @@
   };
   const readableColor = (abbr) => { const { c1, c2 } = teamColors(abbr); return lum(c1) < 0.2 ? c2 : c1; };
   const ordinal = (n) => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+  // ---------- League: PressBox's leagueHtml() (Top 10, then a view per conference) ----------
+  // PressBox ranks by the AP poll; the NBA has none, so the Top 10 is the
+  // Fairbanks 30's (or the best records, before the first board).
+  let leagueView = 'top10';
+  const confRec = (t) => (t?.confW != null ? `${t.confW}-${t.confL}` : '-');
+  // PressBox's teamSeasonPanel(): the pills, then every result.
+  function teamSeasonPanel(abbr) {
+    const t = teamData(abbr);
+    if (!t) return '';
+    const r = f30Rank(abbr);
+    const res = (t.games ?? []).slice().sort((a, b) => a.date.localeCompare(b.date)).map((g) => {
+      const w = g.pts > g.oppPts;
+      return `<span class="res ${w ? 'w' : 'l'}" title="${esc(shortDate(g.date))}"${gameById(g.id) ? ` data-game="${esc(g.id)}"` : ''}>${w ? 'W' : 'L'} ${f30Rank(g.opp) ? `#${f30Rank(g.opp)} ` : ''}${g.home ? '' : '@'}${esc(g.opp)} ${Math.max(g.pts, g.oppPts)}-${Math.min(g.pts, g.oppPts)}${g.overtimes ? ' OT' : ''}</span>`;
+    }).join('');
+    const pills = [['Record', `${t.w ?? 0}-${t.l ?? 0}`], ['Conference', confRec(t)], ['Fairbanks 30', r ? `#${r}` : 'NR'], ...(t.seed ? [[`${t.conference ?? ''} seed`, ordinal(t.seed)]] : []),
+      ...(t.streak ? [['Streak', t.streak]] : []), ...(t.last10 ? [['Last 10', t.last10]] : [])];
+    const leaders = Object.values(E.leaders?.categories ?? {}).flatMap((c) => (c.leaders ?? []).filter((x) => x.team === abbr && x.rank <= 10).map((x) => `<span${pdata(x.name)}>${esc(x.name)}</span> ${x.tied ? 'T' : ''}${x.rank} in ${esc(String(c.label).toLowerCase())}`));
+    return `<div class="season-so-far"><div class="pills">${pills.map(([k, v]) => `<div class="pill"><b class="num">${esc(String(v))}</b><span>${esc(k)}</span></div>`).join('')}</div>
+      ${res ? `<div class="res-strip">${res}</div>` : ''}${leaders.length ? `<p class="note" style="margin:6px 0 0">League top 10: ${leaders.slice(0, 5).join('; ')}.</p>` : ''}</div>`;
+  }
+  function leagueTop10() {
+    const board = E.fairbanks30?.teams?.length ? E.fairbanks30.teams.map((t) => ({ abbr: t.abbr, rank: t.rank, blurb: t.blurb }))
+      : Object.values(E.standings ?? {}).flat().slice().sort((a, b) => (b.pct ?? 0) - (a.pct ?? 0)).map((t, i) => ({ abbr: t.abbr, rank: i + 1, blurb: null }));
+    const top = board.filter((t) => t.abbr !== TEAM).slice(0, 10);
+    return `<div class="panel"><h2>The top 10<span class="label">${E.fairbanks30?.teams?.length ? `The Fairbanks 30${E.fairbanks30.byline ? ` · ${esc(E.fairbanks30.byline)}` : ''}` : 'By record, until the first Fairbanks 30'}</span></h2>
+      <div class="league-rest">${top.map((t) => `<div class="lr-team"><div class="tt-head">${teamChip(t.abbr)}<span class="rk">#${t.rank}</span> <b data-team="${esc(t.abbr)}">${esc(teamFullName(t.abbr))}</b></div>${t.blurb ? `<p>${esc(t.blurb)}</p>` : ''}${teamSeasonPanel(t.abbr)}</div>`).join('')}</div></div>`;
+  }
+  function conferenceView(conf) {
+    const rows = (E.standings?.[conf] ?? []).map((x, i) => ({ ...x, seed: i + 1, t: teamData(x.abbr) }));
+    const abbrs = new Set(rows.map((x) => x.abbr));
+    const stories = (E.storylines ?? []).filter((x) => (x.teams ?? []).some((a) => abbrs.has(a)) && x.status !== 'resolved');
+    const lead = Object.values(E.leaders?.categories ?? {}).filter((c) => ['pts', 'reb', 'ast', 'stl', 'blk', 'tpm'].some((k) => E.leaders.categories[k] === c))
+      .map((c) => ({ c, x: (c.leaders ?? []).find((p) => abbrs.has(p.team)) })).filter((r) => r.x);
+    const line = (i) => (i === 6 ? ' class="cut"' : i === 10 ? ' class="cut out"' : '');
+    return `<div class="wire-grid"><div class="grid" style="gap:16px">
+        <div class="panel"><h2>${esc(confName(conf))} standings</h2><div class="tscroll"><table class="t"><thead><tr><th></th><th class="l">Team</th><th>W-L</th><th>GB</th><th>Conf</th><th>Home</th><th>Road</th><th>L10</th><th>Streak</th><th>F30</th></tr></thead><tbody>
+          ${rows.map((x, i) => `<tr${x.abbr === TEAM ? ' class="me"' : ''}${line(i)}><td class="num">${x.seed}</td><td class="l"><span class="tcell" data-team="${esc(x.abbr)}">${teamChip(x.abbr)}${esc(teamFullName(x.abbr))}</span></td><td class="num">${x.w}-${x.l}</td><td class="num">${x.gb ? x.gb : '-'}</td><td class="num">${confRec(x.t)}</td><td class="num">${x.hw}-${x.hl}</td><td class="num">${x.aw}-${x.al}</td><td class="num">${esc(x.last10 ?? '')}</td><td>${esc(x.streak ?? '')}</td><td class="num">${f30Rank(x.abbr) ? `#${f30Rank(x.abbr)}` : ''}</td></tr>`).join('')}
+        </tbody></table></div><p class="note">Seeds 1-6 go straight to the playoffs; 7-10 play in. Conference record is games against the ${esc(confName(conf))}.</p></div>
+        ${stories.length ? `<div class="panel"><h2>Storylines</h2>${stories.map((x) => `<div class="rnews">${(x.teams ?? []).filter((a) => abbrs.has(a)).map((a) => teamChip(a)).join('')} <b>${esc(x.title)}</b><br><span class="muted">${esc(x.next ?? x.summary ?? '')}</span></div>`).join('')}</div>` : ''}
+      </div><div class="rail">
+        <div class="panel"><h2>The leaders<span class="label">Best in the ${esc(confName(conf))}</span></h2>${lead.map(({ c, x }) => `<div class="rnews">${teamChip(x.team)} <b${pdata(x.name)}>${esc(x.name)}</b> <span class="muted">${esc(x.value)} ${esc(c.unit ?? '')} · ${esc(c.label)}, ${x.tied ? 'T' : ''}${ordinal(x.rank)} in the league</span></div>`).join('') || '<p class="note">No leaders yet.</p>'}</div>
+      </div></div>`;
+  }
+  function renderLeague() {
+    const root = el('div');
+    const confs = Object.keys(E.standings ?? {});
+    if (leagueView !== 'top10' && !confs.includes(leagueView)) leagueView = 'top10';
+    const draw = () => {
+      root.innerHTML = `<div class="league-page"><div class="rival-pick">${[['top10', 'Top 10'], ...confs.map((c) => [c, confName(c)])].map(([k, l]) => `<button class="rp ${k === leagueView ? 'on' : ''}" data-league="${esc(k)}">${esc(l)}</button>`).join('')}</div>
+        ${leagueView === 'top10' ? leagueTop10() : conferenceView(leagueView)}</div>`;
+    };
+    root.onclick = (e) => { const v = e.target.closest?.('[data-league]'); if (v) { leagueView = v.dataset.league; draw(); } };
+    draw();
+    return root;
+  }
+
+  // ---------- Playoff: PressBox's playoff predictor page (RENDER.playoff) ----------
+  // service.predict(): the rest of the season simulated from the schedule;
+  // pick results on a team's path and the odds run again with them.
+  const po = { team: TEAM, forced: {}, base: null, result: null, busy: false, at: null, draw: null };
+  async function predictApi(forced) {
+    if (window.boxscore?.predict) return window.boxscore.predict(E?.number ?? null, forced);
+    const r = await fetch('/api/predict', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ number: E?.number ?? null, forced }) });
+    const b = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(b.error ?? `HTTP ${r.status}`);
+    return b;
+  }
+  const poPct = (x) => (x == null ? '-' : x >= 99.95 ? '>99%' : x > 0 && x < 0.5 ? '<1%' : `${Math.round(x)}%`);
+  function playoffHtml() {
+    const base = po.base, p = po.result ?? base;
+    const was = (abbr, k) => (po.result ? base.teams.find((t) => t.abbr === abbr)?.[k] ?? null : null);
+    const delta = (abbr, k, now) => { const b = was(abbr, k); if (b == null) return ''; const d = Math.round(now - b); return d ? `<em class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '+' : ''}${d}</em>` : ''; };
+    const teams = p.teams;
+    const sel = teams.find((t) => t.abbr === po.team) ?? teams.find((t) => t.abbr === TEAM) ?? teams[0];
+    const picked = Object.keys(po.forced).length;
+    const rec = (t) => `${t.w}-${t.l}`;
+    const tiles = teams.filter((t) => t.playoff >= 1 || t.abbr === TEAM).slice(0, 24);
+    const tile = (t) => `<button class="po-tile ${t.abbr === sel?.abbr ? 'on' : ''} ${t.abbr === TEAM ? 'mine' : ''}" data-po-team="${esc(t.abbr)}"><span class="po-pct">${poPct(t.playoff)}</span>${teamChip(t.abbr, 'lg')}<b>${esc(nick(t.abbr))}</b><span class="po-rec">${f30Rank(t.abbr) ? `#${f30Rank(t.abbr)} · ` : ''}${rec(t)}</span></button>`;
+    const seedRow = (t, n) => `<div class="po-seed ${t.abbr === TEAM ? 'mine' : ''}"><span class="n">${n}</span>${teamChip(t.abbr)}<span data-team="${esc(t.abbr)}">${esc(teamFullName(t.abbr))}</span><em>${poPct(t.playoff)}</em></div>`;
+    const bracket = Object.entries(p.field).map(([c, list]) => `<div class="panel-hd" style="margin-top:10px">${esc(confName(c))}</div>
+      <div class="po-pair">${list.slice(0, 6).map((t, i) => seedRow(t, i + 1)).join('')}</div><div class="label" style="margin-top:6px">Play-in</div><div class="po-pair">${list.slice(6, 10).map((t, i) => seedRow(t, i + 7)).join('')}</div>`).join('');
+    const path = sel?.path ?? [];
+    const selPanel = sel ? `<div class="panel po-team">
+        <div class="po-team-hd">${teamChip(sel.abbr, 'lg')}<div><h2 style="margin:0" data-team="${esc(sel.abbr)}">${esc(teamFullName(sel.abbr))}</h2><div class="muted">${f30Rank(sel.abbr) ? `#${f30Rank(sel.abbr)} · ` : ''}${rec(sel)} · ${esc(confName(sel.conference))} · projected ${sel.projected.w}-${sel.projected.l}</div></div></div>
+        <div class="po-odds">${[['Make the playoffs', 'playoff'], ['Top 6, no play-in', 'top6'], ['Win the conference', 'finals'], ['Win it all', 'title']].map(([l, k]) => `<div><span class="label">${l}</span><b class="num">${poPct(sel[k])}</b>${delta(sel.abbr, k, sel[k])}<i style="--w:${Math.min(100, sel[k])}%"></i></div>`).join('')}</div>
+        <div class="po-why">
+          <span><b>#${sel.ratingRank}</b> power rating (${sel.rating > 0 ? '+' : ''}${sel.rating} per game)</span>
+          ${sel.remaining ? `<span><b>${sel.remaining}</b> games left</span>` : ''}
+          ${sel.streak ? `<span><b>${esc(sel.streak)}</b> streak</span>` : ''}
+          ${sel.playIn ? `<span><b>${poPct(sel.playIn)}</b> to land in the play-in</span>` : ''}
+          ${sel.swing ? `<span><b>Swing game:</b> ${esc(shortDate(sel.swing.date))} ${sel.swing.home ? 'vs' : 'at'} ${esc(nick(sel.swing.opp))}</span>` : ''}
+        </div>
+        <div class="panel-hd" style="margin-top:14px">The path<span class="label">The next ${path.length} games · pick results to see what changes</span></div>
+        ${path.length ? path.map((g) => { const side = g.home ? 'home' : 'away', other = g.home ? 'away' : 'home'; return `<div class="po-game ${g.forced ? 'picked' : ''}">
+          <span class="wk">${esc(shortDate(g.date))}</span>${teamChip(g.opp)}<span class="opp">${g.home ? '' : 'at '}<span data-team="${esc(g.opp)}">${esc(nick(g.opp))}</span></span>
+          <span class="wp"><i style="--w:${g.winProb}%"></i>${poPct(g.winProb)} to win</span>
+          <span class="ifs">${g.forced ? `Picked: <b>${g.forced === 'W' ? 'win' : 'loss'}</b>` : `Win: <b>${poPct(g.ifWin)}</b> · Loss: <b>${poPct(g.ifLose)}</b>`}</span>
+          <span class="po-pick"><button data-po-pick="${esc(g.key)}" data-po-side="${side}" aria-pressed="${g.forced === 'W'}">W</button><button data-po-pick="${esc(g.key)}" data-po-side="${other}" aria-pressed="${g.forced === 'L'}">L</button></span></div>`; }).join('')
+          : '<p class="note">No regular-season games left.</p>'}
+      </div>` : '';
+    return `<div class="po-top"><div><div class="kicker">Playoff picture · as of ${esc(shortDate(p.asOf))}</div><h1 class="hed" style="margin:6px 0">Who gets in</h1>
+        <p class="dek" style="max-width:760px">Every remaining game simulated ${p.sims.toLocaleString('en-US')} times from the schedule: team strength from this season's point differential (pulled toward average while the sample is small), home court worth ${p.homeCourt} points, then the play-in and four best-of-seven rounds. Seeds 1-6 go straight in; 7-10 play in for the last two spots.</p></div>
+        ${picked ? `<div class="po-whatif"><b>${picked} result${picked > 1 ? 's' : ''} picked</b> <button class="btn quiet" data-po-reset>Reset</button></div>` : ''}</div>
+      <div class="po-tiles">${tiles.map(tile).join('')}</div>
+      <div class="grid po-main">${selPanel}
+        <div class="rail"><div class="panel"><h2>Projected seeds<span class="label">By average seed in the sims</span></h2>${bracket}</div></div></div>
+      <div class="panel" style="margin-top:16px"><h2>The contenders</h2><div class="tscroll"><table class="t po-table"><thead><tr><th class="l">Team</th><th>Rec</th><th>Proj</th><th>Playoffs</th><th>Top 6</th><th>2nd round</th><th>Conf finals</th><th>Finals</th><th>Title</th><th>Power</th></tr></thead><tbody>
+        ${teams.filter((t) => t.playoff >= 0.5 || t.abbr === TEAM).map((t) => `<tr class="${t.abbr === TEAM ? 'me' : ''}" data-po-team="${esc(t.abbr)}"><td class="l"><span class="tcell">${teamChip(t.abbr)}${rk(f30Rank(t.abbr))}${esc(teamFullName(t.abbr))}</span></td><td class="num">${rec(t)}</td><td class="num">${t.projected.w}-${t.projected.l}</td><td><b>${poPct(t.playoff)}</b>${delta(t.abbr, 'playoff', t.playoff)}</td><td>${poPct(t.top6)}</td><td>${poPct(t.round2)}</td><td>${poPct(t.confFinals)}</td><td>${poPct(t.finals)}</td><td>${poPct(t.title)}${delta(t.abbr, 'title', t.title)}</td><td class="num">#${t.ratingRank}</td></tr>`).join('')}
+      </tbody></table></div></div>`;
+  }
+  function renderPlayoff() {
+    const root = el('div');
+    const draw = () => {
+      if (isDemo) { root.innerHTML = '<div class="panel narrow"><h2>Playoff picture</h2><p class="note">The playoff picture runs on your own league: choose your export folder in Settings and it appears here.</p><button class="btn quiet" data-open-settings>Settings</button></div>'; return; }
+      if (!po.base) { root.innerHTML = '<div class="panel narrow"><h2>Playoff picture</h2><p class="note">Running the rest of the season…</p></div>'; return; }
+      root.innerHTML = playoffHtml();
+      root.classList.toggle('busy', po.busy);
+    };
+    po.draw = draw;
+    if (!isDemo && (!po.base || po.at !== E?.number)) {
+      po.at = E?.number; po.base = null; po.result = null; po.forced = {};
+      predictApi({}).then((r) => { po.base = r; draw(); }).catch((err) => { root.innerHTML = `<div class="panel narrow"><h2>Playoff picture</h2><p class="note">${esc(errText(err))}</p></div>`; });
+    }
+    root.onclick = async (e) => {
+      const tile = e.target.closest?.('[data-po-team]');
+      if (tile && !e.target.closest?.('[data-team]')) { po.team = tile.dataset.poTeam; draw(); return; }
+      const reset = e.target.closest?.('[data-po-reset]'), pick = e.target.closest?.('[data-po-pick]');
+      if (!reset && !pick) return;
+      if (reset) po.forced = {};
+      else { const k = pick.dataset.poPick, sd = pick.dataset.poSide; if (po.forced[k] === sd) delete po.forced[k]; else po.forced[k] = sd; }
+      if (!Object.keys(po.forced).length) { po.result = null; draw(); return; }
+      if (po.busy) return;
+      po.busy = true; draw();
+      try { po.result = await predictApi(po.forced); } catch (err) { toast(errText(err)); }
+      po.busy = false; draw();
+    };
+    draw();
+    return root;
+  }
+
   function renderRankings() {
     const pr = E.fairbanks30;
     const sec = el('section', 'panel pr');
@@ -1667,10 +1810,12 @@
     ['Schedule', renderSchedule],
     ['Scores', renderScores],
     ['Rankings', renderRankings],
+    ['League', renderLeague],
     ['Shows', renderShows],
     ['Storylines', renderStorylines],
     ['Player Stats', renderPlayerStats],
     ['Leaders', renderLeaders],
+    ['Playoff', renderPlayoff],
     ['Awards', renderAwards],
     ['Lore', renderLore],
   ];

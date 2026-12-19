@@ -107,6 +107,9 @@ export function leagueTeams(archive, season, asOf, team) {
     out[abbr] = {
       abbr, name: x.name, conference: x.conference, seed: x.seed, w: x.w, l: x.l, hw: x.hw, hl: x.hl, aw: x.aw, al: x.al,
       gb: x.gb, streak: x.streak, last10: x.last10,
+      // Against its own conference (PressBox's confRecord).
+      confW: mine.filter((g) => CONFERENCE[g.opp] === CONFERENCE[abbr] && g.pts > g.oppPts).length,
+      confL: mine.filter((g) => CONFERENCE[g.opp] === CONFERENCE[abbr] && g.pts < g.oppPts).length,
       games: mine,
       ranks: ranks(abbr),
       keyPlayers: [...byPlayer.values()].filter((p) => p.team === abbr).sort((a, b) => b.pts / b.gp - a.pts / a.gp).slice(0, 5)

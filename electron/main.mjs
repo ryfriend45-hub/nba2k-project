@@ -95,6 +95,7 @@ function register() {
   ipcMain.handle('sync:run', () => service.sync({ force: false }));
   ipcMain.handle('edition:run', (_e, opts) => service.run(opts ?? {}));
   ipcMain.handle('usage:report', () => service.usageReport());
+  ipcMain.handle('predict', (_e, number, forced) => service.predict(number ?? null, forced ?? {}));
   ipcMain.handle('rewrite', (_e, number, opts) => service.rewrite(number, opts ?? {}));
   ipcMain.handle('frontpages', () => service.frontPages());
   ipcMain.handle('teamstory', (_e, abbr) => service.teamStory(String(abbr ?? '')));
