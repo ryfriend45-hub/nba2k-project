@@ -79,7 +79,7 @@ export async function fixFlagged(name, draft, flagged, { facts, model, ctx = nul
 // The fact gate: check -> one copy-desk retry -> cut whatever's still wrong.
 // Settings > Budget's desk checkboxes (PressBox's deskOn): every desk but the
 // front page can be turned off; all start on.
-export const OPTIONAL_DESKS = ['preview', 'notebook', 'column', 'fairbanks30', 'rebuttal', 'nightShift', 'tenDay', 'ladders'];
+export const OPTIONAL_DESKS = ['presser', 'preview', 'notebook', 'column', 'fairbanks30', 'rebuttal', 'nightShift', 'tenDay', 'ladders'];
 export const deskOn = (config, name) => config?.budget?.desks?.[name] ?? true;
 
 // idx: buildIndex()'s result. model: omit to skip the retry and cut straight away
@@ -318,6 +318,72 @@ export function rivalRookieStoryline(r) {
 // rewrite, added to each rewritten desk's task. The archive arithmetic
 // (standings, scores, cards) is always recomputed: it costs nothing.
 export const REWRITE_SECTIONS = ['frontPage', 'preview', 'notebook', 'column', 'fairbanks30', 'rebuttal', 'nightShift', 'tenDay', 'ladders'];
+// ---- The Press Room (PressBox's presser / pregame / sitdown / mailbag) ----
+// The owner plays Ryan Friend and answers the questions himself; his answers
+// are the only words the paper may quote him with (RYAN FRIEND'S OWN WORDS).
+export const PRESS_QUESTIONS = { postgame: 6, pregame: 6, sitdown: 8 };
+export function ryanWordsFacts(words) {
+  const rows = (words ?? []).filter((w) => w?.answer?.trim());
+  if (!rows.length) return '';
+  return `RYAN FRIEND'S OWN WORDS (the owner's answers in his media availability and mailbag; quote Ryan only from these, exactly or shortened, never paraphrased into a new claim)\n${rows.map((w) => `${w.label}${w.reporter ? `, asked by ${w.reporter}` : ''}: ${w.question}\n  RYAN: "${w.answer.trim()}"`).join('\n')}`;
+}
+// The answered items of an edition's press room, as RYAN FRIEND'S OWN WORDS rows.
+export function pressWords(press) {
+  const out = [];
+  const label = { postgame: 'Postgame', pregame: 'Pregame', sitdown: 'Sit-down' };
+  for (const k of ['postgame', 'pregame', 'sitdown']) {
+    const p = press?.[k];
+    if (!p?.answers) continue;
+    p.questions.forEach((q, i) => { if (p.answers[i]?.trim()) out.push({ label: `${label[k]}${p.opponent ? ` (${p.opponent})` : ''}`, reporter: `${q.reporter}, ${q.outlet}`, question: q.question, answer: p.answers[i] }); });
+  }
+  const mb = press?.mailbag;
+  if (mb?.answers) mb.letters.forEach((l, i) => { if (mb.answers[i]?.trim()) out.push({ label: 'Mailbag', reporter: `${l.from} of ${l.where}`, question: l.letter, answer: mb.answers[i] }); });
+  return out;
+}
+// One press desk call, gated like any section. kind: postgame | pregame | sitdown | mailbag.
+export async function pressDesk({ archive, season, asOf, games, config, lore = null, players = [], kind, ryanWords = [] }) {
+  const team = config?.team ?? 'CHA';
+  const usage = [];
+  const ctx = { usage, cacheDir: config?.cacheDir, ttl: config?.cache?.ttl ?? '1h', responseCache: config?.cache?.responses !== false, thinking: config?.budget?.thinking === true };
+  const model = config?.models?.main;
+  const copyDesk = config?.budget?.copyDesk ?? 'main';
+  const copyModel = copyDesk === 'off' ? null : copyDesk === 'fast' ? (config?.models?.fast ?? model) : model;
+  const ids = games.map((g) => g.id);
+  const raw = ids.length ? archive.all(`SELECT * FROM games WHERE game_id IN (${ids.map(() => '?').join(',')})`, ids) : [];
+  const lines = ids.length ? archive.all(`SELECT * FROM player_game_lines WHERE game_id IN (${ids.map(() => '?').join(',')})`, ids) : [];
+  const seasonSoFar = archive.seasonGames(season);
+  const stretch = [...raw.map((g) => gameFacts(g, lines.filter((l) => l.game_id === g.game_id), { depth: 5, seasonGames: seasonSoFar })), standingsLines(seasonSoFar, asOf)].join('\n\n');
+  const facts = [stretch];
+  let extra = {};
+  if (kind === 'pregame') {
+    const pf = previewFacts(archive, season, team, asOf, players);
+    if (!pf) throw new Error('There is no next game on the schedule yet.');
+    facts.unshift(pf.text);
+    extra = { opponent: pf.opponent, date: pf.date, home: pf.home };
+  }
+  if (kind === 'sitdown' || kind === 'mailbag') facts.push(rookiesLine(archive, season, asOf));
+  const keyPlayers = keyPlayerVoices(leagueTeams(archive, season, asOf, team)[team]?.keyPlayers ?? [], players, config?.playerVoices ?? {}, { focus: config?.focusPlayer ?? 'Ryan Friend' });
+  facts.push(voicesFacts(keyPlayers), ryanWordsFacts(ryanWords), loreFacts(lore, season), recordsFacts(computeRecords(archive, team, asOf, { nowIds: ids, season }), team));
+  const desk = kind === 'mailbag' ? DESKS.mailbag : DESKS.presser;
+  const n = PRESS_QUESTIONS[kind];
+  const draft = await generate({ facts: facts.filter(Boolean), task: kind === 'mailbag' ? desk.task : desk.task(kind, n), schema: kind === 'mailbag' ? desk.schema() : desk.schema(n), model, maxTokens: desk.maxTokens, label: `press:${kind}`, ctx });
+  const { section, report } = await gateSection(`press:${kind}`, draft, { idx: buildIndex(archive, { season, asOf }), facts, model: copyModel, ctx });
+  const clean = (list) => (list ?? []).map((q) => ({ ...q, options: (q.options ?? []).filter((o) => o?.text?.trim()) }));
+  const out = kind === 'mailbag'
+    ? { intro: section?.intro ?? '', letters: clean(section?.letters).filter((l) => l.letter?.trim()), answers: null }
+    : { kind, setting: section?.setting ?? '', questions: clean(section?.questions).filter((q) => q.question?.trim()), answers: null, ...extra };
+  if (!(out.letters ?? out.questions).length) throw new Error(kind === 'mailbag' ? 'The mailbag came back empty. Try again.' : 'The questions came back empty. Try again.');
+  return { section: out, usage, report };
+}
+// The media's grade of his answers (one call; PressBox's gradePresser).
+export async function gradePress({ config, presser, answers }) {
+  const usage = [];
+  const ctx = { usage, cacheDir: config?.cacheDir, ttl: config?.cache?.ttl ?? '1h', responseCache: false };
+  const transcript = presser.questions.map((q, i) => `${i + 1}. Q (${q.reporter}, ${q.outlet}): ${q.question}\nRYAN: ${answers[i]?.trim() || '(no answer)'}`).join('\n\n');
+  const grade = await generate({ facts: [presser.setting ? `THE SETTING\n${presser.setting}` : 'THE SETTING\nA media availability.'], task: DESKS.presserGrade.task(transcript), schema: DESKS.presserGrade.schema(), model: config?.models?.main, maxTokens: DESKS.presserGrade.maxTokens, label: 'press:grade', ctx });
+  return { grade, usage };
+}
+
 // The owner's storyline edits (PressBox's editStoryline): a new title, summary
 // or "what answers it", or closed with how it ended. Kept by id, so every
 // later edition carries the owner's version.
@@ -333,7 +399,7 @@ export function applyStoryEdits(list, edits) {
   });
 }
 
-export async function publishEdition({ archive, season, games, asOf, config, number = null, ryanAnswers = [], players = [], previous = null, lore = null, only = null, note = '', existing = null }) {
+export async function publishEdition({ archive, season, games, asOf, config, number = null, ryanAnswers = [], ryanWords = [], players = [], previous = null, lore = null, only = null, note = '', existing = null }) {
   const keep = (sec) => !!(only && existing && !only.includes(sec));
   const noteText = only && note?.trim() ? `\n\nTHE OWNER ASKED FOR A REWRITE OF THIS SECTION. His direction: "${note.trim().slice(0, 600)}". Follow it within the rules above (facts still come only from FACTS).` : '';
   const idx = buildIndex(archive, { season, asOf });
@@ -381,7 +447,8 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   // its desks.js puts in every desk's snapshot facts).
   const records = computeRecords(archive, team, asOf, { nowIds: gameIds, season });
   const recordsBlock = recordsFacts(records, team);
-  const shared = [loreBlock, recordsBlock].filter(Boolean);
+  const shared = [loreBlock, recordsBlock, ryanWordsFacts(ryanWords)].filter(Boolean);
+  if (!ryanAnswers.length) ryanAnswers = ryanWords.filter((w) => w.answer?.trim()).map((w) => w.answer.trim()).slice(0, 8);
   async function run(label, { facts: own, task, schema, maxTokens, gameDate = null }) {
     const facts = shared.length ? [...own, ...shared] : own;
     const draft = await generate({ facts, task: task + noteText, schema, model, maxTokens, label, ctx });
@@ -414,6 +481,17 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   }
   edition.notebook = keep('notebook') ? existing.notebook ?? null : await optional('notebook', 'notebook', { facts: [stretchFacts, upcomingFacts, voices], task: DESKS.notebook.task, schema: DESKS.notebook.schema(), maxTokens: DESKS.notebook.maxTokens });
   edition.column = keep('column') ? existing.column ?? null : await optional('column', 'column', { facts: [stretchFacts, upcomingFacts], task: DESKS.column.task, schema: DESKS.column.schema(), maxTokens: DESKS.column.maxTokens });
+  // The postgame press conference's questions, written with the paper; the
+  // owner answers them in the Press Room. A rewrite never touches the press room.
+  if (existing) edition.press = existing.press ?? null;
+  else if (deskOn(config, 'presser')) {
+    try {
+      const pr = await pressDesk({ archive, season, asOf, games, config, lore, players, kind: 'postgame', ryanWords });
+      usage.push(...pr.usage);
+      reports['press:postgame'] = pr.report;
+      edition.press = { postgame: pr.section };
+    } catch (err) { errors.presser = err.message; }
+  }
   // The Preview of the next game (PressBox's preview desk).
   if (keep('preview')) edition.preview = existing.preview ?? null;
   else {

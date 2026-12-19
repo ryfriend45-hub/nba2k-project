@@ -188,3 +188,49 @@ test('service.editStoryline: the owner edits or closes a storyline; the edit is 
   assert.equal(later[0].summary, 'New numbers.');
   assert.equal(later[0].status, 'resolved');
 });
+
+test('service.press: the postgame questions come with the paper; answers are graded and go on the record; the mailbag goes into the lore', async () => {
+  const fsx = await import('node:fs');
+  const pathx = await import('node:path');
+  const { pressWords, ryanWordsFacts } = await import('../src/pipeline.js');
+  const { exportsDir, dataDir } = await writeFourGameExport();
+  const { service } = makeService({ dataDir, exportsDir, team: 'AAA', models: { main: 'claude-sonnet-5' } });
+  setClientForTests(fakeGenerator());
+  await service.run();
+  let st = await service.getState(1);
+  const pg = st.edition.press.postgame;
+  assert.equal(pg.kind, 'postgame');
+  assert.equal(pg.questions.length, 6);
+  assert.equal(pg.questions[0].options.length, 3);
+  assert.equal(pg.answers, null);
+  assert.ok(st.pressInfo);
+  await assert.rejects(() => service.press(1, 'postgame', { answers: ['', ''] }), /at least one/);
+  await service.press(1, 'postgame', { answers: ['We moved the ball.', '', 'I have to be better late.'] });
+  st = await service.getState(1);
+  assert.equal(st.edition.press.postgame.answers[0], 'We moved the ball.');
+  assert.ok(st.edition.press.postgame.grade?.overall);
+  const record = await service.pressRecord();
+  assert.equal(record.length, 1);
+  assert.equal(record[0].items[2].answer, 'I have to be better late.');
+  assert.ok(Object.keys((await service.usageReport()).editions[0].byDesk).includes('press:grade'));
+
+  // The mailbag: opened with one call, answered with none, into the lore.
+  await service.press(1, 'mailbag', { setup: true });
+  st = await service.getState(1);
+  assert.equal(st.edition.press.mailbag.letters.length, 4);
+  await service.press(1, 'mailbag', { answers: ['Thanks for writing in.'] });
+  const lore = JSON.parse(fsx.readFileSync(pathx.join(dataDir, 'lore.json'), 'utf8'));
+  assert.ok(lore.canon.some((f) => f.source === 'mailbag' && f.text.includes('"Thanks for writing in."')));
+
+  // A skipped one keeps its questions and nothing goes on the record.
+  await service.press(1, 'sitdown', { setup: true });
+  await service.press(1, 'sitdown', { skip: true });
+  assert.equal((await service.getState(1)).edition.press.sitdown.skipped, true);
+  setClientForTests(null);
+
+  // What he said is the next paper's RYAN FRIEND'S OWN WORDS.
+  const words = pressWords((await service.getState(1)).edition.press);
+  assert.equal(words.length, 3);
+  assert.match(ryanWordsFacts(words), /RYAN: "We moved the ball\."/);
+  assert.match(ryanWordsFacts(words), /Mailbag/);
+});

@@ -11,7 +11,7 @@ import path from 'node:path';
 import { openArchive } from '../archive.js';
 import { syncLeague, latestSnapshot } from '../sync.js';
 import { readLore, writeLore } from '../lore.js';
-import { prepareEdition, publishEdition, REWRITE_SECTIONS, applyStoryEdits } from '../pipeline.js';
+import { prepareEdition, publishEdition, REWRITE_SECTIONS, applyStoryEdits, pressDesk, gradePress, pressWords } from '../pipeline.js';
 import { hasApiKey, summarizeUsage } from '../gen/claude.js';
 import { leagueTeams, teamMentions } from '../gen/teams.js';
 import { playoffInputs, simulatePlayoffs } from '../gen/playoffs.js';
@@ -69,6 +69,112 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     return { ok: true };
   }
 
+  // What one call's usage adds to an edition's (the Budget report reads it).
+  function mergeUsage(prev0, extra) {
+    const prev = prev0 ?? { calls: 0, cost: 0, uncached: 0, saved: 0, byDesk: {} };
+    const merged = { calls: (prev.calls ?? 0) + extra.calls, cost: (prev.cost ?? 0) + extra.cost, uncached: (prev.uncached ?? 0) + extra.uncached,
+      saved: (prev.saved ?? 0) + extra.saved, byDesk: { ...(prev.byDesk ?? {}) } };
+    for (const [k, d] of Object.entries(extra.byDesk)) {
+      const o = merged.byDesk[k];
+      merged.byDesk[k] = o ? Object.fromEntries(Object.keys(d).map((f) => [f, (o[f] ?? 0) + d[f]])) : d;
+    }
+    return merged;
+  }
+
+  // ---- The Press Room (PressBox's presser / pregame / sitdown / mailbag) ----
+  // The owner plays Ryan Friend: the questions are written (one call), he
+  // answers in his own words, the media grades it (one call; the mailbag has
+  // none) and it goes on the record. The next paper quotes him from it.
+  const PRESS_KINDS = ['postgame', 'pregame', 'sitdown', 'mailbag'];
+  const recordFile = () => path.join(dataDir(), 'press-record.json');
+  const readRecord = () => { try { return JSON.parse(fs.readFileSync(recordFile(), 'utf8')); } catch { return []; } };
+  // The sit-down comes at moments of the season, once each (PressBox's sitdownMoment).
+  const SITDOWN_MOMENTS = [['debut', 'The start of his career', 0, 12], ['quarter', 'A quarter of the way in', 18, 28], ['midseason', 'Midseason', 38, 48], ['stretch', 'The stretch run', 62, 72], ['end', 'The end of the regular season', 78, 82]];
+  function pressInfo(n, edition, gp) {
+    const recent = [n - 1, n - 2].map((k) => readEdition(k)?.edition?.press?.mailbag?.answers).filter(Boolean);
+    const used = new Set(listEditionNumbers().map((k) => readEdition(k)?.edition?.press?.sitdown?.moment).filter(Boolean));
+    const m = SITDOWN_MOMENTS.find(([key, , from, to]) => gp >= from && gp <= to && !used.has(key));
+    return { mailbagDue: !recent.length, sitdownMoment: edition?.press?.sitdown ? null : m ? { key: m[0], label: m[1] } : null };
+  }
+  async function press(number, kind, { setup = false, answers = null, skip = false } = {}) {
+    if (demo) throw new Error('The press room works on your own editions. Choose your export folder in Settings.');
+    if (!PRESS_KINDS.includes(kind)) throw new Error('Unknown press conference.');
+    const n = Number(number ?? listEditionNumbers().at(-1));
+    const x = readEdition(n);
+    if (!x?.edition) throw new Error('That edition no longer exists.');
+    const cfg = getConfig();
+    const pressOf = () => (x.edition.press ??= {});
+    const save = () => writeEdition(x);
+    if (setup) {
+      if (n !== listEditionNumbers().at(-1)) throw new Error('The press room opens for the latest paper only.');
+      if (!hasApiKey()) throw new Error('Add your Anthropic API key in Settings to open the press room.');
+      const have = x.edition.press?.[kind];
+      if (have && !have.answers && !have.skipped) return { press: x.edition.press };
+      return job(async () => {
+        emit(kind === 'mailbag' ? 'Opening the mailbag…' : 'Writing the questions…');
+        const a = await openArchive(dataDir());
+        try {
+          const season = a.one('SELECT season FROM syncs ORDER BY id DESC LIMIT 1')?.season;
+          const team = cfg.team ?? 'CHA';
+          const [from, through] = x.dateRange ?? x.edition.dateRange ?? [];
+          const games = a.seasonGames(season).filter((g) => (g.away.abbr === team || g.home.abbr === team) && g.date >= from && g.date <= through);
+          const players = (await latestSnapshot(dataDir()).catch(() => null))?.players ?? [];
+          const lore = await readLore(dataDir()).catch(() => null);
+          const ryanWords = [...pressWords(readEdition(n - 1)?.edition?.press), ...pressWords(x.edition.press)];
+          const gp = a.seasonGames(season).filter((g) => (g.away.abbr === team || g.home.abbr === team) && g.date <= through).length;
+          const r = await pressDesk({ archive: a, season, asOf: through, games, config: { ...cfg, playerVoices: readVoices() }, lore, players, kind, ryanWords });
+          if (kind === 'sitdown') { const m = pressInfo(n, x.edition, gp).sitdownMoment; Object.assign(r.section, { moment: m?.key ?? 'special', momentLabel: m?.label ?? 'A sit-down' }); }
+          pressOf()[kind] = r.section;
+          x.usage = mergeUsage(x.usage, summarizeUsage(r.usage, cfg.pricing));
+          save();
+          emit(kind === 'mailbag' ? 'The mailbag is open.' : 'The questions are ready.');
+          return { press: x.edition.press };
+        } finally { a.close(); }
+      });
+    }
+    const p = x.edition.press?.[kind];
+    if (!p) throw new Error('There is nothing to answer yet.');
+    if (skip) {
+      if (kind === 'mailbag') throw new Error('Leave the mailbag for later instead.');
+      Object.assign(p, { skipped: true, answers: null }); save();
+      return { press: x.edition.press };
+    }
+    const list = Array.isArray(answers) ? answers.map((t) => String(t ?? '').trim().slice(0, 1500)) : [];
+    if (!list.some(Boolean)) throw new Error(kind === 'mailbag' ? 'Answer at least one letter.' : 'Answer at least one question, or skip it.');
+    p.answers = list; p.skipped = false; p.answeredAt = new Date().toISOString();
+    if (kind === 'mailbag') {
+      // His answers go into the lore as canon, word for word (PressBox's answerMailbag).
+      const lore = await readLore(dataDir());
+      const tag = `edition ${n} mailbag`;
+      const canon = p.letters.map((l, i) => (list[i] ? { kind: 'On the record', season: SEASON_OF(x), source: 'mailbag', addedAt: p.answeredAt, text: `In his ${tag}, ${l.from}${l.where ? ` of ${l.where}` : ''} wrote: "${l.letter}" Ryan Friend answered, word for word: "${list[i]}"` } : null)).filter(Boolean);
+      await writeLore(dataDir(), { ...lore, canon: [...(lore.canon ?? []).filter((f) => !(f.source === 'mailbag' && f.text.includes(tag))), ...canon] });
+    } else if (hasApiKey()) {
+      return job(async () => {
+        emit('The media room is grading it…');
+        try {
+          const g = await gradePress({ config: cfg, presser: p, answers: list });
+          p.grade = g.grade;
+          x.usage = mergeUsage(x.usage, summarizeUsage(g.usage, cfg.pricing));
+        } catch { /* the words still go on the record */ }
+        save(); onTheRecord(n, kind, p);
+        emit('On the record.');
+        return { press: x.edition.press };
+      });
+    }
+    save();
+    if (kind !== 'mailbag') onTheRecord(n, kind, p);
+    return { press: x.edition.press };
+  }
+  const SEASON_OF = (x) => { const d = String(x.dateRange?.[0] ?? x.edition.dateRange?.[0] ?? ''); const y = Number(d.slice(0, 4)), m = Number(d.slice(5, 7)); if (!y) return null; const start = m >= 7 ? y : y - 1; return `${start}-${String(start + 1).slice(2)}`; };
+  function onTheRecord(n, kind, p) {
+    const all = readRecord().filter((r) => r.id !== `${n}-${kind}`);
+    all.push({ id: `${n}-${kind}`, edition: n, kind, at: p.answeredAt, opponent: p.opponent ?? null, momentLabel: p.momentLabel ?? null, setting: p.setting ?? '',
+      items: p.questions.map((q, i) => ({ reporter: q.reporter, outlet: q.outlet, question: q.question, answer: p.answers[i] ?? '' })), grade: p.grade ?? null });
+    fs.mkdirSync(dataDir(), { recursive: true });
+    fs.writeFileSync(recordFile(), JSON.stringify(all, null, 2));
+  }
+  async function pressRecord() { return demo ? [] : readRecord(); }
+
   // The key players' voices, as the owner wrote them (PressBox's playerVoices).
   const voicesFile = () => path.join(dataDir(), 'player-voices.json');
   const readVoices = () => { try { return JSON.parse(fs.readFileSync(voicesFile(), 'utf8')); } catch { return {}; } };
@@ -121,7 +227,7 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
         emit(`Writing edition ${prep.number}…`);
         const players = (await latestSnapshot(dataDir()).catch(() => null))?.players ?? [];
         const lore = await readLore(dataDir()).catch(() => null);
-        const { edition, usage } = await publishEdition({ archive: a, season, games: prep.games, asOf: prep.asOf, config: { ...cfg, storyEdits: readStoryEdits(), playerVoices: readVoices() }, number: prep.number, players, lore, previous: readEdition(prep.number - 1)?.edition ?? null });
+        const { edition, usage } = await publishEdition({ archive: a, season, games: prep.games, asOf: prep.asOf, config: { ...cfg, storyEdits: readStoryEdits(), playerVoices: readVoices() }, number: prep.number, players, lore, previous: readEdition(prep.number - 1)?.edition ?? null, ryanWords: pressWords(readEdition(prep.number - 1)?.edition?.press) });
         edition.number = prep.number;
         edition.dateRange = prep.dateRange;
         writeEdition({ number: prep.number, dateRange: prep.dateRange, edition, usage: summarizeUsage(usage, cfg.pricing) });
@@ -161,18 +267,12 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
         const players = (await latestSnapshot(dataDir()).catch(() => null))?.players ?? [];
         const lore = await readLore(dataDir()).catch(() => null);
         const { edition, usage } = await publishEdition({ archive: a, season, games, asOf: through, config: { ...cfg, storyEdits: readStoryEdits(), playerVoices: readVoices() }, number: n, players, lore,
-          previous: readEdition(n - 1)?.edition ?? null, only, note: redo ? '' : note, existing: x.edition });
+          previous: readEdition(n - 1)?.edition ?? null, only, note: redo ? '' : note, existing: x.edition, ryanWords: pressWords(readEdition(n - 1)?.edition?.press) });
         edition.number = n;
         edition.dateRange = x.dateRange ?? x.edition.dateRange;
         const extra = summarizeUsage(usage.map((u) => ({ ...u, label: `rewrite:${u.label}` })), cfg.pricing);
         edition.rewrites = [...(x.edition.rewrites ?? []), { at: new Date().toISOString(), sections: redo ? ['all'] : only, note: redo ? null : note?.trim() || null, redo: !!redo, cost: extra.cost }];
-        const prev = x.usage ?? { calls: 0, cost: 0, uncached: 0, saved: 0, byDesk: {} };
-        const merged = { calls: (prev.calls ?? 0) + extra.calls, cost: (prev.cost ?? 0) + extra.cost, uncached: (prev.uncached ?? 0) + extra.uncached,
-          saved: (prev.saved ?? 0) + extra.saved, byDesk: { ...(prev.byDesk ?? {}) } };
-        for (const [k, d] of Object.entries(extra.byDesk)) {
-          const o = merged.byDesk[k];
-          merged.byDesk[k] = o ? Object.fromEntries(Object.keys(d).map((f) => [f, (o[f] ?? 0) + d[f]])) : d;
-        }
+        const merged = mergeUsage(x.usage, extra);
         fs.writeFileSync(editionFile(n).replace(/\.json$/, `.rewrite-${edition.rewrites.length}.bak.json`), JSON.stringify(x, null, 2));
         writeEdition({ number: n, dateRange: edition.dateRange, edition, usage: merged });
         onReady({ title: `Edition ${n} is rewritten`, body: redo ? 'The whole edition, written again.' : `Rewrote ${only.join(', ')}.`, editionNumber: n });
@@ -227,6 +327,7 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     if (found?.edition && teams?.[team]?.keyPlayers) found.edition.keyPlayers = keyPlayerVoices(teams[team].keyPlayers, snap?.players ?? [], readVoices(), { focus: cfg.focusPlayer ?? 'Ryan Friend' });
     return { editions: numbers, current: n, edition: found?.edition ?? null, dateRange: found?.dateRange ?? null, schedule, teams, rivals: rivalsOf(cfg.team ?? 'CHA'),
       injuries, injuriesAsOf: snap?.asOf ?? null,
+      pressInfo: found?.edition ? pressInfo(n, found.edition, (teams?.[team]?.w ?? 0) + (teams?.[team]?.l ?? 0)) : null,
       hasExportsDir: !!cfg.exportsDir, hasApiKey: hasApiKey(), demo: false, status: { ...status } };
   }
 
@@ -352,5 +453,5 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     return writeLore(dataDir(), input);
   }
 
-  return { sync, run, syncIfChanged, getState, watch, usageReport, teamStory, frontPages, rewrite, predict, rivalry, editStoryline, saveVoice, getLore, saveLore, status: () => ({ ...status }) };
+  return { sync, run, syncIfChanged, getState, watch, usageReport, teamStory, frontPages, rewrite, predict, rivalry, editStoryline, saveVoice, press, pressRecord, getLore, saveLore, status: () => ({ ...status }) };
 }

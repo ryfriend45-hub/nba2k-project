@@ -42,6 +42,50 @@ Use only GAME FACTS below. The box score, final, and quarter line are exactly as
   },
 
   // Column: the week's big opinion piece, Dorian Fairbanks.
+  // The Press Room (PressBox's presser desk): the questions Ryan Friend faces.
+  // The owner plays him and answers in his own words; the choices are only
+  // suggestions he can pick or rewrite. kind: postgame | pregame | sitdown.
+  presser: {
+    tier: 'main',
+    task: (kind, n) => `Write ${kind === 'pregame' ? 'the pregame media availability before the Hornets\' next game' : kind === 'sitdown' ? 'a long-form sit-down interview, one reporter and Ryan Friend, about where his rookie season is' : 'the postgame media availability after the Hornets\' latest game'} for Ryan Friend (rookie point guard, Charlotte Hornets, pick 18). The owner plays Ryan and answers in his own words.
+
+First a one-sentence setting (where, when, the mood). Then exactly ${n} questions${kind === 'sitdown' ? ', all from Nadia Brightwater, The Box Score, building on each other' : ' from named reporters: The Box Score\'s own (Priya Sandoval, Theo Whitfield, Dorian Fairbanks) and local and national outlets (invent names and outlets freely)'}. Every question is specific and grounded in FACTS: a play, a number, a matchup, a storyline, something he said before (RYAN FRIEND'S OWN WORDS, if given; follow up on it). At least one question is pointed. For each question write three answer choices in Ryan's voice, in different tones (e.g. confident, deflecting, candid), each one or two sentences. Never write his answer itself: the choices are suggestions he may pick or rewrite.
+
+Use only FACTS for any number, record, rank, streak or result.`,
+    schema: (n) => obj({
+      setting: str('one sentence'),
+      questions: arr(obj({
+        reporter: str('full name'), outlet: str('outlet name'), question: str('the question, as asked'),
+        options: arr(obj({ tone: str('one word, e.g. confident'), text: str("an answer in Ryan's voice, 1-2 sentences") }), 'exactly three', { min: 3, max: 3 }),
+      }), `exactly ${n}`, { min: n, max: n }),
+    }),
+    maxTokens: 3500,
+  },
+  // The media's grade of his answers (PressBox's gradePresser).
+  presserGrade: {
+    tier: 'main',
+    task: (transcript) => `Ryan Friend (played by the owner) just answered these questions. Grade the availability the way the media would: was he composed, was he honest, did he dodge well or badly, did he say anything that will be a headline? Quote his actual words where useful; never put words in his mouth. A skipped question ("(no answer)") counts as a dodge.\n\n${transcript}`,
+    schema: () => obj({
+      overall: str('a letter grade, A+ to F'), headline: str('the headline that comes out of it, under 90 characters'),
+      summary: str('2-3 sentences, the media room\'s read'),
+      answers: arr(obj({ question: int('the question number, from 1'), grade: str('letter grade'), note: str('one sentence') }), 'one per question'),
+    }),
+    maxTokens: 1500,
+  },
+  // The mailbag (PressBox's mailbag desk): fan letters to Ryan Friend.
+  mailbag: {
+    tier: 'main',
+    task: `Open Ryan Friend's mailbag in The Box Score: four letters from Hornets fans (and maybe one rival fan), each with a first name and a town, each about something real in FACTS (a game, a play, a number, a storyline, the rookie race), some warm, one skeptical, one funny. For each letter, three short answer choices in Ryan's voice in different tones; never his answer itself. Use only FACTS for any number or result.`,
+    schema: () => obj({
+      intro: str("one sentence introducing this week's mailbag"),
+      letters: arr(obj({
+        from: str('first name and last initial'), where: str('town, state'), letter: str('the letter, 2-4 sentences'),
+        options: arr(obj({ tone: str('one word'), text: str("an answer in Ryan's voice, 1-2 sentences") }), 'exactly three', { min: 3, max: 3 }),
+      }), 'exactly four', { min: 4, max: 4 }),
+    }),
+    maxTokens: 3000,
+  },
+
   // The Preview (PressBox's preview desk): the next game, by the beat writer.
   preview: {
     tier: 'main',

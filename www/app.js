@@ -1215,6 +1215,151 @@
     try { await rewriteApi(E.number, { sections: ['preview'] }); toast('Writing the preview…'); } catch (err) { b.disabled = false; toast(errText(err)); }
   });
 
+  // ---------- The Press Room: PressBox's RENDER.presser, for Ryan Friend ----------
+  // The owner plays Ryan and answers himself. Postgame questions come with the
+  // paper; pregame, the sit-down and the mailbag open on request (one call
+  // each). One question at a time (PressBox's stepper): pick a choice, say it
+  // your way, or decline. Then it goes on the record and the media grades it.
+  let prTab = 'week', PRESS_RECORD = null, PRESS_INFO = null;
+  const prDraft = {};
+  const PR_NAMES = { postgame: 'Postgame availability', pregame: 'Pregame availability', sitdown: 'The sit-down', mailbag: 'The mailbag' };
+  const GPA = { 'A+': 4.3, A: 4, 'A-': 3.7, 'B+': 3.3, B: 3, 'B-': 2.7, 'C+': 2.3, C: 2, 'C-': 1.7, 'D+': 1.3, D: 1, 'D-': 0.7, F: 0 };
+  const unquote = (t) => String(t ?? '').trim().replace(/^["“]|["”]$/g, '');
+  async function pressApi(kind, opts) {
+    if (window.boxscore?.press) return window.boxscore.press(E.number, kind, opts);
+    const r = await fetch('/api/press', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ number: E.number, kind, ...opts }) });
+    const b = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(b.error ?? `HTTP ${r.status}`);
+    return b;
+  }
+  async function pressRecordApi() {
+    if (window.boxscore?.pressRecord) return window.boxscore.pressRecord();
+    const r = await fetch('/api/pressrecord');
+    return r.ok ? r.json() : [];
+  }
+  function renderPress() {
+    const root = el('div');
+    root.className = 'press-room';
+    const latest = () => !isDemo && E.number === LATEST;
+    const status = (k) => {
+      const p = E.press?.[k], info = PRESS_INFO ?? {};
+      if (p?.answers) return { st: `${k === 'mailbag' ? 'Answered' : 'Complete'}${p.grade?.overall ? ` · graded ${p.grade.overall}` : ''}`, cls: 'done', open: false };
+      if (p?.skipped) return { st: 'Skipped', cls: '', open: false };
+      if (p) return { st: 'Waiting on you', cls: 'now', open: true };
+      if (k === 'postgame') return E.errors?.presser ? { st: "Didn't come through", cls: '', open: latest() && HAS_KEY } : { st: latest() && HAS_KEY ? 'Available' : 'None this edition', cls: latest() && HAS_KEY ? 'now' : '', open: latest() && HAS_KEY };
+      if (k === 'pregame') return latest() && HAS_KEY && E.nextGame ? { st: 'Available', cls: 'now', open: true } : { st: 'Not yet', cls: '', open: false };
+      if (k === 'sitdown') return latest() && HAS_KEY && info.sitdownMoment ? { st: `Available · ${info.sitdownMoment.label}`, cls: 'now', open: true } : { st: 'Not this edition', cls: '', open: false };
+      return latest() && HAS_KEY ? (info.mailbagDue ? { st: 'Due', cls: 'now', open: true } : { st: 'Open it early', cls: '', open: true }) : { st: 'Not yet', cls: '', open: false };
+    };
+    const sub = {
+      postgame: () => { const g = E.frontPage?.matchup; const us = g && (g.home.abbr === TEAM ? g.home : g.away), them = g && (us === g.home ? g.away : g.home); return `${g ? `${us === g.home ? 'vs' : 'at'} ${esc(nick(them.abbr))}, ${us.pts}-${them.pts}. ` : ''}Questions from the game, the stretch and what it means.`; },
+      pregame: () => `${E.nextGame ? `${E.nextGame.home ? 'vs' : 'at'} ${esc(nick(E.nextGame.opponent))}, ${esc(shortDate(E.nextGame.date))}. ` : ''}Questions on the next opponent, the matchup and the stakes.`,
+      sitdown: () => `${PRESS_INFO?.sitdownMoment ? `${esc(PRESS_INFO.sitdownMoment.label)}. ` : ''}One on one with Nadia Brightwater, eight questions.`,
+      mailbag: () => 'Letters from the fans. Your answers go into the lore, word for word.',
+    };
+    const said = (t) => (t ? `<div class="said">${esc(t)}</div>` : '<div class="said declined">No comment.</div>');
+    const choices = (q, i, mail) => `<div class="q" data-q="${i}"><div class="asker">${mail ? `${esc(q.from)}${q.where ? `, ${esc(q.where)}` : ''}` : `${esc(q.reporter)}${q.outlet ? `, ${esc(q.outlet)}` : ''}`}</div><p>${esc(mail ? q.letter : q.question)}</p>
+      <div class="choices">${(q.options ?? []).map((o, j) => `<label class="choice"><input type="radio" name="q${i}" value="o${j}"><span><span class="tone">${esc(o.tone)}</span><p>${esc(unquote(o.text))}</p></span></label>`).join('')}
+        <label class="choice"><input type="radio" name="q${i}" value="custom"><span><span class="tone">Your own words</span><textarea id="c${i}" placeholder="Say it your way…"></textarea></span></label>
+        <label class="choice decline"><input type="radio" name="q${i}" value="decline"><span><span class="tone">${mail ? 'Leave it unanswered' : 'Decline to answer'}</span><p class="muted">${mail ? 'This letter stays in the pile.' : '"I\'m not going to get into that one."'}</p></span></label></div></div>`;
+    const readOne = (form, q, i) => {
+      const v = form.querySelector(`input[name="q${i}"]:checked`)?.value;
+      if (!v) return null;
+      if (v === 'decline') return '';
+      if (v === 'custom') return document.getElementById(`c${i}`)?.value.trim() || null;
+      return unquote(q.options[Number(v.slice(1))]?.text);
+    };
+    const stepper = (k, p) => {
+      const d = prDraft[k] ??= [];
+      const cur = d.length, n = p.questions.length;
+      const transcript = p.questions.slice(0, cur).map((q, i) => `<div class="q done"><div class="asker">${esc(q.reporter)}${q.outlet ? `, ${esc(q.outlet)}` : ''}</div><p>${esc(q.question)}</p>${said(d[i])}</div>`).join('');
+      const now = cur < n
+        ? `<div class="step-progress"><span>Question ${cur + 1}</span><span class="muted">${n - cur - 1 > 0 ? `${n - cur - 1} more on the list` : 'Last one'}</span></div>
+          <form class="pr-step" data-kind="${k}" data-i="${cur}">${choices(p.questions[cur], cur)}<div class="row-actions"><button class="btn" type="submit">Answer</button>${cur ? `<button class="btn quiet" type="button" data-pr-back="${k}">Back</button>` : ''}<button class="btn quiet" type="button" data-pr-skip="${k}">Skip it</button></div></form>`
+        : `<div class="panel step-done"><h2>${k === 'sitdown' ? "That's the interview" : "That's the press conference"}</h2><p class="note">${d.filter(Boolean).length} answers on the record. The next paper quotes you from them, word for word.${HAS_KEY ? ' The media room grades it (one short call).' : ''}</p>
+          <div class="row-actions"><button class="btn" type="button" data-pr-finish="${k}">Put it on the record</button><button class="btn quiet" type="button" data-pr-back="${k}">Back</button></div></div>`;
+      return `<div class="narrow" style="margin-bottom:28px"><div class="kicker">${esc(PR_NAMES[k])}${p.opponent ? ` · ${p.home ? 'vs' : 'at'} ${esc(nick(p.opponent))}` : ''}${p.momentLabel ? ` · ${esc(p.momentLabel)}` : ''}</div><h1 class="hed">${k === 'sitdown' ? 'The sit-down' : k === 'pregame' ? 'Pregame press conference' : 'Postgame press conference'}</h1><p class="dek">${esc(p.setting ?? '')}</p>
+        <div class="stepper">${transcript}<div>${now}</div></div></div>`;
+    };
+    const mailForm = (p) => `<div class="narrow" style="margin-bottom:28px"><div class="kicker">The mailbag · edition ${E.number}</div><h1 class="hed">Ryan Friend's mailbag</h1><p class="dek">${esc(p.intro ?? '')}</p>
+      <form class="pr-mail">${p.letters.map((l, i) => choices(l, i, true)).join('')}<div class="row-actions"><button class="btn" type="submit">Send the answers</button></div><p class="note">No call to answer it: your words go into the lore as canon, word for word.</p></form></div>`;
+    const offer = (k) => `<div class="panel narrow" style="margin-bottom:20px"><div class="kicker">${k === 'postgame' ? 'With this paper' : 'Optional'}${k === 'sitdown' && PRESS_INFO?.sitdownMoment ? ` · ${esc(PRESS_INFO.sitdownMoment.label)}` : ''}</div><h2 style="margin:4px 0 6px">${esc(PR_NAMES[k])}</h2>
+      <p class="note">${k === 'mailbag' ? 'Four letters from the fans, with answer choices. Opening it is one short call; answering is free.' : k === 'pregame' ? 'Face the room before the game. Your answers go on the record, and the next paper quotes you from them.' : k === 'sitdown' ? 'A long-form one-on-one about where your rookie season is. Once at each moment of the season.' : 'The questions didn\'t come with this paper. Write them now.'}${E.errors?.presser && k === 'postgame' ? ` (${esc(E.errors.presser)})` : ''} One short call, a few cents.</p>
+      <button class="btn" data-pr-setup="${k}">${k === 'mailbag' ? 'Open the mailbag' : k === 'sitdown' ? 'Sit down for it' : 'Hold the press conference'}</button></div>`;
+    const folded = (k, p) => `<details class="panel narrow pastp-now"><summary><span class="label">${esc(PR_NAMES[k])}</span>${p.skipped ? ' <span class="muted">(skipped)</span>' : ''}${p.grade?.overall ? `<span class="gradetag">${esc(p.grade.overall)}</span>` : ''}<span class="muted">${esc(p.grade?.headline ?? '')}</span></summary>
+      ${p.grade?.summary ? `<p class="note">${esc(p.grade.summary)}</p>` : ''}
+      ${k === 'mailbag' ? p.letters.map((l, i) => `<div class="q"><div class="asker">${esc(l.from)}${l.where ? `, ${esc(l.where)}` : ''}</div><p>${esc(l.letter)}</p>${said(p.answers?.[i])}</div>`).join('')
+        : p.questions.map((q, i) => { const g = (p.grade?.answers ?? []).find((x) => x.question === i + 1); return `<div class="q"><div class="asker">${esc(q.reporter)}, ${esc(q.outlet)}</div><p>${esc(q.question)}</p>${p.skipped ? '' : said(p.answers?.[i])}${g ? `<div class="ack"><b>${esc(g.grade)}</b> ${esc(g.note)}</div>` : ''}</div>`; }).join('')}</details>`;
+    const recordHtml = () => {
+      const list = (PRESS_RECORD ?? []).slice().reverse();
+      if (!list.length) return '<p class="narrow note">Nothing on the record yet.</p>';
+      return `<div class="narrow">${list.map((r) => `<details class="panel"><summary><span class="label">Edition ${r.edition} · ${esc(PR_NAMES[r.kind] ?? r.kind)}${r.opponent ? ` · ${esc(nick(r.opponent))}` : ''}${r.momentLabel ? ` · ${esc(r.momentLabel)}` : ''}</span>${r.grade?.overall ? `<span class="gradetag">${esc(r.grade.overall)}</span>` : ''}<b>${esc(r.grade?.headline ?? r.setting ?? '')}</b></summary>
+        ${r.items.map((it) => `<div class="q"><div class="asker">${esc(it.reporter)}, ${esc(it.outlet)}</div><p>${esc(it.question)}</p>${said(it.answer)}</div>`).join('')}</details>`).join('')}</div>`;
+    };
+    const cardHtml = () => {
+      const g = (PRESS_RECORD ?? []).filter((r) => r.grade?.overall && GPA[r.grade.overall] != null);
+      if (!g.length) return '<p class="narrow note">The report card fills in once the media room has graded a press conference.</p>';
+      const avg = g.reduce((s, r) => s + GPA[r.grade.overall], 0) / g.length;
+      const letter = Object.entries(GPA).reduce((b, e) => (Math.abs(e[1] - avg) < Math.abs(b[1] - avg) ? e : b))[0];
+      const best = g.slice().sort((a, b) => GPA[b.grade.overall] - GPA[a.grade.overall])[0], worst = g.slice().sort((a, b) => GPA[a.grade.overall] - GPA[b.grade.overall])[0];
+      return `<div class="narrow"><div class="panel"><h2>Report card<span class="label">${g.length} graded</span></h2><div class="ph-grid"><div><span class="label">Season grade</span><b>${letter}</b></div><div><span class="label">Average</span><b class="num">${avg.toFixed(2)}</b></div><div><span class="label">Best</span><b>${esc(best.grade.overall)}</b></div><div><span class="label">Worst</span><b>${esc(worst.grade.overall)}</b></div></div>
+        ${g.slice().reverse().map((r) => `<div class="stat-row"><span class="k">Edition ${r.edition} · ${esc(PR_NAMES[r.kind] ?? r.kind)}: ${esc(r.grade.headline ?? '')}</span><span class="v">${esc(r.grade.overall)}</span></div>`).join('')}</div></div>`;
+    };
+    const draw = () => {
+      const kinds = ['postgame', 'pregame', 'sitdown', 'mailbag'];
+      const st = Object.fromEntries(kinds.map((k) => [k, status(k)]));
+      const open = kinds.filter((k) => st[k].open).map((k) => { const p = E.press?.[k]; return !p ? (HAS_KEY && latest() ? offer(k) : '') : k === 'mailbag' ? mailForm(p) : stepper(k, p); }).filter(Boolean);
+      const done = kinds.map((k) => { const p = E.press?.[k]; return p && (p.answers || p.skipped) ? folded(k, p) : ''; }).filter(Boolean);
+      const waiting = kinds.filter((k) => E.press?.[k] && !E.press[k].answers && !E.press[k].skipped).length;
+      const bar = `<div class="feed-filters prtabs narrow">${[['week', 'This edition', waiting], ['record', 'On the record', null], ['card', 'Report card', null]].map(([k, l, n]) => `<button data-prtab="${k}" aria-pressed="${prTab === k}">${l}${n ? ` <span>${n}</span>` : ''}</button>`).join('')}</div>`;
+      const sessions = `<div class="pc-sessions">${kinds.map((k) => `<button class="pc-session ${st[k].cls}" type="button" data-prtab="${st[k].cls === 'done' ? 'record' : 'week'}"><span class="st">${esc(st[k].st)}</span><b>${esc(PR_NAMES[k])}</b><small>${sub[k]()}</small></button>`).join('')}</div>`;
+      const head = `<div class="narrow"><div class="kicker">Press room</div><h1 class="hed" style="margin:6px 0 4px">Ryan Friend's media availability</h1><p class="dek">You answer as Ryan, in your own words. The paper quotes him only from what you say here.</p></div>`;
+      let body;
+      if (isDemo) body = '<p class="narrow note">The press room works on your own editions.</p>';
+      else if (prTab === 'record') body = PRESS_RECORD == null ? '<p class="narrow note">Loading the record…</p>' : recordHtml();
+      else if (prTab === 'card') body = PRESS_RECORD == null ? '<p class="narrow note">Loading the record…</p>' : cardHtml();
+      else body = (open.length ? open.join('') : `<div class="panel narrow" style="margin-bottom:18px"><p class="note" style="margin:0">${HAS_KEY || done.length ? 'Nothing waiting on you this edition.' : 'Add your Anthropic API key in Settings to open the press room.'}${done.length ? ' What you said is below.' : ''}</p></div>`)
+        + (done.length ? `<div class="narrow"><div class="label" style="margin:18px 0 8px">Done this edition</div></div>${done.join('')}` : '');
+      root.innerHTML = head + sessions + bar + body;
+      if ((prTab === 'record' || prTab === 'card') && PRESS_RECORD == null) pressRecordApi().then((r) => { PRESS_RECORD = r ?? []; draw(); }).catch(() => { PRESS_RECORD = []; draw(); });
+    };
+    const busy = async (b, msg, fn) => {
+      b.disabled = true; toast(msg);
+      try { await fn(); PRESS_RECORD = null; await boot(E.number); jumpToTab('Press Room'); }
+      catch (err) { b.disabled = false; toast(errText(err)); }
+    };
+    root.onclick = (e) => {
+      const t = (s) => e.target.closest?.(s);
+      const tab = t('[data-prtab]');
+      if (tab) { prTab = tab.dataset.prtab; draw(); return; }
+      const su = t('[data-pr-setup]');
+      if (su) { const k = su.dataset.prSetup; busy(su, k === 'mailbag' ? 'Opening the mailbag…' : 'Writing the questions… about a minute.', () => pressApi(k, { setup: true })); return; }
+      const sk = t('[data-pr-skip]');
+      if (sk) { if (!confirm('Skip it? The questions stay on the record unanswered.')) return; busy(sk, 'Skipped.', () => pressApi(sk.dataset.prSkip, { skip: true })); return; }
+      const bk = t('[data-pr-back]');
+      if (bk) { prDraft[bk.dataset.prBack]?.pop(); draw(); return; }
+      const fin = t('[data-pr-finish]');
+      if (fin) { const k = fin.dataset.prFinish; busy(fin, HAS_KEY ? 'On the record. The media room is grading it…' : 'On the record.', async () => { await pressApi(k, { answers: prDraft[k] }); delete prDraft[k]; }); }
+    };
+    root.onsubmit = (e) => {
+      e.preventDefault();
+      const f = e.target;
+      if (f.classList?.contains('pr-step')) {
+        const k = f.dataset.kind, i = Number(f.dataset.i), q = E.press[k].questions[i];
+        const a = readOne(f, q, i);
+        if (a == null) { toast('Pick an answer, say it your way, or decline.'); return; }
+        (prDraft[k] ??= [])[i] = a; draw();
+      } else if (f.classList?.contains('pr-mail')) {
+        const ls = E.press.mailbag.letters;
+        const answers = ls.map((l, i) => readOne(f, l, i) ?? '');
+        if (!answers.some(Boolean)) { toast('Answer at least one letter.'); return; }
+        busy(f.querySelector('button[type=submit]'), 'Into the lore.', () => pressApi('mailbag', { answers }));
+      }
+    };
+    draw();
+    return root;
+  }
+
   function renderRankings() {
     const pr = E.fairbanks30;
     const sec = el('section', 'panel pr');
@@ -2051,6 +2196,7 @@
     ['Home', renderHome],
     ['Schedule', renderSchedule],
     ['Preview', renderPreview],
+    ['Press Room', renderPress],
     ['Scores', renderScores],
     ['Rankings', renderRankings],
     ['League', renderLeague],
@@ -2399,7 +2545,7 @@
     TEAMS = state?.edition ? (state.teams ?? null) : null;
     HAS_KEY = !!state?.hasApiKey; LATEST = state?.editions?.at(-1) ?? null;
     if (Array.isArray(state?.rivals) && state.rivals.length) RIVAL_LIST = state.rivals;
-    INJURIES = state?.injuries ?? {}; INJURIES_AS_OF = state?.injuriesAsOf ?? null;
+    INJURIES = state?.injuries ?? {}; INJURIES_AS_OF = state?.injuriesAsOf ?? null; PRESS_INFO = state?.pressInfo ?? null;
 
     renderTicker();
     renderWriterRail();

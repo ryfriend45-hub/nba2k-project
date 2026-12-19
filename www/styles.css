@@ -735,3 +735,42 @@ table.t tr.cut td { border-top: 2px solid var(--accent); } table.t tr.cut.out td
 .kps { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
 .kp-voice { margin: 4px 0 0; font-size: 13px; font-style: italic; color: var(--ink-2, var(--ink)); }
 .voice-form textarea { width: 100%; }
+
+/* ---------- PressBox's press room (web/index.html) ---------- */
+.prtabs { margin: 0 auto 18px; }
+.gradetag { background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); }
+.q { padding: 20px 0; border-top: 1px solid var(--line); }
+.asker { font: 700 12px var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+.q p { font: 400 20px/1.45 var(--serif); margin: 6px 0 12px; }
+textarea { width: 100%; min-height: 90px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; line-height: 1.5; resize: vertical; }
+.row-actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+.choices { display: grid; gap: 8px; }
+.choice { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); cursor: pointer; transition: border-color .15s, background .15s; }
+.choice:hover { border-color: var(--ink-3); }
+.choice:has(input:checked) { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 8%, var(--panel)); }
+.choice input { margin-top: 3px; accent-color: var(--accent); }
+.choice .tone { display: block; font: 800 11px var(--cond); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 3px; }
+.choice.decline .tone { color: var(--ink-3); }
+.choice p { margin: 0; font: 400 16px/1.5 var(--serif); }
+.choice textarea { margin-top: 6px; min-height: 70px; }
+.q.missing .choices { outline: 2px solid var(--loss); outline-offset: 4px; border-radius: 10px; }
+.qctx { margin: 8px 0 4px; padding: 8px 12px; background: var(--panel-2); border-radius: 8px; font-size: 13px; color: var(--ink-2); }
+.qctx b { font: 800 10px var(--cond); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); margin-right: 6px; }
+.said { margin: 4px 0 0; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--panel); border-radius: 0 8px 8px 0; font: 400 17px/1.5 var(--serif); }
+.said.declined { border-left-color: var(--ink-3); color: var(--ink-3); font-style: italic; }
+.said .tone { display: block; font: 800 11px var(--cond); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px; font-style: normal; }
+.stepper .q.done { opacity: .92; }
+.stepper .q.follow, .q.follow { border-left: 3px solid var(--accent); padding-left: 14px; }
+.followflag { display: inline-block; font: 800 11px var(--cond); letter-spacing: .14em; text-transform: uppercase; color: #0b0d12; background: var(--accent); border-radius: 4px; padding: 2px 7px; margin-bottom: 8px; }
+.ack { margin: 10px 0 0; padding-left: 14px; font: italic 15px/1.45 var(--serif); color: var(--ink-2); position: relative; }
+.ack::before { content: "↳"; position: absolute; left: 0; font-style: normal; color: var(--accent); }
+.step-progress { display: flex; justify-content: space-between; align-items: baseline; margin: 22px 0 -8px; font: 700 12px var(--cond); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.step-done { margin-top: 22px; }
+.pc-sessions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0 20px; }
+@media (max-width: 760px) { .pc-sessions { grid-template-columns: 1fr; } }
+.pc-session { text-align: left; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; color: inherit; }
+.pc-session:hover { border-color: var(--ink-3); }
+.pc-session.now { border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
+.pc-session b { display: block; font: 700 17px var(--cond); letter-spacing: .02em; margin: 2px 0; }
+.pc-session small { color: var(--ink-2); font-size: 13px; }
+.pc-session .st { font: 800 11px var(--cond); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
