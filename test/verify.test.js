@@ -174,3 +174,62 @@ test('cities: a city stands in for its team in scores and quarters', async () =>
   bad(idx, 'Alpha beat Beta 14-9.');
   ok(idx, 'Beta outscored Alpha 3-2 in the first quarter.');
 });
+
+// Four games between real-named teams, for the streak, form and who-won checks
+// (edition 1's full rewrite let four of these through: a flipped result, a
+// streak borrowed from the wrong night, "two of its last three", "lost its first three").
+// PHI: L, W, W. CHA: W, L. SAC: L, W. NO: L.
+async function formIndex() {
+  const { writeExport } = await import('./helpers.js');
+  const ex = await tmpDir('ex'), data = await tmpDir('data');
+  const g = (id, date, a, an, ap, h, hn, hp) => `${id},2026-27,${date},7:00 PM,Regular season,,${a},${an},${ap},${h},${hn},${hp},0,25,25,25,25,0,25,25,25,25,0,15000,0`;
+  const ln = (id, date, tm, opp, ha, res, name, pid) => `${id},2026-27,${date},Regular season,,${tm},${opp},${ha},${res},${name},${pid},${name.slice(0, 3).toUpperCase()},1,30,5,10,.500,1,3,.333,2,2,1.000,1,4,5,3,1,0,2,2,13,0`;
+  await writeExport(ex, {
+    games: [
+      g('F1', '2026-10-20', 'PHI', 'Philadelphia 76ers', 95, 'CHA', 'Charlotte Hornets', 113),
+      g('F2', '2026-10-22', 'CHA', 'Charlotte Hornets', 100, 'PHI', 'Philadelphia 76ers', 110),
+      g('F3', '2026-10-24', 'PHI', 'Philadelphia 76ers', 120, 'SAC', 'Sacramento Kings', 100),
+      g('F4', '2026-10-26', 'SAC', 'Sacramento Kings', 134, 'NO', 'New Orleans Pelicans', 109),
+    ],
+    lines: [
+      ln('F1', '2026-10-20', 'PHI', 'CHA', 'Away', 'L (-18)', 'Pat Invented', 11), ln('F1', '2026-10-20', 'CHA', 'PHI', 'Home', 'W (+18)', 'Cal Madeup', 12),
+      ln('F2', '2026-10-22', 'CHA', 'PHI', 'Away', 'L (-10)', 'Cal Madeup', 12), ln('F2', '2026-10-22', 'PHI', 'CHA', 'Home', 'W (+10)', 'Pat Invented', 11),
+      ln('F3', '2026-10-24', 'PHI', 'SAC', 'Away', 'W (+20)', 'Pat Invented', 11), ln('F3', '2026-10-24', 'SAC', 'PHI', 'Home', 'L (-20)', 'Sal Fiction', 13),
+      ln('F4', '2026-10-26', 'SAC', 'NO', 'Away', 'W (+25)', 'Sal Fiction', 13), ln('F4', '2026-10-26', 'NO', 'SAC', 'Home', 'L (-25)', 'Nel Notreal', 14),
+    ],
+    players: [],
+  });
+  await syncLeague({ exportsDir: ex, dataDir: data });
+  return buildIndex(await openArchive(data), { season: '2026-27', asOf: '2026-10-26' });
+}
+
+test('who won a named final: a real score with the result flipped fails', async () => {
+  const idx = await formIndex();
+  bad(idx, 'Nel Notreal had 13 points in a 134-109 win over Sacramento.', /SAC won that 134-109 game/);
+  ok(idx, 'Nel Notreal had 13 points in a 134-109 loss to Sacramento.');
+  bad(idx, 'New Orleans beat Sacramento 134-109.');
+  ok(idx, 'Sacramento beat New Orleans 134-109.');
+});
+
+test('streaks: city names count as the subject, and "back-to-back games" is a streak', async () => {
+  const idx = await formIndex();
+  bad(idx, 'Charlotte hosts a Philadelphia team that just dropped back-to-back games.', /PHI: no losing streak of 2/);
+  ok(idx, 'Philadelphia has won back-to-back games.');
+  ok(idx, 'The Sixers have won back-to-back games.');
+});
+
+test('streaks: a final score before the claim pins the night it is about', async () => {
+  const idx = await formIndex();
+  bad(idx, "Cal Madeup scored 13 in a 110-100 loss to Philadelphia, Charlotte's second straight defeat.", /around that game \(2026-10-22\)/);
+  // A score after the claim is a different game.
+  ok(idx, "Philadelphia won its second straight, a week after a 113-95 loss to Charlotte.");
+});
+
+test('form: "N of its last M" and "lost its first N" are checked against the results', async () => {
+  const idx = await formIndex();
+  ok(idx, 'Philadelphia has won 2 of its last 3.');
+  bad(idx, 'Philadelphia has lost 2 of its last 3.', /PHI: lost 1 of its last 3, not 2/);
+  bad(idx, 'This is a Philadelphia team that lost its first two games.', /PHI opened L-W/);
+  ok(idx, 'Philadelphia lost its first game.');
+  ok(idx, 'Philadelphia could win 3 of its last 3.');
+});

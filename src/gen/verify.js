@@ -157,6 +157,9 @@ export function buildIndex(archive, { season, asOf } = {}) {
     const nick = name.split(' ').at(-1);
     if (nick.length > 3 && !ent.has(nick)) aliases.set(nick, abbr);
   }
+  // The short names the writers use ("the Sixers", "the Cavs").
+  const SHORT = { PHI: ['Sixers'], CLE: ['Cavs'], DAL: ['Mavs'], MIN: ['Wolves'], POR: ['Blazers'], NO: ['Pels'] };
+  for (const [abbr, list] of Object.entries(SHORT)) for (const n of list) if (fullName.has(abbr) && !ent.has(n) && !aliases.has(n)) aliases.set(n, abbr);
   // The city on its own ("Charlotte", "Washington", "Oklahoma City"), unless two
   // teams share it (Los Angeles). Kept apart from the aliases: a city is often
   // just a place ("against Phoenix", "go into Detroit"), so only the who-outscored-
@@ -267,6 +270,31 @@ export function checkSentence(raw, idx, context = '', subject = '', opts = {}) {
   };
   // For scores only: when no team is named by nickname, a city is one ("Washington beat Charlotte 143-129").
   const scoreTeams = teams.length ? teams : [...new Set(teamHits(sentence).map((h) => h.name))];
+  // Whose streak or form a claim at `at` is: the team named last before it in
+  // its clause, a city counting ("a Philadelphia team that just dropped
+  // back-to-back games", "Miami's third straight defeat"), never the one in the
+  // object spot ("beat the Wizards"); after "their"/"its", the sentence's own
+  // subject ("The Hornets beat the Wizards, their second straight win").
+  const objectSpot = (text, h) => /\b(beat|beats|beating|over|against|vs\.?|versus|to|at|from|on|past|defeated|defeating|topped|edged|routed|stunned|upset|into|with|of|by|hosts|hosting|visits|visiting|outlasted|handled)\s+(?:No\.\s*\d+\s+|#\d+\s+|the\s+)?$/i.test(text.slice(Math.max(0, h.start - 30), h.start));
+  const teamSubject = (at) => {
+    const all = teamHits(sentence);
+    const start = Math.max(...[...sentence.slice(0, at).matchAll(/[;:—–,()]|\b(?:while|whereas|but|after)\b/g)].map((x) => x.index + x[0].length), 0);
+    const before = sentence.slice(start, at);
+    const inClause = all.filter((h) => h.start >= start && h.end <= at && !objectSpot(sentence, h));
+    if (inClause.length && !/\b(?:their|its)\s+(?:\S+\s+){0,2}$/i.test(before.slice(inClause.at(-1).end - start))) return inClause.at(-1).name;
+    return all.find((h) => h.start < at && !objectSpot(sentence, h))?.name ?? null;
+  };
+  // A final score before the claim pins the game it's about ("a 141-133 loss
+  // to Atlanta, Miami's third straight defeat" is about that night; a score
+  // after it, "...after routing Charlotte 143-129", is another game).
+  const pinnedGame = (t, at = sentence.length) => {
+    for (const m of [...sentence.slice(0, at).matchAll(/\b(\d{2,3})-(\d{2,3})\b/g)].reverse()) {
+      const [a, b] = [Number(m[1]), Number(m[2])];
+      const g = idx.games.find((x) => (x.home.abbr === t || x.away.abbr === t) && ((x.home.pts === a && x.away.pts === b) || (x.home.pts === b && x.away.pts === a)));
+      if (g) return idx.ent.get(t)?.timeline?.find((x) => x.id === g.id) ?? null;
+    }
+    return null;
+  };
 
   // Scores, records, and running/quarter splits: "118-113", "stays 7-0", "led 38-17".
   for (const m of sentence.matchAll(/\b(\d{1,3})\s*(?:-|–|to)\s*(\d{1,3})\b/g)) {
@@ -386,29 +414,74 @@ export function checkSentence(raw, idx, context = '', subject = '', opts = {}) {
   const ordVal = (x) => (/^\d+$/.test(x) ? Number(x) : ORD[String(x).toLowerCase()]);
   const winRe = [/\b(\d{1,2})[-\s]game\s+(?:winning\s+)?(?:streak|run)\b/gi, /\bwon\s+(\d{1,2})\s+(?:straight|in a row|consecutive)/gi, /\b(\d{1,2})\s+(?:straight|consecutive)\s+(?:wins|victories)/gi,
     /\bwinning\s+streak\s+(?:to|at|of)\s+(\d{1,2})\b/gi, new RegExp(`\\b(${ORDS})\\s+(?:straight|consecutive)\\s+(?:win|victory)\\b`, 'gi'),
-    new RegExp(`\\b(?:win|wins|won|winning)\\s+(?:a\\s+|its\\s+|their\\s+)?(${ORDS})\\s+(?:straight|consecutive|in a row)\\b`, 'gi'), /\bback-to-back\s+(?:wins|victories)\b()/gi];
+    new RegExp(`\\b(?:win|wins|won|winning)\\s+(?:a\\s+|its\\s+|their\\s+)?(${ORDS})\\s+(?:straight|consecutive|in a row)\\b`, 'gi'), /\bback-to-back\s+(?:wins|victories)\b()/gi, /\b(?:won|wins|win|winning)\s+back-to-back(?:\s+games)?\b()/gi];
   const lossRe = [/\b(\d{1,2})[-\s]game\s+losing\s+(?:streak|skid)\b/gi, /\blost\s+(\d{1,2})\s+(?:straight|in a row|consecutive)/gi, /\b(\d{1,2})\s+(?:straight|consecutive)\s+losses/gi,
     /\blosing\s+(?:streak|skid)\s+(?:to|at|of)\s+(\d{1,2})\b/gi, new RegExp(`\\b(${ORDS})\\s+(?:straight|consecutive)\\s+(?:loss|defeat)\\b`, 'gi'),
-    new RegExp(`\\b(?:lose|loses|lost|losing)\\s+(?:a\\s+|its\\s+|their\\s+)?(${ORDS})\\s+(?:straight|consecutive|in a row)\\b`, 'gi'), /\bback-to-back\s+(?:losses|defeats)\b()/gi];
+    new RegExp(`\\b(?:lose|loses|lost|losing)\\s+(?:a\\s+|its\\s+|their\\s+)?(${ORDS})\\s+(?:straight|consecutive|in a row)\\b`, 'gi'), /\bback-to-back\s+(?:losses|defeats)\b()/gi, /\b(?:dropped|drops|drop|dropping|lost|loses|lose|losing)\s+back-to-back(?:\s+games)?\b()/gi];
   for (const [res, key, kind] of [[winRe, 'winStreaks', 'W'], [lossRe, 'lossStreaks', 'L']]) for (const re of res) for (const m of sentence.matchAll(re)) {
     let v = m[1] === '' ? 2 : ordVal(m[1]);
     if (!Number.isFinite(v)) continue;
     // Whose streak: the team the clause is about ("The Hornets won their third
     // straight, beating Washington" is Charlotte's), else anyone named.
-    const subj = teams.length > 1 ? subjectBefore(sentence, m.index, idx, 'team') : null;
+    const subj = teamSubject(m.index) ?? (teams.length > 1 ? subjectBefore(sentence, m.index, idx, 'team') : null);
     const whose = subj ? [subj] : teams.length ? teams : contextTeams();
     if (!whose.length) continue;
     // "will look to push the streak to 3": a claim that the streak is 2 now.
     const ahead = /\b(look(?:s|ing)? to|try(?:ing)? to|tries to|will|would|could|can|chance to|bid to|aim(?:s|ing)? to|hop(?:e|es|ing) to|seek(?:s|ing)? to)\b[^.;]{0,40}$/i.test(sentence.slice(Math.max(0, m.index - 60), m.index));
     if (ahead) v -= 1;
     if (v < 1) continue;
-    const states = whose.map(stateOn).filter(Boolean);
+    const states = whose.map((t) => stateOn(t) ?? pinnedGame(t, m.index)).filter(Boolean);
     const had = (st) => [st.before.streak, st.after.streak].filter((x) => x.kind === kind).map((x) => x.n);
     const vals = states.length ? new Set(states.flatMap((st) => (ahead ? [st.after.streak].filter((x) => x.kind === kind).map((x) => x.n) : had(st)))) : new Set(whose.flatMap((t) => [...(idx.ent.get(t)?.[key] ?? [])]));
     const label = kind === 'W' ? 'winning' : 'losing';
     if (!vals.has(v)) flags.push({ kind: 'stat', claim: m[0], why: states.length
-      ? `${whose.join(', ')}: ${ahead ? `going into the next game the ${label} streak was` : `around that game (${opts.gameDate}) the ${label} streak was`} ${[...vals].join(' or ') || 'none'}, not ${v}`
+      ? `${whose.join(', ')}: ${ahead ? `going into the next game the ${label} streak was` : `around that game (${opts.gameDate ?? states[0].date}) the ${label} streak was`} ${[...vals].join(' or ') || 'none'}, not ${v}`
       : `${whose.join(', ')}: no ${label} streak of ${v} in the archive (had: ${[...vals].join(', ') || 'none'})` });
+  }
+
+  // Recent form and the start: "dropped two of its last three", "won 4 of their
+  // last 5", "lost its first three games". True now, or on the night of the game
+  // the sentence is about.
+  const resultsOf = (t, upto) => { const tl = idx.ent.get(t)?.timeline ?? []; const i = upto ? tl.indexOf(upto) : tl.length - 1; return tl.slice(0, i + 1).map((x) => x.after.streak.kind); };
+  const hedged = (at) => /\b(will|would|could|if|needs? to|must|chance to|look(?:s|ing)? to|try(?:ing)? to)\b[^.;]{0,40}$/i.test(sentence.slice(Math.max(0, at - 60), at));
+  for (const m of sentence.matchAll(/\b(won|wins|win|winning|took|takes|lost|loses|lose|losing|dropped|drops|dropping)\s+(\d{1,2})\s+of\s+(?:its|their|the|his)\s+last\s+(\d{1,2})\b/gi)) {
+    if (hedged(m.index)) continue;
+    const kind = /^(won|wins|win|winning|took|takes)$/i.test(m[1]) ? 'W' : 'L';
+    const [n, of] = [Number(m[2]), Number(m[3])];
+    const t = teamSubject(m.index) ?? (teams.length === 1 ? teams[0] : contextTeams()[0]);
+    if (!t || !(idx.ent.get(t)?.timeline ?? []).length) continue;
+    const at = [stateOn(t), pinnedGame(t, m.index), null].filter((x, i) => x || i === 2);
+    const counts = at.map((st) => { const r = resultsOf(t, st); return r.length >= of ? r.slice(-of).filter((x) => x === kind).length : null; });
+    if (!counts.includes(n)) flags.push({ kind: 'stat', claim: m[0], why: `${t}: ${counts.filter((x) => x != null).map((c) => `${kind === 'W' ? 'won' : 'lost'} ${c} of its last ${of}`).join(', or ') || `fewer than ${of} games played`}, not ${n}` });
+  }
+  for (const m of sentence.matchAll(/\b(won|lost|dropped)\s+(?:its|their)\s+first\s+(\d{1,2})\b/gi)) {
+    if (hedged(m.index)) continue;
+    const kind = /^won$/i.test(m[1]) ? 'W' : 'L', n = Number(m[2]);
+    const t = teamSubject(m.index) ?? (teams.length === 1 ? teams[0] : contextTeams()[0]);
+    const r = t ? resultsOf(t, null) : [];
+    if (r.length < n) continue;
+    if (!r.slice(0, n).every((x) => x === kind)) flags.push({ kind: 'stat', claim: m[0], why: `${t} opened ${r.slice(0, n).join('-')}, not ${n} straight ${kind === 'W' ? 'wins' : 'losses'}` });
+  }
+
+  // Which side won a named final: "a 134-109 win over Sacramento" (the Kings won
+  // that one), "lost to Boston 135-108". The score being real isn't enough.
+  for (const h of teamHits(sentence)) {
+    const before = sentence.slice(0, h.start);
+    let score = before.match(/\b(\d{2,3})-(\d{2,3})\s+(?:[\w-]+\s+){0,2}?(win|victory|rout|blowout|loss|defeat)\s+(over|against|past|vs\.?|versus|to|at|in|from)\s+(?:the\s+)?(?:No\.\s*\d+\s+)?$/i);
+    let oppLost, claim;
+    if (score) { oppLost = /^(win|victory|rout|blowout)$/i.test(score[3]); claim = sentence.slice(score.index, h.end); }
+    else {
+      const verb = before.match(/\b(beat|beats|beating|topped|tops|defeated|defeats|routed|routing|edged|handled|held off|outlasted|lost to|loses to|losing to|fell to|falls to|falling to)\s+(?:the\s+)?(?:No\.\s*\d+\s+)?$/i);
+      const after = verb && sentence.slice(h.end).match(/^\s*,?\s*(\d{2,3})-(\d{2,3})\b/);
+      if (!after) continue;
+      score = after; oppLost = !/^(lost|loses|losing|fell|falls|falling)/i.test(verb[1]); claim = sentence.slice(verb.index, h.end + after[0].length);
+    }
+    if (hedged(h.start)) continue;
+    const [a, b] = [Number(score[1]), Number(score[2])];
+    const games = idx.games.filter((g) => (g.home.abbr === h.name || g.away.abbr === h.name) && ((g.home.pts === a && g.away.pts === b) || (g.home.pts === b && g.away.pts === a)));
+    if (!games.length) continue; // a wrong score is the score check's to flag
+    const lostIt = (g) => (g.home.abbr === h.name ? g.home.pts < g.away.pts : g.away.pts < g.home.pts);
+    if (!games.some((g) => lostIt(g) === oppLost)) flags.push({ kind: 'result', claim: claim.trim(), why: `${h.name} ${oppLost ? 'won' : 'lost'} that ${a}-${b} game, per the archive` });
   }
 
   // ".500": "climbs to .500", "under .500", "2 games over .500", "a game from .500".
