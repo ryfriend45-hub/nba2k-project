@@ -567,3 +567,57 @@ span[data-team]:hover { text-decoration: underline; text-decoration-color: var(-
 .grade-list { display: flex; flex-wrap: wrap; gap: 6px; }
 .grade-list span { font-size: 13px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; }
 .grade-list b { margin-left: 4px; }
+
+/* ---------- PressBox's past papers shelf and print view (web/index.html) ---------- */
+.papers-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.paper-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.paper { text-align: left; background: #f4f1ea; color: #15171c; border: 1px solid #d8d2c4; border-radius: 6px; padding: 12px 12px 10px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; min-height: 190px; box-shadow: 0 6px 18px -10px rgba(0,0,0,.7); transition: transform .12s; }
+.paper:hover { transform: translateY(-2px); }
+.paper.on { outline: 3px solid var(--accent); }
+.pp-mast { font: 800 18px/1 var(--display, var(--cond)); text-transform: uppercase; border-bottom: 2px solid #15171c; padding-bottom: 4px; letter-spacing: .02em; }
+.pp-date { font: 600 10px var(--sans); text-transform: uppercase; letter-spacing: .08em; color: #555; }
+.pp-hed { font: 700 17px/1.15 var(--serif); }
+.pp-dek { font: 400 12px/1.35 var(--serif); color: #444; }
+.pp-foot { margin-top: auto; display: flex; justify-content: space-between; font: 600 11px var(--sans); color: #333; gap: 6px; }
+.cv { overflow-x: auto; }
+.cv-head { margin-bottom: 10px; }
+.cv-title { font: 700 20px/1.2 var(--serif); }
+.cv-sub { font-size: 13px; color: var(--ink-3); }
+.cv-h { font: 700 12px var(--sans); letter-spacing: .08em; text-transform: uppercase; margin: 16px 0 2px; color: var(--ink-2); }
+#printView { display: none; }
+@media print {
+  html.printing body > *:not(#printView) { display: none !important; }
+  html.printing body { background: #fff !important; color: #000 !important; }
+  html.printing #printView { display: block; color: #000; font: 11pt/1.45 Georgia, 'Times New Roman', serif; }
+  #printView .pr-mast { text-align: center; border-bottom: 3px double #000; margin-bottom: 14pt; padding-bottom: 6pt; }
+  #printView .pr-name { font: 700 34pt/1 Georgia, serif; letter-spacing: .02em; text-transform: uppercase; }
+  #printView .pr-line { font: 9pt Arial, sans-serif; text-transform: uppercase; letter-spacing: .1em; margin-top: 4pt; }
+  #printView .pr-body .pr-line { font: inherit; text-transform: none; letter-spacing: 0; margin: 0 0 4pt; }
+  #printView h1 { font: 700 24pt/1.1 Georgia, serif; margin: 0 0 6pt; }
+  #printView h2 { font: 700 16pt/1.15 Georgia, serif; margin: 2pt 0 4pt; }
+  #printView h3 { font: 700 11pt Arial, sans-serif; margin: 8pt 0 2pt; }
+  #printView .pr-dek { font-style: italic; margin: 0 0 4pt; }
+  #printView .pr-by, #printView .pr-kick { font: 8.5pt Arial, sans-serif; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4pt; }
+  #printView .pr-body { column-count: 2; column-gap: 18pt; }
+  #printView .pr-body p { margin: 0 0 6pt; text-align: justify; }
+  #printView .pr-sec { border-top: 1px solid #000; margin-top: 12pt; padding-top: 6pt; break-inside: auto; }
+  #printView blockquote { font: italic 13pt/1.3 Georgia, serif; border-left: 3px solid #000; margin: 8pt 0; padding-left: 8pt; break-inside: avoid; }
+  #printView .pr-body.one { column-count: 1; }
+  #printView .pr-q { margin: 8pt 0 2pt; break-after: avoid; }
+  #printView .pr-a { margin-left: 10pt; break-inside: avoid; }
+  #printView .pr-foot { margin-top: 16pt; font: 8pt Arial, sans-serif; color: #444; text-align: center; }
+  #printView .cv { overflow: visible; font: 9pt/1.3 Arial, sans-serif; }
+  #printView table.t { font-size: 8.5pt; border-collapse: collapse; break-inside: avoid; margin: 3pt 0 8pt; width: 100%; }
+  #printView table.t th, #printView table.t td { border-bottom: 0.5pt solid #999; padding: 2pt 4pt; color: #000; }
+  #printView .cv-title { font: 700 16pt Georgia, serif; } #printView .cv-sub, #printView .cv-h { color: #000; }
+  #printView .cv-h { font: 700 9pt Arial, sans-serif; margin: 8pt 0 2pt; break-after: avoid; } #printView .muted { color: #444; }
+}
+
+/* ---------- PressBox's rewrite dialog (web/index.html) ---------- */
+dialog#rewrite { width: min(560px, 92vw); background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 0; }
+dialog#rewrite::backdrop { background: rgba(0,0,0,.65); }
+#rewriteBody { padding: 16px 20px 20px; display: grid; gap: 14px; }
+#rewriteBody textarea { width: 100%; min-height: 70px; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px; font: inherit; }
+#rewriteBody .redo { border-top: 1px solid var(--line); padding-top: 14px; }
+#rewriteBody .row { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.rewrite-this { margin-top: 10px; }

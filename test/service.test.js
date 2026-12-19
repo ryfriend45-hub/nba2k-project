@@ -121,3 +121,38 @@ test('service.usageReport: reads back each written edition\'s usage summary', as
   assert.equal(report.editions[0].number, 1);
   assert.ok(report.editions[0].calls > 0);
 });
+
+test('service.rewrite: rewrites the chosen sections, keeps the rest and a backup, and adds the cost on top; frontPages lists the shelf', async () => {
+  const fsx = await import('node:fs');
+  const pathx = await import('node:path');
+  const { exportsDir, dataDir } = await writeFourGameExport();
+  const { service, readyEvents } = makeService({ dataDir, exportsDir, team: 'AAA', models: { main: 'claude-sonnet-5' } });
+  setClientForTests(fakeGenerator());
+  await service.run();
+  const before = (await service.getState(1)).edition;
+  await assert.rejects(() => service.rewrite(1, { sections: [] }), /Pick at least one section/);
+  await assert.rejects(() => service.rewrite(9, { sections: ['column'] }), /no longer exists/);
+  const r = await service.rewrite(1, { sections: ['column'], note: 'More on the bench' });
+  assert.equal(r.started, 'sections');
+  for (let i = 0; i < 200 && readyEvents.length < 2; i++) await new Promise((res) => setTimeout(res, 10));
+  setClientForTests(null);
+
+  assert.match(readyEvents[1].title, /Edition 1 is rewritten/);
+  const after = (await service.getState(1)).edition;
+  assert.deepEqual(after.frontPage, before.frontPage);
+  assert.deepEqual(after.notebook, before.notebook);
+  assert.equal(after.rewrites.length, 1);
+  assert.deepEqual(after.rewrites[0].sections, ['column']);
+  assert.equal(after.rewrites[0].note, 'More on the bench');
+  assert.ok(fsx.existsSync(pathx.join(dataDir, 'editions', 'edition-001.rewrite-1.bak.json')));
+  const usage = (await service.usageReport()).editions[0];
+  assert.ok(Object.keys(usage.byDesk).some((k) => k === 'rewrite:column'));
+  assert.ok(Object.keys(usage.byDesk).some((k) => k === 'column'));
+  assert.equal((await service.getState()).editions.length, 1); // the backup isn't an edition
+
+  const shelf = await service.frontPages();
+  assert.equal(shelf.length, 1);
+  assert.equal(shelf[0].number, 1);
+  assert.equal(shelf[0].headline, before.frontPage.lead.headline);
+  assert.ok(Array.isArray(shelf[0].dateRange));
+});

@@ -11,6 +11,7 @@
   let SCHED = null;
   let TEAMS = null; // every team's card data (src/gen/teams.js via getState)
   let isDemo = true;
+  let HAS_KEY = false, LATEST = null; // an API key is set; the newest edition's number
   const $ = (sel) => document.querySelector(sel);
   const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -485,6 +486,7 @@
       <div class="rail">${headlinesHtml(h)}${storylinesCardHtml()}${standingsCardHtml(8)}</div>`));
     const leaders = leaderCardsHtml();
     if (leaders) { const row = el('div', 'grid row4', leaders); row.style.marginTop = '16px'; root.appendChild(row); }
+    if (canRewrite() && E.frontPage?.lead) root.appendChild(el('div', null, '<button class="btn quiet rewrite-this" data-rewrite="frontPage">Rewrite the front page…</button>'));
     root.onclick = (e) => {
       const go = e.target.closest?.('[data-go]');
       if (go) { jumpToTab(go.dataset.go); return; }
@@ -569,10 +571,16 @@
       <div class="conds">${conds.map(([l, v]) => `<div><span class="label">${l}</span><b>${esc(v)}</b></div>`).join('')}</div>
       ${ctabs(tabs)}
       ${story ? `<div data-cpane="story"><h1 class="hed">${esc(story.headline)}</h1>${story.dek ? `<p class="dek">${esc(story.dek)}</p>` : ''}<div class="byline">By ${esc(story.byline)}</div><div class="story">${story.body.map((p) => `<p>${esc(p)}</p>`).join('')}</div></div>` : ''}
-      <div data-cpane="team"${story ? ' hidden' : ''}><div class="grid row2"><div><div class="panel-hd">Quarter by quarter</div>${lineScoreHtml(g)}</div><div><div class="panel-hd">Team stats</div>${teamStatsHtml(g)}</div></div></div>
-      <div data-cpane="players" hidden><div class="panel-hd">${esc(g.away.name)}</div>${boxTableHtml(g, 'away')}<div class="panel-hd" style="margin-top:18px">${esc(g.home.name)}</div>${boxTableHtml(g, 'home')}</div>`;
+      <div data-cpane="team"${story ? ' hidden' : ''}><div class="grid row2"><div><div class="panel-hd">Quarter by quarter</div>${lineScoreHtml(g)}</div><div><div class="panel-hd">Team stats</div>${teamStatsHtml(g)}</div></div>${coverageHtml(g)}</div>
+      <div data-cpane="players" hidden><div class="row-actions" style="justify-content:flex-start;margin:0 0 10px"><button class="btn quiet" data-print-cv="${esc(g.id)}">Print</button><span class="note" style="margin:0">The whole box score, every column the export keeps.</span></div><div class="panel-hd">${esc(g.away.name)}</div>${boxTableHtml(g, 'away')}<div class="panel-hd" style="margin-top:18px">${esc(g.home.name)}</div>${boxTableHtml(g, 'home')}</div>`;
   }
 
+  // PressBox's "Coverage": where the game was written about (a Hornets game's edition).
+  function coverageHtml(g) {
+    const mine = g.away.abbr === TEAM || g.home.abbr === TEAM;
+    const pp = mine ? paperFor(g.date) : null;
+    return pp ? `<h2 class="panel-hd" style="margin-top:14px">Coverage</h2><div class="row-actions" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn quiet" data-open-edition="${esc(pp.number)}">Read the game story (edition ${esc(pp.number)} paper)</button></div>` : '';
+  }
   function openGame(id) {
     const g = gameById(id);
     if (!g) return;
@@ -588,6 +596,175 @@
     const gm = e.target.closest?.('[data-game]');
     if (gm) openGame(gm.dataset.game);
   });
+
+  // ---------- Past papers: the front page shelf, and a printable edition ----------
+  // PressBox's openPapers()/printEdition()/data-print-cv (web/index.html), the
+  // shelf from service.frontPages().
+  let PAPERS = null;
+  async function loadPapers() {
+    try {
+      PAPERS = window.boxscore?.frontPages ? await window.boxscore.frontPages()
+        : isDemo ? null : await fetch('/api/frontpages').then((r) => (r.ok ? r.json() : null));
+    } catch { PAPERS = null; }
+    if (!Array.isArray(PAPERS)) PAPERS = null;
+    return PAPERS;
+  }
+  // '2026-10-30' -> '2026-27' (an NBA season starts in the fall).
+  const seasonOf = (d) => { const [y, m] = String(d ?? '').split('-').map(Number); return !y ? '' : m >= 7 ? `${y}-${String((y + 1) % 100).padStart(2, '0')}` : `${y - 1}-${String(y % 100).padStart(2, '0')}`; };
+  const paperLabel = (x) => `Edition ${x.number}${Array.isArray(x.dateRange) ? ` · ${rangeText(x.dateRange)}` : ''}`;
+  // The edition that covered a game (by its dates), for "Read the game story".
+  const paperFor = (date) => (PAPERS ?? []).find((x) => Array.isArray(x.dateRange) && x.dateRange[0] <= date && date <= x.dateRange[1]) ?? null;
+  async function openPapers() {
+    openCard('Papers', '<p class="note">Loading the archive…</p>');
+    const list = isDemo ? [{ number: E.number ?? 1, dateRange: E.dateRange, kicker: E.frontPage?.lead?.kicker, headline: E.frontPage?.lead?.headline, dek: E.frontPage?.lead?.dek,
+      rank: f30Rank(TEAM), record: null, score: null }] : (await loadPapers()) ?? [];
+    const cur = E?.number;
+    const seasons = [...new Set(list.map((x) => seasonOf(x.dateRange?.[1])))];
+    const card = (x) => {
+      const sc = x.score ? `${x.score.us > x.score.them ? 'W' : 'L'} ${x.score.us}-${x.score.them}${x.score.overtimes ? ` ${x.score.overtimes > 1 ? `${x.score.overtimes}OT` : 'OT'}` : ''} ${esc(x.score.opponent)}` : '';
+      return `<button class="paper ${x.number === cur ? 'on' : ''}" type="button" data-paper="${esc(x.number)}"><span class="pp-mast">The Box Score</span><span class="pp-date">${esc(paperLabel(x))}${x.rank ? ` · No. ${x.rank}` : ''}${x.record ? ` · ${x.record.w}-${x.record.l}` : ''}</span>
+        <span class="pp-hed">${esc(x.headline ?? 'No front page written')}</span>${x.dek ? `<span class="pp-dek">${esc(x.dek)}</span>` : ''}
+        <span class="pp-foot">${sc ? `<b>${sc}</b>` : ''}${x.seed ? `<span>${esc(ordinal(x.seed))} in the ${esc(x.conference ?? '')}</span>` : ''}</span></button>`;
+    };
+    byId('cardBody').innerHTML = `<div class="papers-top"><div><h1 class="hed" style="margin:0">Past papers</h1><p class="note" style="margin:4px 0 0">Every front page, newest first. Open one to read that edition.</p></div>
+        ${E && !isDemo ? '<button class="btn" type="button" data-print-edition>Print this edition</button>' : ''}</div>
+      ${seasons.map((y) => `<h2 class="wa-title" style="margin-top:18px">${esc(y)}</h2><div class="paper-shelf">${list.filter((x) => seasonOf(x.dateRange?.[1]) === y).map(card).join('')}</div>`).join('') || '<p class="note">No editions yet.</p>'}`;
+  }
+  // Open an edition and land on its front page.
+  async function openEdition(n) {
+    byId('card')?.close();
+    await boot(Number(n));
+    jumpToTab('Home');
+  }
+  document.addEventListener?.('click', (e) => {
+    if (e.target.closest?.('#papersBtn')) { openPapers(); return; }
+    const p = e.target.closest?.('[data-paper]') ?? e.target.closest?.('[data-open-edition]');
+    if (p) { openEdition(p.dataset.paper ?? p.dataset.openEdition); return; }
+    if (e.target.closest?.('[data-print-edition]')) { byId('card')?.close(); printEdition(E); return; }
+    const cv = e.target.closest?.('[data-print-cv]');
+    if (cv) { const g = gameById(cv.dataset.printCv); if (g) printView(`${printBoxHtml(g)}<div class="pr-foot">Printed from The Box Score · the box score as the 2K export keeps it.</div>`); }
+  });
+
+  // PressBox's print path: a #printView the print stylesheet shows alone.
+  function printView(html) {
+    let view = byId('printView');
+    if (!view) { view = document.createElement('div'); view.id = 'printView'; document.body.appendChild(view); }
+    view.innerHTML = html;
+    document.documentElement.classList.add('printing');
+    const done = () => { document.documentElement.classList.remove('printing'); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    setTimeout(() => window.print(), 50);
+  }
+  // A game's whole box score (PressBox's coachViewHtml, printed).
+  function printBoxHtml(g) {
+    return `<div class="cv"><div class="cv-head"><div class="cv-title">${esc(g.away.name)} ${g.away.pts}, ${esc(g.home.name)} ${g.home.pts}${otLabel(g) ? ` (${otLabel(g)})` : ''}</div>
+      <div class="cv-sub">${esc([g.date, g.tipoff, `at ${g.home.name}`].filter(Boolean).join(' · '))}</div>
+      <div class="cv-sub">${esc([g.attendance ? `Attendance ${g.attendance.toLocaleString('en-US')}` : null, g.nationalTv ? 'National TV' : null, g.nbaCup ? `NBA Cup · ${g.nbaCup}` : null].filter(Boolean).join(' · '))}</div></div>
+      <h4 class="cv-h">Quarter by quarter</h4>${lineScoreHtml(g)}<h4 class="cv-h">Team statistics</h4>${teamStatsHtml(g)}
+      ${['away', 'home'].map((sd) => `<h4 class="cv-h">${esc(g[sd].name)}: individual statistics</h4>${boxTableHtml(g, sd)}`).join('')}</div>`;
+  }
+  // A clean, printable copy of the edition (the system print dialog can save it as a PDF).
+  function printEdition(ed) {
+    if (!ed) return;
+    const P = (arr) => (arr ?? []).map((t) => `<p>${esc(t)}</p>`).join('');
+    const sec = (kicker, title, body, by) => (body ? `<section class="pr-sec"><div class="pr-kick">${esc(kicker)}</div>${title ? `<h2>${esc(title)}</h2>` : ''}${by ? `<div class="pr-by">By ${esc(by)}</div>` : ''}<div class="pr-body${body.includes('class="pr-q"') || body.includes('class="pr-line"') ? ' one' : ''}">${body}</div></section>` : '');
+    const said = (lines) => (lines ?? []).map((l) => `<p class="pr-line"><b>${esc(l.speaker)}:</b> ${esc(l.text)}</p>`).join('');
+    const lead = ed.frontPage?.lead, rt = ed.frontPage?.routine, nb = ed.notebook, col = ed.column, f30 = ed.fairbanks30, sh = ed.shows ?? {}, td = sh.tenDay;
+    const row = Object.values(ed.standings ?? {}).flat().find((t) => t.abbr === TEAM);
+    const rank = (f30?.teams ?? []).find((t) => t.abbr === TEAM)?.rank;
+    const talk = (s) => (s ? sec(s.subtitle ? `${s.title} · ${s.subtitle}` : s.title, null, said(s.lines)) : '');
+    const html = `<div class="pr-mast"><div class="pr-name">The Box Score</div><div class="pr-line">${esc(teamFullName(TEAM))} edition · Edition ${esc(ed.number ?? '')}${Array.isArray(ed.dateRange) ? ` · ${esc(rangeText(ed.dateRange))}` : ''}${row ? ` · ${row.w}-${row.l}` : ''}${rank ? ` · Fairbanks 30 No. ${rank}` : ''}</div></div>
+      ${lead ? `<section class="pr-lead">${lead.kicker ? `<div class="pr-kick">${esc(lead.kicker)}</div>` : ''}<h1>${esc(lead.headline)}</h1>${lead.dek ? `<p class="pr-dek">${esc(lead.dek)}</p>` : ''}<div class="pr-by">By ${esc(lead.byline ?? '')}</div><div class="pr-body">${P(lead.body)}</div></section>` : ''}
+      ${rt ? sec(rt.kicker ?? 'Also', rt.headline, (rt.dek ? `<p><i>${esc(rt.dek)}</i></p>` : '') + P(rt.body), rt.byline) : ''}
+      ${nb?.body?.length ? sec('The Notebook', null, P(nb.body), nb.byline) : ''}
+      ${col?.body?.length ? sec('The Column', col.headline, P(col.body), col.byline) : ''}
+      ${f30?.teams?.length ? sec('The Fairbanks 30', null, (f30.note ? `<p><i>${esc(f30.note)}</i></p>` : '') + f30.teams.map((t) => `<p><b>${t.rank}. ${esc(t.team)}</b> (${esc(t.record ?? '')})${t.lastRank && t.lastRank !== t.rank ? ` <i>was ${t.lastRank}</i>` : ''} ${esc(t.blurb ?? '')}</p>`).join(''), f30.byline) : ''}
+      ${talk(sh.rebuttal)}${talk(sh.nightShift)}
+      ${td ? sec('The Ten-Day', td.title, said(td.open)
+        + (td.guests ?? []).map((g) => `<h3>${esc(g.name)}${g.nickname ? ` (${esc(g.nickname)})` : ''}${g.team ? `, ${esc(g.team)}` : ''}</h3>${said(g.lines)}`).join('')
+        + (td.programSegment?.lines?.length ? `<h3>${esc(td.programSegment.name ?? 'The segment')}</h3>${said(td.programSegment.lines)}` : '')
+        + (td.clips?.length ? `<h3>The clips</h3>${td.clips.map((c) => `<p><b>${esc(c.title)}.</b> ${esc(c.desc)}${c.views ? ` <i>${esc(c.views)} views</i>` : ''}</p>`).join('')}` : '')
+        + (td.locks?.note ? `<h3>The locks</h3><p>${esc(td.locks.note)}</p>` : '')
+        + (td.calls ?? []).map((c) => `<h3>Caller: ${esc(c.caller)}</h3>${said(c.lines)}${c.outcome ? `<p><i>${esc(c.outcome)}</i></p>` : ''}`).join('')
+        + (td.signoff?.text ? `<p class="pr-line"><b>${esc(td.signoff.speaker ?? td.host ?? '')}:</b> ${esc(td.signoff.text)}</p>` : '')) : ''}
+      <div class="pr-foot">Printed from The Box Score. Everything in this paper comes from your 2K exports.</div>`;
+    printView(html);
+  }
+
+  // ---------- Rewrites: PressBox's openRewrite() and rewrite dialog ----------
+  // Pick sections of the edition on screen to write again (with a note for the
+  // writers), or redo the whole edition from the exports. service.rewrite().
+  const REWRITE_SECTIONS = [['frontPage', 'Front page'], ['notebook', 'The Notebook'], ['column', 'The Column'], ['fairbanks30', 'The Fairbanks 30'],
+    ['rebuttal', 'The Rebuttal'], ['nightShift', 'The Night Shift'], ['tenDay', 'The Ten-Day'], ['ladders', 'The MVP and Rookie ladders']];
+  // The usage labels each section's cost was recorded under (src/pipeline.js).
+  const REWRITE_LABELS = { frontPage: ['gameStoryMarquee', 'gameStoryRoutine'], tenDay: ['tenDay', 'tenDayRyan'], ladders: ['mvpLadder', 'rookieLadder'] };
+  const hasSection = (k) => (k === 'frontPage' ? !!E.frontPage?.lead : k === 'ladders' ? !!E.awards : ['rebuttal', 'nightShift', 'tenDay'].includes(k) ? !!E.shows?.[k] : !!E[k]);
+  const canRewrite = () => !isDemo && HAS_KEY && !!E?.number;
+  async function openRewrite(pre = null) {
+    if (!E || isDemo) return;
+    const dlg = byId('rewrite');
+    const picks = pre ? String(pre).split(',') : null;
+    const latest = E.number === LATEST;
+    const spent = (E.rewrites ?? []).reduce((a, r) => a + (r.cost ?? 0), 0);
+    byId('rewriteBody').innerHTML = `
+      <div><b>Rewrite sections</b> <span class="muted">(everything you leave unticked stays as it is)</span>
+        <div class="row">${REWRITE_SECTIONS.filter(([k]) => k !== 'ladders' || E.awards || E.number >= 3).map(([k, label]) => `<label class="check"><input type="checkbox" data-rw="${k}" ${(picks ? picks.includes(k) : hasSection(k)) ? 'checked' : ''}> ${label}</label>`).join('')}</div></div>
+      <label>Direction for the writers (optional)<textarea id="rwNote" maxlength="600" placeholder="e.g. Lead with the bench. Less about the MVP race. Make The Rebuttal angrier about the fourth quarter."></textarea></label>
+      <div><button class="btn" id="rwGo">Rewrite</button> <span class="muted" style="font-size:13px" id="rwCost">${spent ? `Rewrites so far on this edition: ${money(spent)}.` : ''}</span></div>
+      <div class="redo"><b>Redo the whole edition</b><p class="note">Reads the exports again and writes every section of edition ${esc(E.number)} again from the archive. The paper as it is now is kept as a backup file beside it. ${latest ? '' : 'This is an older edition: its games stay the same, only the writing changes.'}</p>
+        <button class="btn quiet" id="rwRedo">Redo the edition</button></div>`;
+    if (!dlg.open) dlg.showModal?.();
+    // What the ticked sections cost the first time (Settings > Budget's numbers).
+    const cost = byId('rwCost');
+    let byDesk = null;
+    try { const r = window.boxscore ? await window.boxscore.usageReport() : await fetch('/api/usage').then((x) => x.json()); byDesk = (r.editions ?? []).find((x) => x.number === E.number)?.byDesk ?? null; } catch { byDesk = null; }
+    const estimate = () => {
+      if (!byDesk || !cost) return;
+      const ks = [...document.querySelectorAll('[data-rw]')].filter((x) => x.checked).map((x) => x.dataset.rw);
+      const labels = ks.flatMap((k) => REWRITE_LABELS[k] ?? [k]);
+      const sum = Object.entries(byDesk).filter(([d]) => labels.includes(d.replace(/^rewrite:/, '').replace(/^factGate:/, ''))).reduce((a, [, d]) => a + (d.cost ?? 0), 0);
+      cost.textContent = [ks.length && sum ? `These sections cost about ${money(sum)} the first time.` : '', spent ? `Rewrites so far on this edition: ${money(spent)}.` : ''].filter(Boolean).join(' ');
+    };
+    estimate();
+    byId('rewriteBody').onchange = estimate;
+    byId('rwGo').onclick = async () => {
+      const sections = [...document.querySelectorAll('[data-rw]')].filter((x) => x.checked).map((x) => x.dataset.rw);
+      if (!sections.length) return toast('Pick at least one section.');
+      try { await rewriteApi(E.number, { sections, note: byId('rwNote').value }); dlg.close(); toast('Rewriting…'); }
+      catch (err) { toast(errText(err)); }
+    };
+    byId('rwRedo').onclick = async () => {
+      if (!confirm(`Redo all of edition ${E.number}? Every section is written again; the current paper is kept as a backup file.`)) return;
+      try { await rewriteApi(E.number, { redo: true }); dlg.close(); toast('Redoing the edition…'); }
+      catch (err) { toast(errText(err)); }
+    };
+  }
+  async function rewriteApi(number, opts) {
+    if (window.boxscore?.rewrite) return window.boxscore.rewrite(number, opts);
+    const r = await fetch('/api/rewrite', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ number, ...opts }) });
+    const b = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(b.error ?? `HTTP ${r.status}`);
+    return b;
+  }
+  document.addEventListener?.('click', (e) => {
+    if (e.target.closest?.('#rewriteBtn')) { openRewrite(); return; }
+    if (e.target.closest?.('#rewriteClose')) { byId('rewrite')?.close(); return; }
+    const b = e.target.closest?.('[data-rewrite]');
+    if (b) openRewrite(b.dataset.rewrite);
+  });
+  // PressBox's api.onStatus: what the service is doing, as a toast while it
+  // works; when it finishes, the paper on screen is read again.
+  let wasRunning = false, statusOn = false;
+  function watchStatus() {
+    if (statusOn) return;
+    const on = (s) => {
+      if (s.running) toast(s.message);
+      if (wasRunning && !s.running) { toast(s.lastError ? `Couldn't finish: ${s.lastError}` : s.message || 'Done.'); if (!s.lastError) boot(E?.number); }
+      wasRunning = s.running;
+    };
+    if (window.boxscore?.onStatus) { window.boxscore.onStatus(on); statusOn = true; }
+    else if (!isDemo && typeof EventSource === 'function') { const es = new EventSource('/api/events'); es.onmessage = (m) => { try { on(JSON.parse(m.data)); } catch { /* ignore */ } }; statusOn = true; }
+  }
 
   function renderScores() {
     const root = el('div');
@@ -677,7 +854,7 @@
   function renderRankings() {
     const pr = E.fairbanks30;
     const sec = el('section', 'panel pr');
-    if (!pr?.teams) { sec.innerHTML = `<h2>The Fairbanks 30</h2><p class="note">${E.errors?.fairbanks30 ? `This edition's rankings didn't come through: ${esc(E.errors.fairbanks30)}` : 'The power rankings are turned off in Settings > Budget.'}</p><button class="btn quiet" data-open-settings>Settings</button>`; return sec; }
+    if (!pr?.teams) { sec.innerHTML = `<h2>The Fairbanks 30</h2><p class="note">${E.errors?.fairbanks30 ? `This edition's rankings didn't come through: ${esc(E.errors.fairbanks30)}` : 'The power rankings are turned off in Settings > Budget.'}</p><button class="btn quiet" data-open-settings>Settings</button>${canRewrite() ? ' <button class="btn quiet" data-rewrite="fairbanks30">Write this edition\'s Fairbanks 30</button>' : ''}`; return sec; }
     if (!pr?.teams?.length) { sec.innerHTML = '<h2>The Fairbanks 30</h2><p class="note">The power rankings run with every edition.</p>'; return sec; }
     const place = new Map();
     for (const [conf, rows] of Object.entries(E.standings ?? {})) rows.forEach((r, i) => place.set(r.abbr, { conf, n: i + 1, rec: `${r.w}-${r.l}` }));
@@ -970,7 +1147,7 @@
   const tline = (l, i) => `<div class="tline"${i != null ? ` data-line="${i}"` : ''}><b style="color:${speakerColor(l.speaker)}">${esc(l.speaker)}</b><p>${esc(l.text)}</p></div>`;
   function talkShowHtml(key) {
     const sh = E.shows?.[key], { name } = SHOWS[key];
-    if (!sh) return `<div class="onair"><div class="onair-hd"><div><span class="live">On air</span><h2>${name}</h2></div></div><div class="seg"><p class="note">${E.errors?.[key] ? `This edition's episode didn't come through: ${esc(E.errors[key])}` : 'This show is turned off in Settings > Budget, or this edition was written before it.'}</p><button class="btn quiet small" data-open-settings>Settings</button></div></div>`;
+    if (!sh) return `<div class="onair"><div class="onair-hd"><div><span class="live">On air</span><h2>${name}</h2></div></div><div class="seg"><p class="note">${E.errors?.[key] ? `This edition's episode didn't come through: ${esc(E.errors[key])}` : 'This show is turned off in Settings > Budget, or this edition was written before it.'}</p><button class="btn quiet small" data-open-settings>Settings</button>${canRewrite() ? ` <button class="btn quiet small" data-rewrite="${key}">Write this edition's episode</button>` : ''}</div></div>`;
     const { segs } = showSegments(key), audio = canSpeak();
     return `<div class="onair" data-ep="${key}"><div class="onair-hd"><div><span class="live">On air</span><span class="show-name">${name}</span><h2>${esc(sh.subtitle ?? sh.title)}</h2>
         <div class="muted" style="font-size:13px;margin-top:4px">${esc(sh.cast ?? '')}</div></div>
@@ -1029,7 +1206,7 @@
   }
   function tenDayHtml() {
     const sh = E.shows?.tenDay;
-    if (!sh) return `<div class="stream"><div class="stream-hd"><div><span class="live">Live</span><h2>The Ten-Day</h2></div></div><p class="note" style="padding:16px 22px">${E.errors?.tenDay ? `This edition's show didn't come through: ${esc(E.errors.tenDay)}` : 'The Ten-Day is turned off in Settings > Budget, or this edition was written before it.'}</p><p style="padding:0 22px 16px"><button class="btn quiet small" data-open-settings>Settings</button></p></div>`;
+    if (!sh) return `<div class="stream"><div class="stream-hd"><div><span class="live">Live</span><h2>The Ten-Day</h2></div></div><p class="note" style="padding:16px 22px">${E.errors?.tenDay ? `This edition's show didn't come through: ${esc(E.errors.tenDay)}` : 'The Ten-Day is turned off in Settings > Budget, or this edition was written before it.'}</p><p style="padding:0 22px 16px"><button class="btn quiet small" data-open-settings>Settings</button>${canRewrite() ? ' <button class="btn quiet small" data-rewrite="tenDay">Write this edition\'s Ten-Day</button>' : ''}</p></div>`;
     const host = sh.host ?? 'Jace Rudd';
     const colorOf = (team) => { const a = abbrOf(team); return a ? readableColor(a) : 'var(--accent)'; };
     const lower = (g, big = false) => `<div class="l3${big ? ' big' : ''}" style="--tc:${esc(colorOf(g.team))}">${abbrOf(g.team) ? teamChip(abbrOf(g.team)) : ''}<div><b>${esc(g.name)}</b><span>${g.nickname ? `“${esc(g.nickname)}” · ` : ''}${esc(g.team ?? '')}</span></div></div>`;
@@ -1831,6 +2008,7 @@
     E = state?.edition ? { ...state.edition, number: state.current ?? state.edition.number, dateRange: state.dateRange ?? state.edition.dateRange } : window.EDITION;
     SCHED = state?.edition ? (state.schedule ?? null) : (window.EDITION.schedule ?? null);
     TEAMS = state?.edition ? (state.teams ?? null) : null;
+    HAS_KEY = !!state?.hasApiKey; LATEST = state?.editions?.at(-1) ?? null;
 
     renderTicker();
     renderWriterRail();
@@ -1838,6 +2016,9 @@
     initSettings();
     renderTabs();
     renderPicker(state);
+    const rwBtn = byId('rewriteBtn');
+    if (rwBtn) rwBtn.hidden = !canRewrite();
+    if (!isDemo) { watchStatus(); await loadPapers(); }
 
     const settings = hasElectron() ? await window.boxscore.getSettings()
       : reachable ? await fetch('/api/settings').then((r) => r.json()).catch(() => null) : null;

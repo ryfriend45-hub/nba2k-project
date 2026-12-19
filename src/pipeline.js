@@ -283,7 +283,15 @@ export function rivalRookieStoryline(r) {
 // bio fields the box scores don't carry: position, height, overall.
 // previous: the last edition (its ladders give this one's rank movement).
 // lore: the paper's lore (src/lore.js readLore), handed to every desk.
-export async function publishEdition({ archive, season, games, asOf, config, number = null, ryanAnswers = [], players = [], previous = null, lore = null }) {
+// Rewrites (PressBox's publishEdition `only`/`note`): `only` lists the
+// sections to write again (REWRITE_SECTIONS keys); every other section is
+// kept from `existing` as it was. `note` is the owner's direction for the
+// rewrite, added to each rewritten desk's task. The archive arithmetic
+// (standings, scores, cards) is always recomputed: it costs nothing.
+export const REWRITE_SECTIONS = ['frontPage', 'notebook', 'column', 'fairbanks30', 'rebuttal', 'nightShift', 'tenDay', 'ladders'];
+export async function publishEdition({ archive, season, games, asOf, config, number = null, ryanAnswers = [], players = [], previous = null, lore = null, only = null, note = '', existing = null }) {
+  const keep = (sec) => !!(only && existing && !only.includes(sec));
+  const noteText = only && note?.trim() ? `\n\nTHE OWNER ASKED FOR A REWRITE OF THIS SECTION. His direction: "${note.trim().slice(0, 600)}". Follow it within the rules above (facts still come only from FACTS).` : '';
   const idx = buildIndex(archive, { season, asOf });
   const usage = [];
   // PressBox's runContext: Settings > Budget's copy desk and deeper thinking.
@@ -329,7 +337,7 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   const shared = [loreBlock, recordsBlock].filter(Boolean);
   async function run(label, { facts: own, task, schema, maxTokens, gameDate = null }) {
     const facts = shared.length ? [...own, ...shared] : own;
-    const draft = await generate({ facts, task, schema, model, maxTokens, label, ctx });
+    const draft = await generate({ facts, task: task + noteText, schema, model, maxTokens, label, ctx });
     const { section, report } = await gateSection(label, draft, { idx, facts, model: copyModel, ctx, gameDate });
     reports[label] = report;
     return section;
@@ -338,11 +346,14 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   // never is. Like PressBox, each of these fails on its own: a flaky call
   // costs that section, not the rest of the paper (edition.errors says why).
   async function optional(desk, label, opts) {
-    if (!deskOn(config, desk)) return null;
+    // Asked for by name in a rewrite, it's written even if Settings has it off.
+    if (!deskOn(config, desk) && !only?.includes(desk)) return null;
     try { return await run(label, opts); } catch (err) { errors[label] = err.message; return null; }
   }
 
   const edition = { frontPage: {}, shows: {} };
+  if (keep('frontPage')) edition.frontPage = existing.frontPage ?? {};
+  else {
   if (marqueeRow) {
     edition.frontPage.lead = await run('gameStoryMarquee', { facts: [marqueeFacts], task: DESKS.gameStory.task('marquee'), schema: DESKS.gameStory.schema(), maxTokens: DESKS.gameStory.maxTokens, gameDate: marqueeRow.date });
     // As of the game itself, not the edition's last day: the records and streaks that night.
@@ -353,8 +364,9 @@ export async function publishEdition({ archive, season, games, asOf, config, num
     const routineFacts = routineRows.map((g) => gameFacts(g, linesFor(g.game_id), { depth: 3, seasonGames: seasonSoFar })).join('\n\n');
     edition.frontPage.routine = await run('gameStoryRoutine', { facts: [routineFacts], task: DESKS.gameStory.task('routine'), schema: DESKS.gameStory.schema(), maxTokens: DESKS.gameStory.maxTokens });
   }
-  edition.notebook = await optional('notebook', 'notebook', { facts: [stretchFacts, upcomingFacts], task: DESKS.notebook.task, schema: DESKS.notebook.schema(), maxTokens: DESKS.notebook.maxTokens });
-  edition.column = await optional('column', 'column', { facts: [stretchFacts, upcomingFacts], task: DESKS.column.task, schema: DESKS.column.schema(), maxTokens: DESKS.column.maxTokens });
+  }
+  edition.notebook = keep('notebook') ? existing.notebook ?? null : await optional('notebook', 'notebook', { facts: [stretchFacts, upcomingFacts], task: DESKS.notebook.task, schema: DESKS.notebook.schema(), maxTokens: DESKS.notebook.maxTokens });
+  edition.column = keep('column') ? existing.column ?? null : await optional('column', 'column', { facts: [stretchFacts, upcomingFacts], task: DESKS.column.task, schema: DESKS.column.schema(), maxTokens: DESKS.column.maxTokens });
   // The desk's task asks for each team's last-edition rank from LAST EDITION'S
   // RANKS; this is that block. The board's movement arrows (PressBox's
   // powerRankingsHtml move()) then come from the same data, never the model.
@@ -362,23 +374,25 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   const lastRanks = prevBoard
     ? `LAST EDITION'S RANKS (The Fairbanks 30)\n${prevBoard.map((t) => `${t.rank}. ${t.abbr} ${t.team}`).join('\n')}`
     : "LAST EDITION'S RANKS\nNone: this is the first Fairbanks 30, so every team's lastRank is its own rank.";
-  edition.fairbanks30 = await optional('fairbanks30', 'fairbanks30', { facts: [leagueFacts, lastRanks], task: DESKS.fairbanks30.task, schema: DESKS.fairbanks30.schema(), maxTokens: DESKS.fairbanks30.maxTokens });
-  if (edition.fairbanks30?.teams) {
+  edition.fairbanks30 = keep('fairbanks30') ? existing.fairbanks30 ?? null : await optional('fairbanks30', 'fairbanks30', { facts: [leagueFacts, lastRanks], task: DESKS.fairbanks30.task, schema: DESKS.fairbanks30.schema(), maxTokens: DESKS.fairbanks30.maxTokens });
+  if (edition.fairbanks30?.teams && !keep('fairbanks30')) {
     edition.fairbanks30.previous = !!prevBoard;
     for (const t of edition.fairbanks30.teams) {
       t.prev = prevBoard ? (prevBoard.find((x) => x.abbr === t.abbr)?.rank ?? null) : null;
       t.lastRank = t.prev ?? t.rank; // the archive's own, over whatever the model wrote
     }
   }
-  edition.shows.rebuttal = await optional('rebuttal', 'rebuttal', { facts: [stretchFacts, leagueFacts], task: DESKS.rebuttal.task, schema: DESKS.rebuttal.schema(), maxTokens: DESKS.rebuttal.maxTokens });
-  edition.shows.nightShift = await optional('nightShift', 'nightShift', { facts: [stretchFacts, leagueFacts], task: DESKS.nightShift.task, schema: DESKS.nightShift.schema(), maxTokens: DESKS.nightShift.maxTokens });
-  edition.shows.tenDay = await optional('tenDay', 'tenDay', { facts: [leagueFacts, stretchFacts, upcomingFacts], task: DESKS.tenDay.task, schema: DESKS.tenDay.schema(), maxTokens: DESKS.tenDay.maxTokens });
-  if (ryanAnswers.length) {
+  edition.shows.rebuttal = keep('rebuttal') ? existing.shows?.rebuttal ?? null : await optional('rebuttal', 'rebuttal', { facts: [stretchFacts, leagueFacts], task: DESKS.rebuttal.task, schema: DESKS.rebuttal.schema(), maxTokens: DESKS.rebuttal.maxTokens });
+  edition.shows.nightShift = keep('nightShift') ? existing.shows?.nightShift ?? null : await optional('nightShift', 'nightShift', { facts: [stretchFacts, leagueFacts], task: DESKS.nightShift.task, schema: DESKS.nightShift.schema(), maxTokens: DESKS.nightShift.maxTokens });
+  edition.shows.tenDay = keep('tenDay') ? existing.shows?.tenDay ?? null : await optional('tenDay', 'tenDay', { facts: [leagueFacts, stretchFacts, upcomingFacts], task: DESKS.tenDay.task, schema: DESKS.tenDay.schema(), maxTokens: DESKS.tenDay.maxTokens });
+  if (keep('tenDay')) { if (existing.shows?.ryanSegment) edition.shows.ryanSegment = existing.shows.ryanSegment; }
+  else if (ryanAnswers.length) {
     const interviewFacts = `RYAN'S INTERVIEW ANSWERS (his own words - never invented, shortening allowed)\n${ryanAnswers.map((a, i) => `${i + 1}. ${a}`).join('\n')}`;
     edition.shows.ryanSegment = await optional('tenDay', 'tenDayRyan', { facts: [marqueeFacts, interviewFacts], task: DESKS.tenDayRyan.task, schema: DESKS.tenDayRyan.schema(), maxTokens: DESKS.tenDayRyan.maxTokens });
   }
 
-  if (Number(number) >= LADDER_START_EDITION) {
+  if (keep('ladders')) { if (existing.awards) edition.awards = existing.awards; }
+  else if (Number(number) >= LADDER_START_EDITION) {
     edition.awards = {};
     edition.awards.mvpLadder = await optional('ladders', 'mvpLadder', { facts: [stretchFacts, leagueFacts], task: DESKS.ladder.task('mvp'), schema: DESKS.ladder.schema(), maxTokens: DESKS.ladder.maxTokens });
     const rookies = rookiesLine(archive, season, asOf);
@@ -419,7 +433,7 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   // the move since the last edition's ladder (lastRank null: new to the board).
   for (const key of ['mvpLadder', 'rookieLadder']) {
     const board = edition.awards?.[key];
-    if (!board?.entries) continue;
+    if (!board?.entries || keep('ladders')) continue;
     const before = previous?.awards?.[key]?.entries ?? [];
     for (const e of board.entries) {
       e.position = positions.get(e.name) ?? null;
@@ -445,6 +459,9 @@ export async function publishEdition({ archive, season, games, asOf, config, num
     ],
   });
 
+  // A kept section keeps the error it had (why it's missing).
+  const SECTION_OF = { gameStoryMarquee: 'frontPage', gameStoryRoutine: 'frontPage', tenDayRyan: 'tenDay', mvpLadder: 'ladders', rookieLadder: 'ladders' };
+  for (const [label, msg] of Object.entries(existing?.errors ?? {})) if (keep(SECTION_OF[label] ?? label) && !errors[label]) errors[label] = msg;
   if (Object.keys(errors).length) edition.errors = errors;
   return { edition, usage, reports };
 }

@@ -11,7 +11,7 @@ import path from 'node:path';
 import { openArchive } from '../archive.js';
 import { syncLeague, latestSnapshot } from '../sync.js';
 import { readLore, writeLore } from '../lore.js';
-import { prepareEdition, publishEdition } from '../pipeline.js';
+import { prepareEdition, publishEdition, REWRITE_SECTIONS } from '../pipeline.js';
 import { hasApiKey, summarizeUsage } from '../gen/claude.js';
 import { leagueTeams, teamMentions } from '../gen/teams.js';
 
@@ -96,6 +96,53 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     });
   }
 
+  // PressBox's rewrite(): write chosen sections of an edition again (with the
+  // owner's note), keeping the rest; or redo the whole edition from the
+  // archive. The paper before the rewrite is kept beside it as a backup, and
+  // the rewrite's cost goes on top of what the edition already cost.
+  async function rewrite(number, { sections = null, note = '', redo = false } = {}) {
+    if (demo) throw new Error('Rewrites work on your own editions. Choose your export folder in Settings.');
+    if (!hasApiKey()) throw new Error('Add your Anthropic API key in Settings to rewrite.');
+    const n = Number(number);
+    const x = readEdition(n);
+    if (!x?.edition) throw new Error('That edition no longer exists.');
+    const only = redo ? REWRITE_SECTIONS : (sections ?? []).filter((k) => REWRITE_SECTIONS.includes(k));
+    if (!only.length) throw new Error('Pick at least one section.');
+    const cfg = getConfig();
+    job(async () => {
+      emit(redo ? `Redoing edition ${n}…` : `Rewriting edition ${n}…`);
+      if (redo) await sync({ force: false }).catch(() => null);
+      const a = await openArchive(dataDir());
+      try {
+        const season = a.one('SELECT season FROM syncs ORDER BY id DESC LIMIT 1')?.season;
+        const team = cfg.team ?? 'CHA';
+        const [from, through] = x.dateRange ?? x.edition.dateRange ?? [];
+        const games = a.seasonGames(season).filter((g) => (g.away.abbr === team || g.home.abbr === team) && g.date >= from && g.date <= through);
+        if (!games.length) throw new Error(`The archive has none of edition ${n}'s games.`);
+        const players = (await latestSnapshot(dataDir()).catch(() => null))?.players ?? [];
+        const lore = await readLore(dataDir()).catch(() => null);
+        const { edition, usage } = await publishEdition({ archive: a, season, games, asOf: through, config: cfg, number: n, players, lore,
+          previous: readEdition(n - 1)?.edition ?? null, only, note: redo ? '' : note, existing: x.edition });
+        edition.number = n;
+        edition.dateRange = x.dateRange ?? x.edition.dateRange;
+        const extra = summarizeUsage(usage.map((u) => ({ ...u, label: `rewrite:${u.label}` })), cfg.pricing);
+        edition.rewrites = [...(x.edition.rewrites ?? []), { at: new Date().toISOString(), sections: redo ? ['all'] : only, note: redo ? null : note?.trim() || null, redo: !!redo, cost: extra.cost }];
+        const prev = x.usage ?? { calls: 0, cost: 0, uncached: 0, saved: 0, byDesk: {} };
+        const merged = { calls: (prev.calls ?? 0) + extra.calls, cost: (prev.cost ?? 0) + extra.cost, uncached: (prev.uncached ?? 0) + extra.uncached,
+          saved: (prev.saved ?? 0) + extra.saved, byDesk: { ...(prev.byDesk ?? {}) } };
+        for (const [k, d] of Object.entries(extra.byDesk)) {
+          const o = merged.byDesk[k];
+          merged.byDesk[k] = o ? Object.fromEntries(Object.keys(d).map((f) => [f, (o[f] ?? 0) + d[f]])) : d;
+        }
+        fs.writeFileSync(editionFile(n).replace(/\.json$/, `.rewrite-${edition.rewrites.length}.bak.json`), JSON.stringify(x, null, 2));
+        writeEdition({ number: n, dateRange: edition.dateRange, edition, usage: merged });
+        onReady({ title: `Edition ${n} is rewritten`, body: redo ? 'The whole edition, written again.' : `Rewrote ${only.join(', ')}.`, editionNumber: n });
+        emit(`Edition ${n} rewritten.`);
+      } finally { a.close(); }
+    }).catch(() => {});
+    return { started: redo ? 'redo' : 'sections' };
+  }
+
   // Sync only if the exports changed since the last sync; write a new edition if one's ready.
   async function syncIfChanged() {
     const cfg = getConfig();
@@ -170,6 +217,32 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     return teamMentions(editions, a, { name, nick: name ? name.split(' ').at(-1) === 'Blazers' ? 'Trail Blazers' : name.split(' ').at(-1) : null });
   }
 
+  // PressBox's frontPages()/pageSummary(): the archive of front pages, one
+  // card per edition, newest first.
+  async function frontPages() {
+    const team = getConfig().team ?? 'CHA';
+    if (demo) return [{ number: demo.edition.number ?? 1, ...pageSummary(demo.edition, demo.edition.dateRange, team) }];
+    const out = [];
+    for (const n of listEditionNumbers().slice().reverse()) {
+      const x = readEdition(n);
+      if (x?.edition) out.push({ number: n, ...pageSummary(x.edition, x.dateRange, team) });
+    }
+    return out;
+  }
+  function pageSummary(e, dateRange, team) {
+    const lead = e.frontPage?.lead, m = e.frontPage?.matchup;
+    const row = Object.entries(e.standings ?? {}).flatMap(([conf, list]) => list.map((t, i) => ({ ...t, conference: conf, seed: i + 1 }))).find((t) => t.abbr === team);
+    const us = m ? (m.home.abbr === team ? m.home : m.away.abbr === team ? m.away : null) : null;
+    const them = us ? (us === m.home ? m.away : m.home) : null;
+    return {
+      dateRange: dateRange ?? e.dateRange ?? null, kicker: lead?.kicker ?? null,
+      headline: lead?.headline ?? null, dek: lead?.dek ?? null, byline: lead?.byline ?? null,
+      record: row ? { w: row.w, l: row.l } : null, seed: row?.seed ?? null, conference: row?.conference ?? null,
+      rank: (e.fairbanks30?.teams ?? []).find((t) => t.abbr === team)?.rank ?? null,
+      score: us ? { opponent: them.abbr, us: us.pts, them: them.pts, overtimes: m.overtimes ?? 0 } : null,
+    };
+  }
+
   // What the writing has cost, edition by edition (Settings > Budget, PressBox-style).
   async function usageReport(limit = 12) {
     if (demo) return { editions: [] };
@@ -188,5 +261,5 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     return writeLore(dataDir(), input);
   }
 
-  return { sync, run, syncIfChanged, getState, watch, usageReport, teamStory, getLore, saveLore, status: () => ({ ...status }) };
+  return { sync, run, syncIfChanged, getState, watch, usageReport, teamStory, frontPages, rewrite, getLore, saveLore, status: () => ({ ...status }) };
 }

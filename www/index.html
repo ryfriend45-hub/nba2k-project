@@ -21,6 +21,8 @@
       <h1 class="brand">THE <span>BOX SCORE</span></h1>
       <div class="tools">
         <select class="picker" id="editionPicker" disabled><option>Edition 1 &middot; Oct 20&ndash;23, 2026</option></select>
+        <button class="btn quiet" id="papersBtn" type="button" title="Past front pages, and a printable copy of this edition">Papers</button>
+        <button class="btn quiet" id="rewriteBtn" hidden title="Rewrite sections of this edition, or redo the whole edition">Rewrite</button>
         <button class="btn quiet" id="runBtn" hidden title="Read Sigil's export folder now. The Box Score also syncs on its own whenever Sigil exports.">Sync now</button>
         <button class="btn quiet" id="darkToggle">Light</button>
         <button class="btn quiet" id="settingsToggle">Settings</button>
@@ -36,6 +38,10 @@
   <dialog id="settings" aria-labelledby="settingsTitle">
     <div class="settings-head"><h2 id="settingsTitle">Settings</h2><button class="btn quiet" id="settingsClose" type="button">Done</button></div>
     <div id="settingsBody"></div>
+  </dialog>
+  <dialog id="rewrite" aria-labelledby="rewriteTitle">
+    <div class="settings-head"><h2 id="rewriteTitle">Rewrite</h2><button class="btn quiet" id="rewriteClose" type="button">Cancel</button></div>
+    <div id="rewriteBody" class="settings-body"></div>
   </dialog>
   <dialog id="card" aria-label="Details"><div class="card-top"><span class="label" id="cardKind"></span><button id="cardClose" aria-label="Close">×</button></div><div class="card-body" id="cardBody"></div></dialog>
 

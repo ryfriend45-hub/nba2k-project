@@ -307,3 +307,32 @@ test('publishEdition: Settings > Budget turns a desk off, turns the copy desk of
   assert.ok(!usage.some((u) => u.label.startsWith('factGate:'))); // copy desk off
   assert.ok(sent.every((r) => !r.thinking)); // deeper thinking: never disabled
 });
+
+test('publishEdition: a rewrite writes only the sections asked for, with the owner\'s note, and keeps the rest as it was', async () => {
+  const a = await archiveFourGames();
+  const { games, asOf, number } = prepareEdition({ archive: a, season: '2026-27', team: 'AAA' });
+  setClientForTests(fakeGenerator());
+  const config = { models: { main: 'claude-sonnet-5' }, budget: { desks: { nightShift: false } } };
+  const { edition: first } = await publishEdition({ archive: a, season: '2026-27', games, asOf, number, config });
+  const existing = { ...first, errors: { notebook: 'an old failure' } };
+  const base = fakeGenerator();
+  const sent = [];
+  setClientForTests({ messages: { create: async (req) => { sent.push(req.messages[0].content); return base.messages.create(req); } } });
+  const { edition, usage } = await publishEdition({ archive: a, season: '2026-27', games, asOf, number, config,
+    only: ['column', 'nightShift'], note: 'Angrier about the bench', existing });
+  setClientForTests(null);
+  a.close();
+
+  assert.equal(edition.frontPage, existing.frontPage); // kept: the same object, never asked for
+  assert.equal(edition.notebook, existing.notebook);
+  assert.equal(edition.fairbanks30, existing.fairbanks30);
+  assert.equal(edition.shows.rebuttal, existing.shows.rebuttal);
+  assert.equal(edition.shows.tenDay, existing.shows.tenDay);
+  assert.equal(edition.errors.notebook, 'an old failure'); // a kept section keeps why it's missing
+  assert.notEqual(edition.column, existing.column);
+  assert.ok(edition.column);
+  assert.ok(edition.shows.nightShift); // asked for by name: written even though Settings has it off
+  assert.ok(sent.some((c) => /Write the Column/.test(c) && c.includes('Angrier about the bench')));
+  assert.ok(usage.every((u) => ['column', 'nightShift'].includes(u.label.replace(/^factGate:/, ''))), usage.map((u) => u.label).join());
+  assert.ok(edition.standings && edition.scores); // the arithmetic is always recomputed
+});
