@@ -68,6 +68,10 @@ const publicSettings = () => {
 };
 const dataDir = () => settings.dataDir ?? path.join(app.getPath('userData'), 'league');
 
+// Test hook: a separate data folder (and so its own single-instance lock,
+// which Electron keys on it). Unused in normal runs.
+if (process.env.COURTSIDE_USER_DATA) app.setPath('userData', process.env.COURTSIDE_USER_DATA);
+
 // One Box Score at a time: two copies syncing into the same archive could clash.
 if (!app.requestSingleInstanceLock()) app.quit();
 if (process.platform === 'win32') app.setAppUserModelId('app.theboxscore.desktop');
@@ -177,13 +181,11 @@ function createWindow() {
 protocol.registerSchemesAsPrivileged([{ scheme: 'bsphoto', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
 const photoUrls = (names) => names.map((name) => ({ name, url: `bsphoto://photos/${encodeURIComponent(name)}` }));
 
-// Test hook: a separate data folder. Unused in normal runs.
-if (process.env.COURTSIDE_USER_DATA) app.setPath('userData', process.env.COURTSIDE_USER_DATA);
 
 app.whenReady().then(async () => {
   protocol.handle('bsphoto', (req) => {
     const file = service.photoFile(decodeURIComponent(new URL(req.url).pathname.replace(/^\//, '')));
-    return file ? net.fetch(pathToFileURL(file).toString()) : new Response('Not found', { status: 404 });
+    return file && fs.existsSync(file) ? net.fetch(pathToFileURL(file).toString()).catch(() => new Response('Not found', { status: 404 })) : new Response('Not found', { status: 404 });
   });
   loadSettings();
   tts = createTts({ getKey: readOpenaiKey, cacheDir: path.join(app.getPath('userData'), 'voice-cache') });

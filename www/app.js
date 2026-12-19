@@ -3005,6 +3005,9 @@
     E = state?.edition ? { ...state.edition, number: state.current ?? state.edition.number, dateRange: state.dateRange ?? state.edition.dateRange } : window.EDITION;
     // Papers written before the fix carry Sigil's empty secondary position ("C / none").
     for (const c of Object.values(E?.playerCards ?? {})) if (c?.bio?.position) c.bio.position = c.bio.position.replace(/\s*\/\s*none$/i, '');
+    // ...and "1 yrs pro".
+    for (const c of Object.values(E?.playerCards ?? {})) if (c?.bio?.experience === '1 yrs pro') c.bio.experience = '1 yr pro';
+    if (E?.playerCard?.bio?.experience === '1 yrs pro') E.playerCard.bio.experience = '1 yr pro';
     SCHED = state?.edition ? (state.schedule ?? null) : (window.EDITION.schedule ?? null);
     TEAMS = state?.edition ? (state.teams ?? null) : null;
     HAS_KEY = !!state?.hasApiKey; LATEST = state?.editions?.at(-1) ?? null;

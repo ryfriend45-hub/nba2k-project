@@ -94,7 +94,7 @@ Choices are what Ryan does or says, four genuinely different ways (e.g. talk to 
   // Ryan asks a question inside a scene; someone in the room answers.
   lockerAsk: {
     tier: 'main',
-    task: (story, q) => `In the Locker Room story "${story.title}", Ryan Friend (the owner) asks: "${q}". The person it's put to answers in character, 1-3 sentences, from what the scene and FACTS support; he can dodge. Never decide for Ryan.\n\nTHE SCENE SO FAR\n${story.chapters.at(-1).scene}`,
+    task: (story, q) => `In the Locker Room story "${story.title}", Ryan Friend (the owner) asks: "${q}". The person it's put to answers in character, 1-3 sentences, from what the scene and FACTS support; he can dodge. Never decide for Ryan.\n\nTHE SCENE SO FAR\n${story.chapters?.at(-1)?.scene ?? story.why ?? "(the story has just opened)"}`,
     schema: () => obj({ who: str("who answers, name and role"), a: str('the answer, 1-3 sentences') }),
     maxTokens: 600,
   },
