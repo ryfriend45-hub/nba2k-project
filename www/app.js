@@ -1058,7 +1058,11 @@
   function renderRivals() {
     const root = el('div');
     if (!RIVAL_LIST.includes(rivalPick)) rivalPick = RIVAL_LIST[0];
-    const body = () => root.querySelector('#rivalBody');
+    root.className = 'rival-page';
+    const head = el('div'), bodyEl = el('div');
+    bodyEl.id = 'rivalBody';
+    root.appendChild(head); root.appendChild(bodyEl);
+    const body = () => bodyEl;
     async function load() {
       if (isDemo) { body().innerHTML = '<div class="panel"><p class="note">Rivalry pages are built from your own league archive: choose your export folder in Settings.</p><button class="btn quiet" data-open-settings>Settings</button></div>'; return; }
       body().innerHTML = '<p class="note">Loading the series…</p>';
@@ -1069,9 +1073,8 @@
       } catch (err) { body().innerHTML = `<p class="note">${esc(errText(err))}</p>`; }
     }
     const draw = () => {
-      root.innerHTML = `<div class="rival-page"><div class="rival-pick">${RIVAL_LIST.map((a, i) => `<button class="rp ${a === rivalPick ? 'on' : ''}" data-rival="${esc(a)}">${teamChip(a)} ${esc(teamFullName(a))}${i === 0 ? ' <span class="muted" style="font-size:11px">RIVAL</span>' : ''}</button>`).join('')}</div>
-        <p class="note">The Hawks are the Hornets' rival (the lore); the rest are the Southeast Division. Each series counts the games in The Box Score's archive.</p>
-        <div id="rivalBody"></div></div>`;
+      head.innerHTML = `<div class="rival-pick">${RIVAL_LIST.map((a, i) => `<button class="rp ${a === rivalPick ? 'on' : ''}" data-rival="${esc(a)}">${teamChip(a)} ${esc(teamFullName(a))}${i === 0 ? ' <span class="muted" style="font-size:11px">RIVAL</span>' : ''}</button>`).join('')}</div>
+        <p class="note">The Hawks are the Hornets' rival (the lore); the rest are the Southeast Division. Each series counts the games in The Box Score's archive.</p>`;
       load();
     };
     root.onclick = (e) => { const b = e.target.closest?.('[data-rival]'); if (b) { rivalPick = b.dataset.rival; draw(); } };
