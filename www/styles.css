@@ -731,3 +731,7 @@ table.t tr.cut td { border-top: 2px solid var(--accent); } table.t tr.cut.out td
 .story-edit { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); }
 .story-edit label { display: flex; flex-direction: column; gap: 4px; font: 700 11px var(--cond); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
 .story-edit input, .story-edit textarea { background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 8px; font: 400 14px var(--sans); text-transform: none; letter-spacing: 0; } .story-edit textarea { min-height: 70px; }
+.linkish { background: none; border: 0; color: var(--accent); cursor: pointer; font-size: 12px; padding: 0 4px; }
+.kps { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.kp-voice { margin: 4px 0 0; font-size: 13px; font-style: italic; color: var(--ink-2, var(--ink)); }
+.voice-form textarea { width: 100%; }

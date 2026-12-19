@@ -19,6 +19,7 @@ import { computeRecords, recordsFacts } from './gen/records.js';
 import { scoreboard } from './gen/scores.js';
 import { standings, CONFERENCE } from './ingest/sigil.js';
 import { leagueTeams } from './gen/teams.js';
+import { keyPlayerVoices, voicesFacts } from './gen/voices.js';
 
 // MVP/Rookie ladders start once there's enough of the season to rank
 // (docs/STYLE-GUIDE.md section 2: "every edition from the 3rd on").
@@ -356,6 +357,9 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   const routineRows = rawGames.filter((g) => g.game_id !== marqueeRow?.game_id);
 
   const seasonSoFar = archive.seasonGames(season);
+  // The key players' voices (PressBox's playerVoices), for the desks that quote them.
+  const keyPlayers = keyPlayerVoices(leagueTeams(archive, season, asOf, team)[team]?.keyPlayers ?? [], players, config?.playerVoices ?? {}, { focus: config?.focusPlayer ?? 'Ryan Friend' });
+  const voices = voicesFacts(keyPlayers);
   const stretchFacts = [...rawGames.map((g) => gameFacts(g, linesFor(g.game_id), { depth: 5, seasonGames: seasonSoFar })), standingsLines(seasonSoFar, asOf)].join('\n\n');
   const marqueeFacts = marqueeRow ? gameFacts(marqueeRow, linesFor(marqueeRow.game_id), { depth: 0, seasonGames: seasonSoFar }) : '';
 
@@ -398,23 +402,23 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   if (keep('frontPage')) edition.frontPage = existing.frontPage ?? {};
   else {
   if (marqueeRow) {
-    edition.frontPage.lead = await run('gameStoryMarquee', { facts: [marqueeFacts], task: DESKS.gameStory.task('marquee'), schema: DESKS.gameStory.schema(), maxTokens: DESKS.gameStory.maxTokens, gameDate: marqueeRow.date });
+    edition.frontPage.lead = await run('gameStoryMarquee', { facts: [marqueeFacts, voices], task: DESKS.gameStory.task('marquee'), schema: DESKS.gameStory.schema(), maxTokens: DESKS.gameStory.maxTokens, gameDate: marqueeRow.date });
     // As of the game itself, not the edition's last day: the records and streaks that night.
     edition.frontPage.matchup = matchupContext(archive, season, marqueeRow.game_id, marqueeRow.date);
     edition.frontPage.heroDetail = heroGameDetail(marqueeRow, linesFor(marqueeRow.game_id));
   }
   if (routineRows.length) {
     const routineFacts = routineRows.map((g) => gameFacts(g, linesFor(g.game_id), { depth: 3, seasonGames: seasonSoFar })).join('\n\n');
-    edition.frontPage.routine = await run('gameStoryRoutine', { facts: [routineFacts], task: DESKS.gameStory.task('routine'), schema: DESKS.gameStory.schema(), maxTokens: DESKS.gameStory.maxTokens });
+    edition.frontPage.routine = await run('gameStoryRoutine', { facts: [routineFacts, voices], task: DESKS.gameStory.task('routine'), schema: DESKS.gameStory.schema(), maxTokens: DESKS.gameStory.maxTokens });
   }
   }
-  edition.notebook = keep('notebook') ? existing.notebook ?? null : await optional('notebook', 'notebook', { facts: [stretchFacts, upcomingFacts], task: DESKS.notebook.task, schema: DESKS.notebook.schema(), maxTokens: DESKS.notebook.maxTokens });
+  edition.notebook = keep('notebook') ? existing.notebook ?? null : await optional('notebook', 'notebook', { facts: [stretchFacts, upcomingFacts, voices], task: DESKS.notebook.task, schema: DESKS.notebook.schema(), maxTokens: DESKS.notebook.maxTokens });
   edition.column = keep('column') ? existing.column ?? null : await optional('column', 'column', { facts: [stretchFacts, upcomingFacts], task: DESKS.column.task, schema: DESKS.column.schema(), maxTokens: DESKS.column.maxTokens });
   // The Preview of the next game (PressBox's preview desk).
   if (keep('preview')) edition.preview = existing.preview ?? null;
   else {
     const pf = previewFacts(archive, season, team, asOf, players);
-    const pv = pf ? await optional('preview', 'preview', { facts: [pf.text, stretchFacts], task: DESKS.preview.task, schema: DESKS.preview.schema(), maxTokens: DESKS.preview.maxTokens }) : null;
+    const pv = pf ? await optional('preview', 'preview', { facts: [pf.text, stretchFacts, voices], task: DESKS.preview.task, schema: DESKS.preview.schema(), maxTokens: DESKS.preview.maxTokens }) : null;
     edition.preview = pv ? { ...pv, opponent: pf.opponent, date: pf.date, home: pf.home } : null;
   }
   // The desk's task asks for each team's last-edition rank from LAST EDITION'S
@@ -466,6 +470,7 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   // The Friend/Flemings rival-rookie storyline (HANDOFF.md section 1): same shape,
   // pure arithmetic, nothing invented. null once there's nothing to show yet.
   const rivalRookies = rivalRookieStoryline(friendVsFlemings(archive, season, asOf));
+  edition.keyPlayers = keyPlayers;
   edition.storylines = applyStoryEdits(rivalRookies ? [rivalRookies] : [], config?.storyEdits);
 
   // Home-page dashboard data (PressBox's standingsCard/nextCard/leaderCards):

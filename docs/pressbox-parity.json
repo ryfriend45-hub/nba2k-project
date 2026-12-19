@@ -20,7 +20,7 @@
   "data-lp-dismiss": { "status": "todo", "why": "Lore picks: dismiss one" },
   "data-lp-find": { "status": "todo", "why": "Lore picks: read an older paper for picks" },
   "data-lore-draft": { "status": "todo", "why": "Lore: draft the account from canon and events" },
-  "data-voice-edit": { "status": "todo", "why": "Key players: each one's voice, editable (Ryan Friend first)" },
+  "data-voice-edit": { "status": "built", "why": "Home and the Hornets team card: Key players, voices from 2K personality ratings, owner-editable (player-voices.json), fed to the desks that quote them" },
   "data-story-edit": { "status": "built", "why": "Storylines tab: the owner edits or closes a storyline (storyline-edits.json, applied to every later edition)" },
   "data-story-save": { "status": "built", "why": "Storylines tab: the owner edits or closes a storyline (storyline-edits.json, applied to every later edition)" },
   "data-story-cancel": { "status": "built", "why": "Storylines tab: the owner edits or closes a storyline (storyline-edits.json, applied to every later edition)" },

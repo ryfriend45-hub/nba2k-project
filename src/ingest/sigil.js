@@ -197,6 +197,12 @@ export function readPlayers(text) {
         salaries, yearsLeft: num(f['Contract/Years Left']), option: f['Contract/Option'] ?? null,
         type: f['Contract/Type'] ?? null, birdYears: num(f['Contract/Bird Years']), noTrade: yes(f['Contract/No Trade']),
       },
+      jersey: num(f['Vitals/Jersey Number']),
+      personality: {
+        loyalty: num(f['Vitals/Loyalty']), playForWinner: num(f['Vitals/Play For Winner']), financialSecurity: num(f['Vitals/Financial Security']),
+        playerType: f['Vitals/Player Type'] || null, initiator: yes(f['Vitals/Play Initiator']),
+        playTypes: [1, 2, 3, 4].map((i) => f[`Vitals/Play Type ${i}`]).filter((x) => x && x !== 'None'),
+      },
       injuries: [1, 2].map((i) => ({ type: f[`Vitals/Injury ${i} Type`] ?? null, days: days(f[`Vitals/Injury ${i} Duration`]) }))
         .filter((x) => x.type && x.type !== 'Healthy'),
       seasons,

@@ -378,6 +378,46 @@
     if (!st && !games.length) return null;
     return { abbr, name: st?.name ?? teamFullName(abbr), conference: conf?.[0] ?? null, seed: st ? conf[1].indexOf(st) + 1 : null, ...(st ?? {}), games, ranks: null, keyPlayers: [], ahead: [], vsUs: [], history: null };
   }
+  // ---------- Key players and their voices (PressBox's keyPlayersHtml) ----------
+  // The Hornets' top five scorers; each voice starts from the game's own
+  // personality ratings and the owner can rewrite it. Friend has none: he is
+  // quoted only from his own words.
+  let voiceEdit = null;
+  function keyPlayersHtml() {
+    const list = E.keyPlayers ?? [];
+    if (!list.length) return '';
+    const card = (p) => `<div class="kp"><span class="clicky"${pdata(p.name)}>${portrait(TEAM, p.jersey ?? E.playerCards?.[p.name]?.bio?.jersey)}</span>
+      <div class="kp-body"><div class="kp-name clicky"${pdata(p.name)}>${esc(p.name)}</div>
+        <div class="muted" style="font-size:12px">${esc(p.position ?? '')}${p.line ? `${p.position ? ' · ' : ''}${esc(p.line)}` : ''}</div>
+        <div class="kp-tags">${p.personality ? `<span class="kp-tag">${esc(p.personality)}</span>` : ''}${(p.traits ?? []).map((t) => `<span class="kp-tag muted">${esc(t)}</span>`).join('')}</div>
+        ${p.ownWords ? '<p class="kp-voice">Quoted only from his own words.</p>'
+          : voiceEdit === p.name ? `<form class="voice-form" data-voice-name="${esc(p.name)}"><textarea rows="3" maxlength="400">${esc(p.custom ? p.voice : '')}</textarea><div class="row-actions" style="justify-content:flex-start"><button class="btn quiet" type="submit">Save voice</button><span class="muted" style="font-size:12px">Leave it empty to use the game's personality.</span></div></form>`
+          : `<p class="kp-voice">“${esc(p.voice ?? '')}” ${isDemo ? '' : `<button class="linkish" type="button" data-voice-edit="${esc(p.name)}">edit</button>`}</p>`}</div></div>`;
+    return `<div class="panel key-players" style="margin-top:22px"><h2>Key players<span class="label">The top scorers · their voice when quoted</span></h2><div class="kps">${list.map(card).join('')}</div>
+      <p class="note" style="margin:8px 0 0">The paper follows the Hornets' top five scorers. Voices start from the game's own personality ratings (play for winner, loyalty, financial security, player type).</p></div>`;
+  }
+  function redrawKeyPlayers() { document.querySelectorAll('.key-players').forEach((n) => { n.outerHTML = keyPlayersHtml(); }); }
+  document.addEventListener?.('click', (e) => {
+    const b = e.target.closest?.('[data-voice-edit]');
+    if (!b) return;
+    e.stopPropagation(); voiceEdit = b.dataset.voiceEdit; redrawKeyPlayers();
+  }, true);
+  document.addEventListener?.('submit', async (e) => {
+    const f = e.target.closest?.('.voice-form');
+    if (!f) return;
+    e.preventDefault();
+    const t = f.querySelector('textarea').value.trim(), name = f.dataset.voiceName;
+    try {
+      if (window.boxscore?.saveVoice) await window.boxscore.saveVoice(name, t);
+      else { const r = await fetch('/api/voice', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, text: t }) }); const b = await r.json().catch(() => ({})); if (!r.ok) throw new Error(b.error ?? `HTTP ${r.status}`); }
+      const kp = (E.keyPlayers ?? []).find((x) => x.name === name);
+      if (kp) { kp.custom = !!t; if (t) kp.voice = t; }
+      voiceEdit = null;
+      if (!t) { await boot(E.number); } else redrawKeyPlayers();
+      toast(t ? 'Voice saved. It shows in the next paper.' : 'Back to the game\'s personality from the next paper.');
+    } catch (err) { toast(errText(err)); }
+  });
+
   function teamCardHtml(abbr) {
     const t = teamData(abbr);
     if (!t) return `<div class="panel narrow"><h2>${esc(teamFullName(abbr))}</h2><p class="note">No games for this team yet.</p></div>`;
@@ -402,6 +442,7 @@
         <div>${ahead.length ? `<div class="panel-hd">The road ahead<span class="label">next ${ahead.length}</span></div>
           <div class="road">${ahead.map((g) => `<div class="road-g"><span class="muted">${esc(shortDate(g.date))}</span><span class="tn">${g.home ? 'vs' : 'at'} ${teamChip(g.opp)}${tlink(g.opp)}${f30Rank(g.opp) ? ` <span class="muted">#${f30Rank(g.opp)}</span>` : ''}</span><span class="muted">${g.nationalTv?.length ? esc(g.nationalTv.join(', ')) : ''}</span><span></span></div>`).join('')}</div>` : ''}</div>
       </div>` : ''}
+      ${abbr === TEAM ? keyPlayersHtml() : ''}
       ${margins.length ? `<div class="panel-hd" style="margin-top:18px">Game by game<span class="label">margin: wins up, losses down</span></div>${columnChart(margins, { signed: true, label: `${t.name} scoring margin by game` })}` : ''}
       ${t.ranks ? `<div class="panel-hd" style="margin-top:18px">Per game, and where that ranks<span class="label">of ${t.ranks.points?.of ?? 30} NBA teams</span></div>
         ${rankBars(t.ranks, ['points', 'allowed', 'margin', 'fgPct', 'tpPct', 'tpm', 'reb', 'ast', 'tov', 'stl', 'blk'])}
@@ -490,6 +531,7 @@
       <div class="rail">${headlinesHtml(h)}${storylinesCardHtml()}${standingsCardHtml(8)}</div>`));
     const leaders = leaderCardsHtml();
     if (leaders) { const row = el('div', 'grid row4', leaders); row.style.marginTop = '16px'; root.appendChild(row); }
+    if (E.keyPlayers?.length) root.appendChild(el('div', null, keyPlayersHtml()));
     if (canRewrite() && E.frontPage?.lead) root.appendChild(el('div', null, '<button class="btn quiet rewrite-this" data-rewrite="frontPage">Rewrite the front page…</button>'));
     root.onclick = (e) => {
       const go = e.target.closest?.('[data-go]');
