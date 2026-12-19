@@ -13,6 +13,7 @@ import { syncLeague, latestSnapshot } from '../sync.js';
 import { readLore, writeLore } from '../lore.js';
 import { prepareEdition, publishEdition } from '../pipeline.js';
 import { hasApiKey, summarizeUsage } from '../gen/claude.js';
+import { leagueTeams, teamMentions } from '../gen/teams.js';
 
 export function createService({ getConfig, storeRoot, demo = null, onStatus = () => {}, onReady = () => {} }) {
   const status = { running: false, message: 'Idle', lastError: null };
@@ -107,16 +108,20 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
   }
 
   // The team's whole scheduled season (teamSchedule: result where played, upcoming
-  // otherwise) plus the league's slate on the next game day - pure archive reads,
-  // no edition needed, so the Schedule tab works even before the first one is written.
-  async function buildSchedule(team) {
+  // otherwise) plus the league's slate on the next game day, and every team's
+  // card data as of the edition on screen (gen/teams.js, PressBox's team card) -
+  // pure archive reads, no edition needed, so the Schedule tab works even
+  // before the first one is written.
+  async function buildSchedule(team, asOf = null) {
     const a = await openArchive(dataDir());
     try {
       const season = a.one('SELECT season FROM syncs ORDER BY id DESC LIMIT 1')?.season;
-      if (!season) return null;
+      if (!season) return { schedule: null, teams: null };
       const games = a.teamSchedule(season, team);
       const next = games.find((g) => !g.result);
-      return { team, season, games, nextDate: next?.date ?? null, nextDaySlate: next ? a.leagueSlate(season, [next.date]) : [] };
+      let teams = null;
+      try { teams = leagueTeams(a, season, asOf ?? a.one('SELECT MAX(date) d FROM games WHERE season = ?', [season])?.d ?? null, team); } catch { /* the cards fall back to the edition's own data */ }
+      return { schedule: { team, season, games, nextDate: next?.date ?? null, nextDaySlate: next ? a.leagueSlate(season, [next.date]) : [] }, teams };
     } finally { a.close(); }
   }
 
@@ -126,8 +131,8 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     const n = editionNumber ?? numbers.at(-1) ?? null;
     const found = n ? readEdition(n) : null;
     const cfg = getConfig();
-    const schedule = cfg.exportsDir ? await buildSchedule(cfg.team ?? 'CHA') : null;
-    return { editions: numbers, current: n, edition: found?.edition ?? null, dateRange: found?.dateRange ?? null, schedule,
+    const { schedule = null, teams = null } = cfg.exportsDir ? await buildSchedule(cfg.team ?? 'CHA', found?.dateRange?.[1] ?? null) : {};
+    return { editions: numbers, current: n, edition: found?.edition ?? null, dateRange: found?.dateRange ?? null, schedule, teams,
       hasExportsDir: !!cfg.exportsDir, hasApiKey: hasApiKey(), demo: false, status: { ...status } };
   }
 
@@ -152,6 +157,19 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     } catch { watcher = null; }
   }
 
+  // PressBox's teamStory(): a team card's "In The Box Score this season" -
+  // every edition's pieces that wrote about the team.
+  async function teamStory(abbr) {
+    const a = String(abbr ?? '');
+    const editions = demo ? [{ number: demo.edition.number ?? 1, edition: demo.edition }]
+      : listEditionNumbers().map((n) => ({ number: n, edition: readEdition(n)?.edition ?? null }));
+    let name = null;
+    for (const { edition: e } of editions) {
+      name ??= Object.values(e?.standings ?? {}).flat().find((x) => x.abbr === a)?.name ?? null;
+    }
+    return teamMentions(editions, a, { name, nick: name ? name.split(' ').at(-1) === 'Blazers' ? 'Trail Blazers' : name.split(' ').at(-1) : null });
+  }
+
   // What the writing has cost, edition by edition (Settings > Budget, PressBox-style).
   async function usageReport(limit = 12) {
     if (demo) return { editions: [] };
@@ -170,5 +188,5 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     return writeLore(dataDir(), input);
   }
 
-  return { sync, run, syncIfChanged, getState, watch, usageReport, getLore, saveLore, status: () => ({ ...status }) };
+  return { sync, run, syncIfChanged, getState, watch, usageReport, teamStory, getLore, saveLore, status: () => ({ ...status }) };
 }

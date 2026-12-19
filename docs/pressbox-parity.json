@@ -5,11 +5,10 @@
   "data-episode": { "as": "data-ep-play" },
   "data-rail": { "status": "built", "why": "the writer rail (button onclick); PressBox's waiting-on-you badges come with the press room" },
   "data-close-card": { "status": "built", "why": "the card's close button (cardClose)" },
-
-  "data-team": { "status": "todo", "why": "team card on every team name: record, schedule, team stats, the series, its story" },
-  "data-tip": { "status": "todo", "why": "the floating tooltip on chart bars and stat rows (comes with the team card's charts)" },
-  "data-scroll": { "status": "todo", "why": "in-page jump links" },
-  "data-open-settings": { "status": "todo", "why": "'turned off in Settings' notes open Settings" },
+  "data-team": { "status": "built", "why": "team card on every team badge and name: standings, F30 word, key players, road ahead, margin chart, league ranks, Hornets meetings, franchise history, mentions (src/gen/teams.js)" },
+  "data-tip": { "status": "built", "why": "the floating tooltip on chart bars and rank bars" },
+  "data-scroll": { "status": "built", "why": "in-page jump links (handler ported; used as pages gain them)" },
+  "data-open-settings": { "status": "built", "why": "'turned off in Settings' notes and the sample badge open Settings" },
   "data-paper": { "status": "todo", "why": "Papers: past front pages" },
   "data-open-edition": { "status": "todo", "why": "Papers: open an older edition" },
   "data-print-edition": { "status": "todo", "why": "Papers: a printable copy of the edition" },
@@ -58,7 +57,6 @@
   "data-tm-open": { "status": "todo", "why": "Locker Room: call a players-only meeting" },
   "data-tm-form": { "status": "todo", "why": "Locker Room: what Ryan says in it" },
   "data-photo-remove": { "status": "todo", "why": "Settings > Photos: your own photos behind the banners" },
-
   "data-board-play": { "status": "out", "why": "The Board is the recruiting show" },
   "data-board-rewrite": { "status": "out", "why": "The Board is the recruiting show" },
   "data-hof-ep": { "status": "out", "why": "Hall of Fame" },
@@ -76,7 +74,6 @@
   "data-legend-off": { "status": "out", "why": "coach tab: program legends" },
   "data-meeting-open": { "status": "out", "why": "coach tab: meetings with the AD and the booster" },
   "data-meeting-form": { "status": "out", "why": "coach tab: meetings with the AD and the booster" },
-
   "data-fix-scoring": { "status": "na", "why": "fixes a game's scoring plays; Sigil exports no play-by-play" },
   "data-fx-add": { "status": "na", "why": "scoring-play editor; no play-by-play" },
   "data-fx-cancel": { "status": "na", "why": "scoring-play editor; no play-by-play" },

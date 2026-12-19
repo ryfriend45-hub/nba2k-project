@@ -95,6 +95,7 @@ function register() {
   ipcMain.handle('sync:run', () => service.sync({ force: false }));
   ipcMain.handle('edition:run', (_e, opts) => service.run(opts ?? {}));
   ipcMain.handle('usage:report', () => service.usageReport());
+  ipcMain.handle('teamstory', (_e, abbr) => service.teamStory(String(abbr ?? '')));
   ipcMain.handle('lore:get', () => service.getLore());
   ipcMain.handle('lore:save', (_e, lore) => service.saveLore(lore));
   ipcMain.handle('settings:get', () => publicSettings());

@@ -9,6 +9,7 @@
 (function () {
   let E = null;
   let SCHED = null;
+  let TEAMS = null; // every team's card data (src/gen/teams.js via getState)
   let isDemo = true;
   const $ = (sel) => document.querySelector(sel);
   const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
@@ -34,7 +35,7 @@
   function teamChip(abbrev, size = '') {
     const [bg, fg] = TEAM_COLORS[abbrev] ?? [];
     const style = bg ? ` style="--c1:${bg};--c2:${fg}"` : '';
-    return `<span class="chip ${size}"${style}>${abbrev}</span>`;
+    return `<span class="chip ${size}"${style} data-team="${abbrev}">${abbrev}</span>`;
   }
 
   // The paper's named staff (src/gen/desks.js task text) - a fixed color per
@@ -147,7 +148,7 @@
 
   // PressBox's scorelineBand(): our team on the left, theirs on the right.
   function scorelineBand(h, extra) {
-    const t = (x, right) => `<div class="sl-team ${right ? 'right' : ''}">${teamChip(x.abbr, 'lg')}<div><div class="sl-name">${rk(f30Rank(x.abbr))}${esc(city(x.abbr, x.name))}</div>
+    const t = (x, right) => `<div class="sl-team ${right ? 'right' : ''}" data-team="${x.abbr}">${teamChip(x.abbr, 'lg')}<div><div class="sl-name">${rk(f30Rank(x.abbr))}${esc(city(x.abbr, x.name))}</div>
       <div class="sl-sub">${esc(nick(x.abbr))}</div></div></div>`;
     const a = h.us.pts, b = h.them.pts;
     const ot = h.m.overtimes > 1 ? `${h.m.overtimes}OT` : h.m.overtimes === 1 ? 'OT' : '';
@@ -185,7 +186,7 @@
     if (d) {
       const n = Math.max(d.away.quarters.length, d.home.quarters.length);
       const hdr = Array.from({ length: n }, (_, i) => `<th>${i < 4 ? i + 1 : n > 5 ? `OT${i - 3}` : 'OT'}</th>`).join('');
-      const row = (sd) => { const x = d[sd]; return `<tr class="${x.abbr === TEAM ? 'me' : ''}"><td><span class="tn">${teamChip(x.abbr)}${esc(nick(x.abbr))}</span></td>${x.quarters.map((q) => `<td>${q}</td>`).join('')}<td class="b">${x.quarters.reduce((a, b) => a + b, 0)}</td></tr>`; };
+      const row = (sd) => { const x = d[sd]; return `<tr class="${x.abbr === TEAM ? 'me' : ''}"><td><span class="tn" data-team="${x.abbr}">${teamChip(x.abbr)}${esc(nick(x.abbr))}</span></td>${x.quarters.map((q) => `<td>${q}</td>`).join('')}<td class="b">${x.quarters.reduce((a, b) => a + b, 0)}</td></tr>`; };
       const stars = d.stars?.length ? `<div class="panel-hd">Stars of the game</div>${d.stars.map((s) => `<div class="leader"${pdata(s.name)}>${teamChip(s.team)}<div class="who"><b>${esc(s.name)}</b><span>${esc(s.team)} · ${s.pts} pts, ${s.reb} reb, ${s.ast} ast</span></div></div>`).join('')}` : '';
       parts.push(`<div class="panel"><div class="grid row2" style="gap:22px">
         <div><div class="panel-hd">Line score<span class="label">${esc(shortDate(h?.date))}</span></div><table class="t"><thead><tr><th></th>${hdr}<th>T</th></tr></thead><tbody>${row('away')}${row('home')}</tbody></table></div>
@@ -246,7 +247,7 @@
     if (!teams.length) return '';
     const rows = teams.map((x) => {
       const mv = x.prev ? x.prev - x.rank : null, st = standingRow(x.abbr);
-      return `<tr class="${x.abbr === TEAM ? 'me' : ''}"><td class="muted num">${x.rank}</td><td><span class="tn">${teamChip(x.abbr)}${esc(nick(x.abbr))}</span></td><td class="num">${st ? `${st.w}-${st.l}` : esc(x.record ?? '')}</td><td>${mv ? `<span class="mv ${mv > 0 ? 'up' : 'dn'}">${mv > 0 ? '▲' : '▼'}${Math.abs(mv)}</span>` : ''}</td></tr>`;
+      return `<tr class="${x.abbr === TEAM ? 'me' : ''}"><td class="muted num">${x.rank}</td><td><span class="tn" data-team="${x.abbr}">${teamChip(x.abbr)}${esc(nick(x.abbr))}</span></td><td class="num">${st ? `${st.w}-${st.l}` : esc(x.record ?? '')}</td><td>${mv ? `<span class="mv ${mv > 0 ? 'up' : 'dn'}">${mv > 0 ? '▲' : '▼'}${Math.abs(mv)}</span>` : ''}</td></tr>`;
     }).join('');
     return `<div class="panel"><h2>Fairbanks Top 10</h2><table class="t"><tbody>${rows}</tbody></table></div>`;
   }
@@ -255,7 +256,7 @@
   function standingsCardHtml(n = 8) {
     const conf = myConference();
     if (!conf) return '';
-    const rows = conf[1].slice(0, n).map((x, i) => `<tr class="${x.abbr === TEAM ? 'me' : ''}"><td class="muted num">${i + 1}</td><td><span class="tn">${teamChip(x.abbr)}${rk(f30Rank(x.abbr))}${esc(nick(x.abbr))}</span></td><td class="num b">${x.w}-${x.l}</td><td class="num muted">${gb(x)}</td></tr>`).join('');
+    const rows = conf[1].slice(0, n).map((x, i) => `<tr class="${x.abbr === TEAM ? 'me' : ''}"><td class="muted num">${i + 1}</td><td><span class="tn" data-team="${x.abbr}">${teamChip(x.abbr)}${rk(f30Rank(x.abbr))}${esc(nick(x.abbr))}</span></td><td class="num b">${x.w}-${x.l}</td><td class="num muted">${gb(x)}</td></tr>`).join('');
     return `<div class="panel"><h2>${esc(confName(conf[0]))} standings</h2><table class="t"><thead><tr><th></th><th></th><th>W-L</th><th>GB</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
 
@@ -337,6 +338,117 @@
     openCard('Player', `<div class="player-page">${playerCardHtml(c)}</div>`);
   });
 
+  // ---------- PressBox's team card on any team name (web/index.html
+  // teamCard/crest/rankBars/programHistoryHtml/topTeamHtml/loadTeamStory),
+  // literal, with the NBA's numbers: the season and the standings, the
+  // Fairbanks 30's word on them, key players, the road ahead, game by game,
+  // where each per-game number ranks in the league, the Hornets meetings and
+  // the franchise's history (src/gen/teams.js, read from the archive). ----------
+  const tlink = (abbr, text) => `<span data-team="${esc(abbr)}">${esc(text ?? nick(abbr))}</span>`;
+  const teamFullName = (abbr) => TEAMS?.[abbr]?.name ?? standingRow(abbr)?.name ?? (NICK[abbr] ? `${abbr} ${NICK[abbr]}` : abbr);
+  function crest(abbr) {
+    const { c1, c2 } = teamColors(abbr);
+    const a = String(abbr ?? '?').slice(0, 4).toUpperCase();
+    return `<div class="crest" data-team="${esc(abbr)}"><svg viewBox="0 0 100 116" aria-hidden="true"><path d="M50 3 L95 18 V58 C95 86 75 104 50 113 C25 104 5 86 5 58 V18 Z" fill="${esc(c1)}" stroke="${esc(c2)}" stroke-width="4"/><path d="M50 12 L86 24 V58 C86 80 70 95 50 103 C30 95 14 80 14 58 V24 Z" fill="none" stroke="${esc(c2)}" stroke-opacity=".35" stroke-width="2"/><text x="50" y="66" text-anchor="middle" font-family="Oswald, Barlow Condensed, sans-serif" font-weight="700" font-size="${a.length > 3 ? 24 : 30}" fill="${esc(c2)}">${esc(a)}</text></svg></div>`;
+  }
+  // Where a team ranks in the league, as bars: #1 fills the bar.
+  function rankBars(ranks, keys) {
+    return `<div class="rankbars">${keys.map((k) => { const x = ranks[k]; if (!x) return ''; const f = Math.max(0.03, (x.of - x.rank + 1) / x.of);
+      return `<div class="rb" data-tip="${esc(`${x.label}: ${x.text} per game, #${x.rank} of ${x.of}`)}"><span class="rb-l">${esc(x.label)}</span><span class="rb-v num">${esc(x.text)}</span><span class="rb-track"><i style="width:${(f * 100).toFixed(1)}%"></i></span><span class="rb-r num">#${x.rank}</span></div>`; }).join('')}</div>`;
+  }
+  // One floating tooltip for anything with data-tip.
+  (() => {
+    if (!document.createElement || !document.body?.appendChild) return;
+    const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; document.body.appendChild(tip);
+    document.addEventListener('mouseover', (e) => { const t = e.target.closest?.('[data-tip]'); if (!t) { tip.hidden = true; return; } tip.textContent = t.dataset.tip; tip.hidden = false; });
+    document.addEventListener('mousemove', (e) => { if (tip.hidden) return; const x = Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 14); tip.style.left = `${x}px`; tip.style.top = `${e.clientY + 16}px`; });
+    document.addEventListener('mouseout', (e) => { if (e.target.closest?.('[data-tip]') && !e.relatedTarget?.closest?.('[data-tip]')) tip.hidden = true; });
+  })();
+  // A team's data: the archive's (TEAMS), or - for the sample edition - what the
+  // edition itself carries (standings and this edition's scores).
+  function teamData(abbr) {
+    if (TEAMS?.[abbr]) return TEAMS[abbr];
+    const conf = Object.entries(E.standings ?? {}).find(([, l]) => l.some((x) => x.abbr === abbr));
+    const st = conf?.[1].find((x) => x.abbr === abbr);
+    const games = (E.scores?.games ?? []).filter((g) => g.away.abbr === abbr || g.home.abbr === abbr).map((g) => {
+      const home = g.home.abbr === abbr, us = home ? g.home : g.away, them = home ? g.away : g.home;
+      return { id: g.id, date: g.date, home, opp: them.abbr, oppName: them.name, pts: us.pts, oppPts: them.pts, overtimes: g.overtimes ?? 0 };
+    });
+    if (!st && !games.length) return null;
+    return { abbr, name: st?.name ?? teamFullName(abbr), conference: conf?.[0] ?? null, seed: st ? conf[1].indexOf(st) + 1 : null, ...(st ?? {}), games, ranks: null, keyPlayers: [], ahead: [], vsUs: [], history: null };
+  }
+  function teamCardHtml(abbr) {
+    const t = teamData(abbr);
+    if (!t) return `<div class="panel narrow"><h2>${esc(teamFullName(abbr))}</h2><p class="note">No games for this team yet.</p></div>`;
+    const pr = (E.fairbanks30?.teams ?? []).find((x) => x.abbr === abbr);
+    const stories = (E.storylines ?? []).filter((s) => (s.teams ?? []).includes(abbr));
+    const res = (g) => `<div class="pill ${g.pts > g.oppPts ? 'W' : 'L'}"${gameById(g.id) ? ` data-game="${esc(g.id)}"` : ''}><b class="num">${g.pts > g.oppPts ? 'W' : 'L'} ${g.pts}-${g.oppPts}${g.overtimes ? ` ${g.overtimes > 1 ? `${g.overtimes}OT` : 'OT'}` : ''}</b><span>${esc(shortDate(g.date))} · ${g.home ? '' : '@ '}${esc(nick(g.opp))}</span></div>`;
+    const margins = t.games.map((g) => ({ x: shortDate(g.date), v: g.pts - g.oppPts, label: `${g.pts > g.oppPts ? 'W' : 'L'} ${g.pts}-${g.oppPts}`, tip: `${shortDate(g.date)} ${g.home ? 'vs' : 'at'} ${nick(g.opp)}: ${g.pts > g.oppPts ? 'won' : 'lost'} ${g.pts}-${g.oppPts}` }));
+    const h = abbr === TEAM ? null : t.vsUs ?? [];
+    const next = abbr === TEAM ? null : (SCHED?.games ?? []).find((g) => !g.result && (g.home === abbr || g.away === abbr));
+    const kp = t.keyPlayers ?? [];
+    const ahead = t.ahead ?? [];
+    const hist = t.history;
+    const tile = (k, v) => (v == null || v === '' ? '' : `<div><span class="label">${k}</span><b>${v}</b></div>`);
+    const wl = (w, l) => `${w}-${l}`;
+    return `${cardHero({ teamAbbr: abbr, left: crest(abbr), kicker: esc(t.conference ? confName(t.conference) : ''), title: esc(city(abbr, t.name)), sub: esc(nick(abbr)),
+        badges: [t.seed ? `${ordinal(t.seed)} in the ${esc(t.conference)}` : '', t.hw != null ? `${wl(t.hw, t.hl)} at home` : '', t.aw != null ? `${wl(t.aw, t.al)} on the road` : '', t.streak ? `Streak ${esc(t.streak)}` : '', t.last10 ? `Last 10: ${esc(t.last10)}` : ''],
+        right: `<div class="ch-stats"><div><span class="label">Record</span><b class="num">${wl(t.w ?? 0, t.l ?? 0)}</b></div><div><span class="label">F30</span><b>${pr ? `#${pr.rank}` : 'NR'}</b></div></div>` })}
+      ${pr ? `<div class="kt" style="margin-top:16px"><b>${esc(E.fairbanks30.byline || 'Dorian Fairbanks')}'s Fairbanks 30: No. ${pr.rank}</b>${esc(pr.blurb)}</div>` : ''}
+      ${stories.map((s) => `<div class="kt" style="margin-top:10px"><b>${esc(s.title)}</b>${esc(s.summary)}${s.next ? ` <span class="muted">Next: ${esc(s.next)}</span>` : ''}</div>`).join('')}
+      ${kp.length || ahead.length ? `<div class="grid row2" style="margin-top:16px">
+        <div>${kp.length ? `<div class="panel-hd">Key players<span class="label">per game</span></div>${kp.map((p) => `<div class="kp mini"${pdata(p.name)}>${portrait(abbr, E.playerCards?.[p.name]?.bio?.jersey)}<div class="kp-body"><div class="kp-name">${esc(p.name)}</div><div class="muted" style="font-size:12px">${esc(E.playerCards?.[p.name]?.bio?.position ?? '')}${E.playerCards?.[p.name]?.bio?.position ? ' · ' : ''}${p.gp} game${p.gp === 1 ? '' : 's'}</div><div class="kp-tags"><span class="kp-tag">${p.ppg} pts</span><span class="kp-tag muted">${p.rpg} reb</span><span class="kp-tag muted">${p.apg} ast</span></div></div></div>`).join('')}` : ''}</div>
+        <div>${ahead.length ? `<div class="panel-hd">The road ahead<span class="label">next ${ahead.length}</span></div>
+          <div class="road">${ahead.map((g) => `<div class="road-g"><span class="muted">${esc(shortDate(g.date))}</span><span class="tn">${g.home ? 'vs' : 'at'} ${teamChip(g.opp)}${tlink(g.opp)}${f30Rank(g.opp) ? ` <span class="muted">#${f30Rank(g.opp)}</span>` : ''}</span><span class="muted">${g.nationalTv?.length ? esc(g.nationalTv.join(', ')) : ''}</span><span></span></div>`).join('')}</div>` : ''}</div>
+      </div>` : ''}
+      ${margins.length ? `<div class="panel-hd" style="margin-top:18px">Game by game<span class="label">margin: wins up, losses down</span></div>${columnChart(margins, { signed: true, label: `${t.name} scoring margin by game` })}` : ''}
+      ${t.ranks ? `<div class="panel-hd" style="margin-top:18px">Per game, and where that ranks<span class="label">of ${t.ranks.points?.of ?? 30} NBA teams</span></div>
+        ${rankBars(t.ranks, ['points', 'allowed', 'margin', 'fgPct', 'tpPct', 'tpm', 'reb', 'ast', 'tov', 'stl', 'blk'])}
+        <p class="note">For points allowed and turnovers, #1 is the fewest in the league.</p>` : ''}
+      ${h?.length ? `<div class="panel-hd" style="margin-top:18px">Against the ${esc(nick(TEAM))}<span class="label">${h.filter((x) => x.usPts > x.themPts).length}-${h.filter((x) => x.usPts < x.themPts).length}</span></div>
+        <div class="pills">${h.slice().reverse().map((x) => `<div class="pill ${x.usPts > x.themPts ? 'L' : 'W'}"${gameById(x.id) ? ` data-game="${esc(x.id)}"` : ''}><b class="num">${Math.max(x.usPts, x.themPts)}-${Math.min(x.usPts, x.themPts)}</b><span>${esc(x.season)} · ${esc(shortDate(x.date))} · ${esc(nick(TEAM))} ${x.usPts > x.themPts ? 'won' : 'lost'}</span></div>`).join('')}</div>` : ''}
+      ${next ? `<div class="panel-hd" style="margin-top:18px">Next against the ${esc(nick(TEAM))}</div><p>${esc(shortDate(next.date))}: ${next.home === TEAM ? 'at' : 'vs'} ${tlink(TEAM, teamFullName(TEAM))}</p>` : ''}
+      <div class="panel-hd" style="margin-top:18px">This season</div><div class="pills">${t.games.slice().reverse().map(res).join('') || '<p class="note">No games yet.</p>'}</div>
+      ${hist && (hist.titles.length || hist.finals.length || hist.awards.length || hist.allNba) ? `<div class="panel-hd" style="margin-top:18px">Franchise history<span class="label">as the league's records keep it</span></div>
+        <div class="ph-grid">${tile('Titles', hist.titles.length)}${tile('Finals trips', hist.finals.length || null)}${tile('Last title', hist.titles[0] ?? null)}${tile('All-NBA picks', hist.allNba || null)}${hist.awards.map((a) => tile(a.label, a.list.length)).join('')}</div>
+        ${hist.finals.length ? `<div class="pills" style="margin-top:8px">${hist.finals.slice(0, 8).map((f) => `<div class="pill ${f.won ? 'W' : 'L'}"><b class="num">${esc(f.season)}</b><span>${f.won ? 'Won' : 'Lost'} the Finals ${esc(f.series)} vs ${esc(f.opponent)}${f.won && f.finalsMvp ? ` · MVP ${esc(f.finalsMvp)}` : ''}</span></div>`).join('')}</div>` : ''}
+        ${hist.awards.length ? `<div class="grade-list" style="margin-top:8px">${hist.awards.flatMap((a) => a.list.slice(0, 3).map((x) => `<span>${esc(a.label)}<b>${esc(x.name)} ${esc(x.season)}</b></span>`)).join('')}</div>` : ''}` : ''}
+      ${hist?.seasons?.length ? `<div class="panel-hd" style="margin-top:18px">In this save</div><div class="pills">${hist.seasons.map((y) => `<div class="pill ${y.w >= y.l ? 'W' : 'L'}"><b class="num">${y.w}-${y.l}</b><span>${esc(y.season)}</span></div>`).join('')}</div>` : ''}
+      ${abbr === TEAM ? '<p style="margin-top:16px"><a href="#" data-go="Awards" data-close-card class="btn quiet" style="text-decoration:none">Open the Hornets’ records and honors</a></p>' : `<div data-team-story="${esc(abbr)}"></div>`}`;
+  }
+  async function loadTeamStory(abbr) {
+    const box = document.querySelector?.(`[data-team-story="${CSS.escape(abbr)}"]`);
+    if (!box) return;
+    let list = [];
+    try {
+      list = window.boxscore?.teamStory ? await window.boxscore.teamStory(abbr)
+        : await fetch(`/api/teamstory?team=${encodeURIComponent(abbr)}`).then((r) => (r.ok ? r.json() : []));
+    } catch { return; }
+    if (!Array.isArray(list) || !list.length) return;
+    box.innerHTML = `<div class="panel-hd" style="margin-top:18px">In The Box Score this season<span class="label">${list.length}</span></div>
+      <ul class="heads">${list.slice(0, 12).map((x) => `<li><small>${esc(x.where)} · edition ${x.number}</small>${esc(x.title)}${x.text ? `<div class="muted" style="font-weight:400;font-size:13px;margin-top:2px">${esc(x.text)}</div>` : ''}</li>`).join('')}</ul>`;
+  }
+  // PressBox's click on a team name or badge: that team's card in the popup
+  // (a player's name inside it still opens the player).
+  document.addEventListener?.('click', (e) => {
+    if (e.target.closest?.('[data-close-card]')) {
+      e.preventDefault();
+      const go = e.target.closest('[data-go]')?.dataset.go;
+      document.getElementById('card')?.close();
+      if (go) jumpToTab(go);
+      return;
+    }
+    const tm = e.target.closest?.('[data-team]');
+    if (!tm || !E) return;
+    const pl = e.target.closest('[data-player]');
+    if (pl && E.playerCards?.[pl.dataset.player]) return;
+    e.stopPropagation(); e.preventDefault();
+    openCard('Team', teamCardHtml(tm.dataset.team));
+    loadTeamStory(tm.dataset.team);
+  });
+  // PressBox's data-scroll links: jump to a section on the page.
+  document.addEventListener?.('click', (e) => { const a = e.target.closest?.('[data-scroll]'); if (!a) return; e.preventDefault(); document.getElementById(a.dataset.scroll)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+
   // PressBox's addToLore(): a headline becomes a canon fact, edited first if
   // you like. Saved straight to the lore file; an open, unsaved Lore editor
   // gets the fact too.
@@ -365,7 +477,7 @@
 
   function renderHome() {
     const root = el('div');
-    if (isDemo) root.appendChild(el('div', 'demo-badge', 'Sample edition — set your export folder in Settings for the real paper'));
+    if (isDemo) root.appendChild(el('div', 'demo-badge', 'Sample edition — set your export folder in Settings for the real paper <button class="btn quiet small" data-open-settings>Open Settings</button>'));
     root.appendChild(el('div', 'cadence-note', E.cadenceNote ?? CADENCE_NOTE));
     const h = heroGame();
     root.appendChild(el('div', 'grid home', `<div class="rail left">${programCardHtml()}${nextCardHtml()}${recordWatchCardHtml()}${top10CardHtml()}</div>
@@ -396,7 +508,7 @@
   function lineScoreHtml(g) {
     const n = Math.max(g.away.quarters.length, g.home.quarters.length);
     const hdr = Array.from({ length: n }, (_, i) => `<th>${i < 4 ? i + 1 : 'OT'}</th>`).join('');
-    const row = (sd) => `<tr class="${g[sd].abbr === TEAM ? 'me' : ''}"><td><span class="tn">${teamChip(g[sd].abbr)}${esc(nick(g[sd].abbr))}</span></td>${g[sd].quarters.map((x) => `<td>${x}</td>`).join('')}<td class="b">${g[sd].pts}</td></tr>`;
+    const row = (sd) => `<tr class="${g[sd].abbr === TEAM ? 'me' : ''}"><td><span class="tn" data-team="${g[sd].abbr}">${teamChip(g[sd].abbr)}${esc(nick(g[sd].abbr))}</span></td>${g[sd].quarters.map((x) => `<td>${x}</td>`).join('')}<td class="b">${g[sd].pts}</td></tr>`;
     return `<table class="t"><thead><tr><th></th>${hdr}<th>T</th></tr></thead><tbody>${row('away')}${row('home')}</tbody></table>`;
   }
 
@@ -445,7 +557,7 @@
   // PressBox's gameCard(): the band, the game's conditions row, then tabs.
   function gameCardHtml(g) {
     const hw = g.home.pts > g.away.pts;
-    const side = (sd, right) => `<div class="sl-team ${right ? 'right' : ''}">${teamChip(g[sd].abbr, 'lg')}<div><div class="sl-name">${rk(f30Rank(g[sd].abbr))}${esc(city(g[sd].abbr, g[sd].name))}</div><div class="sl-sub">${esc(nick(g[sd].abbr))}</div></div></div>`;
+    const side = (sd, right) => `<div class="sl-team ${right ? 'right' : ''}" data-team="${g[sd].abbr}">${teamChip(g[sd].abbr, 'lg')}<div><div class="sl-name">${rk(f30Rank(g[sd].abbr))}${esc(city(g[sd].abbr, g[sd].name))}</div><div class="sl-sub">${esc(nick(g[sd].abbr))}</div></div></div>`;
     const lead = E.frontPage?.matchup, isLead = lead && lead.away.abbr === g.away.abbr && lead.home.abbr === g.home.abbr && lead.away.pts === g.away.pts && lead.home.pts === g.home.pts;
     const story = isLead ? E.frontPage.lead : null;
     const conds = [['Tip-off', g.tipoff ?? '-'], ['Attendance', g.attendance ? g.attendance.toLocaleString('en-US') : '-'], ['TV', g.nationalTv ? 'National' : 'Local'],
@@ -472,7 +584,7 @@
     }; });
   }
   document.addEventListener?.('click', (e) => {
-    if (e.target.closest?.('[data-player], #card')) return;
+    if (e.target.closest?.('[data-player], [data-team]')) return;
     const gm = e.target.closest?.('[data-game]');
     if (gm) openGame(gm.dataset.game);
   });
@@ -485,7 +597,7 @@
       : sb.from.slice(5, 7) === sb.through.slice(5, 7) ? `${shortDate(sb.from)}–${Number(sb.through.slice(8))}` : `${shortDate(sb.from)}–${shortDate(sb.through)}`;
     const card = (g) => {
       const hw = g.home.pts > g.away.pts;
-      const row = (sd, w) => `<tr><td><span class="tn">${teamChip(g[sd].abbr)}${rk(f30Rank(g[sd].abbr))}${esc(nick(g[sd].abbr))}</span></td>${g[sd].quarters.map((x) => `<td class="muted">${x}</td>`).join('')}<td class="${w ? 'b' : 'muted'}">${g[sd].pts}</td></tr>`;
+      const row = (sd, w) => `<tr><td><span class="tn" data-team="${g[sd].abbr}">${teamChip(g[sd].abbr)}${rk(f30Rank(g[sd].abbr))}${esc(nick(g[sd].abbr))}</span></td>${g[sd].quarters.map((x) => `<td class="muted">${x}</td>`).join('')}<td class="${w ? 'b' : 'muted'}">${g[sd].pts}</td></tr>`;
       return `<div class="panel" data-game="${esc(g.id)}"><div class="panel-hd"><span>Final${otLabel(g) ? ` · ${otLabel(g)}` : ''}</span><span class="label">at ${esc(g.home.abbr)}</span></div>
         <table class="t"><tbody>${row('away', !hw)}${row('home', hw)}</tbody></table></div>`;
     };
@@ -506,7 +618,7 @@
   // table.t components per docs/START-HERE.md's open schedule-wiring task.
   function renderSchedule() {
     const root = el('div');
-    if (isDemo) root.appendChild(el('div', 'demo-badge', 'Sample edition — set your export folder in Settings for the real paper'));
+    if (isDemo) root.appendChild(el('div', 'demo-badge', 'Sample edition — set your export folder in Settings for the real paper <button class="btn quiet small" data-open-settings>Open Settings</button>'));
     const panel = el('div', 'panel');
     if (!SCHED?.games?.length) {
       panel.appendChild(el('h2', null, 'Schedule'));
@@ -529,7 +641,7 @@
         right = g.date === SCHED.nextDate ? '<span class="label">Next up</span>' : '<span class="muted">Upcoming</span>';
       }
       const mine = g.date === SCHED.nextDate ? ' me' : '';
-      return `<tr class="${mine}"><td class="muted">${g.date}</td><td>${home ? 'vs' : 'at'} <span class="tn">${teamChip(oppAbbr)}${oppName}</span>${tv}</td><td>${right}</td></tr>`;
+      return `<tr class="${mine}"><td class="muted">${g.date}</td><td>${home ? 'vs' : 'at'} <span class="tn" data-team="${oppAbbr}">${teamChip(oppAbbr)}${oppName}</span>${tv}</td><td>${right}</td></tr>`;
     }).join('');
     const table = el('table', 't');
     table.innerHTML = `<thead><tr><th>Date</th><th>Opponent</th><th>Result</th></tr></thead><tbody>${rows}</tbody>`;
@@ -541,7 +653,7 @@
       slate.appendChild(el('h2', null, `League slate <span class="label">${SCHED.nextDate}</span>`));
       const srows = SCHED.nextDaySlate.map((g) => {
         const tv = g.nationalTv?.length ? ` <span class="muted">${g.nationalTv.join('/')}</span>` : '';
-        return `<tr><td><span class="tn">${teamChip(g.away)}${g.awayName}</span></td><td class="muted">at</td><td><span class="tn">${teamChip(g.home)}${g.homeName}</span>${tv}</td></tr>`;
+        return `<tr><td><span class="tn" data-team="${g.away}">${teamChip(g.away)}${g.awayName}</span></td><td class="muted">at</td><td><span class="tn" data-team="${g.home}">${teamChip(g.home)}${g.homeName}</span>${tv}</td></tr>`;
       }).join('');
       const t2 = el('table', 't');
       t2.innerHTML = `<tbody>${srows}</tbody>`;
@@ -565,14 +677,14 @@
   function renderRankings() {
     const pr = E.fairbanks30;
     const sec = el('section', 'panel pr');
-    if (!pr?.teams) { sec.innerHTML = `<h2>The Fairbanks 30</h2><p class="note">${E.errors?.fairbanks30 ? `This edition's rankings didn't come through: ${esc(E.errors.fairbanks30)}` : 'The power rankings are turned off in Settings > Budget.'}</p>`; return sec; }
+    if (!pr?.teams) { sec.innerHTML = `<h2>The Fairbanks 30</h2><p class="note">${E.errors?.fairbanks30 ? `This edition's rankings didn't come through: ${esc(E.errors.fairbanks30)}` : 'The power rankings are turned off in Settings > Budget.'}</p><button class="btn quiet" data-open-settings>Settings</button>`; return sec; }
     if (!pr?.teams?.length) { sec.innerHTML = '<h2>The Fairbanks 30</h2><p class="note">The power rankings run with every edition.</p>'; return sec; }
     const place = new Map();
     for (const [conf, rows] of Object.entries(E.standings ?? {})) rows.forEach((r, i) => place.set(r.abbr, { conf, n: i + 1, rec: `${r.w}-${r.l}` }));
     const move = (t) => (!pr.previous ? '' : t.prev == null ? '<span class="mv new">New</span>' : t.prev > t.rank ? `<span class="mv up">▲${t.prev - t.rank}</span>` : t.prev < t.rank ? `<span class="mv down">▼${t.rank - t.prev}</span>` : '<span class="mv same">–</span>');
     sec.innerHTML = `<h2>${esc(pr.byline)}'s power rankings<span class="label">All 30, not the standings</span></h2>
     ${pr.note ? `<p class="dek" style="margin:4px 0 12px;font-size:17px">${esc(pr.note)}</p>` : ''}
-    <ol class="pr-list${pr.previous ? '' : ' first'}">${pr.teams.map((t) => { const p = place.get(t.abbr); return `<li style="--tc:${esc(readableColor(t.abbr))}"><span class="pr-n">${t.rank}</span><span class="pr-mv">${move(t)}</span>${teamChip(t.abbr)}<div class="pr-b"><b>${esc(t.team)}</b> <span class="muted">${esc(p?.rec ?? t.record ?? '')}${p ? ` · ${ordinal(p.n)} in the ${esc(p.conf)}` : ''}</span><p>${esc(t.blurb)}</p></div></li>`; }).join('')}</ol>`;
+    <ol class="pr-list${pr.previous ? '' : ' first'}">${pr.teams.map((t) => { const p = place.get(t.abbr); return `<li style="--tc:${esc(readableColor(t.abbr))}"><span class="pr-n">${t.rank}</span><span class="pr-mv">${move(t)}</span>${teamChip(t.abbr)}<div class="pr-b"><b><span data-team="${esc(t.abbr)}">${esc(t.team)}</span></b> <span class="muted">${esc(p?.rec ?? t.record ?? '')}${p ? ` · ${ordinal(p.n)} in the ${esc(p.conf)}` : ''}</span><p>${esc(t.blurb)}</p></div></li>`; }).join('')}</ol>`;
     return sec;
   }
 
@@ -858,7 +970,7 @@
   const tline = (l, i) => `<div class="tline"${i != null ? ` data-line="${i}"` : ''}><b style="color:${speakerColor(l.speaker)}">${esc(l.speaker)}</b><p>${esc(l.text)}</p></div>`;
   function talkShowHtml(key) {
     const sh = E.shows?.[key], { name } = SHOWS[key];
-    if (!sh) return `<div class="onair"><div class="onair-hd"><div><span class="live">On air</span><h2>${name}</h2></div></div><div class="seg"><p class="note">${E.errors?.[key] ? `This edition's episode didn't come through: ${esc(E.errors[key])}` : 'This show is turned off in Settings > Budget, or this edition was written before it.'}</p></div></div>`;
+    if (!sh) return `<div class="onair"><div class="onair-hd"><div><span class="live">On air</span><h2>${name}</h2></div></div><div class="seg"><p class="note">${E.errors?.[key] ? `This edition's episode didn't come through: ${esc(E.errors[key])}` : 'This show is turned off in Settings > Budget, or this edition was written before it.'}</p><button class="btn quiet small" data-open-settings>Settings</button></div></div>`;
     const { segs } = showSegments(key), audio = canSpeak();
     return `<div class="onair" data-ep="${key}"><div class="onair-hd"><div><span class="live">On air</span><span class="show-name">${name}</span><h2>${esc(sh.subtitle ?? sh.title)}</h2>
         <div class="muted" style="font-size:13px;margin-top:4px">${esc(sh.cast ?? '')}</div></div>
@@ -917,7 +1029,7 @@
   }
   function tenDayHtml() {
     const sh = E.shows?.tenDay;
-    if (!sh) return `<div class="stream"><div class="stream-hd"><div><span class="live">Live</span><h2>The Ten-Day</h2></div></div><p class="note" style="padding:16px 22px">${E.errors?.tenDay ? `This edition's show didn't come through: ${esc(E.errors.tenDay)}` : 'The Ten-Day is turned off in Settings > Budget, or this edition was written before it.'}</p></div>`;
+    if (!sh) return `<div class="stream"><div class="stream-hd"><div><span class="live">Live</span><h2>The Ten-Day</h2></div></div><p class="note" style="padding:16px 22px">${E.errors?.tenDay ? `This edition's show didn't come through: ${esc(E.errors.tenDay)}` : 'The Ten-Day is turned off in Settings > Budget, or this edition was written before it.'}</p><p style="padding:0 22px 16px"><button class="btn quiet small" data-open-settings>Settings</button></p></div>`;
     const host = sh.host ?? 'Jace Rudd';
     const colorOf = (team) => { const a = abbrOf(team); return a ? readableColor(a) : 'var(--accent)'; };
     const lower = (g, big = false) => `<div class="l3${big ? ' big' : ''}" style="--tc:${esc(colorOf(g.team))}">${abbrOf(g.team) ? teamChip(abbrOf(g.team)) : ''}<div><b>${esc(g.name)}</b><span>${g.nickname ? `“${esc(g.nickname)}” · ` : ''}${esc(g.team ?? '')}</span></div></div>`;
@@ -1111,21 +1223,25 @@
       ${badges.length ? `<div class="ch-badges">${badges.filter(Boolean).map((b) => `<span>${b}</span>`).join('')}</div>` : ''}</div>
     ${right ? `<div class="ch-right">${right}</div>` : ''}</div>`;
   }
-  function columnChart(points, { height = 130, label = '' } = {}) {
+  function columnChart(points, { height = 130, label = '', signed = false } = {}) {
     if (!points.length) return '';
     const W = Math.max(560, points.length * 56), padB = 20, padT = 18, band = W / points.length, bw = Math.min(24, band * 0.6);
     const max = Math.max(1, ...points.map((p) => Math.abs(p.v)));
-    const zero = height - padB, span = height - padT - padB, r = 4;
+    const neg = signed && points.some((p) => p.v < 0), pos = !signed || points.some((p) => p.v > 0);
+    const plot = height - padT - padB, span = neg && pos ? plot / 2 : plot;
+    const zero = !neg ? height - padB : !pos ? padT : padT + span;
+    const r = 4;
     const bar = (x, v) => {
-      const h = Math.max(2, (Math.abs(v) / max) * span), y0 = zero, y1 = zero - h, rr = Math.min(r, h / 2);
-      return `M${x} ${y0} V${y1 + rr} Q${x} ${y1} ${x + rr} ${y1} H${x + bw - rr} Q${x + bw} ${y1} ${x + bw} ${y1 + rr} V${y0} Z`;
+      const h = Math.max(2, (Math.abs(v) / max) * span), up = v >= 0, y0 = zero, y1 = up ? zero - h : zero + h, rr = Math.min(r, h / 2);
+      return up ? `M${x} ${y0} V${y1 + rr} Q${x} ${y1} ${x + rr} ${y1} H${x + bw - rr} Q${x + bw} ${y1} ${x + bw} ${y1 + rr} V${y0} Z`
+        : `M${x} ${y0} V${y1 - rr} Q${x} ${y1} ${x + rr} ${y1} H${x + bw - rr} Q${x + bw} ${y1} ${x + bw} ${y1 - rr} V${y0} Z`;
     };
     const top = points.reduce((a, p, i) => (Math.abs(p.v) > Math.abs(points[a].v) ? i : a), 0);
     return `<figure class="colchart"><svg viewBox="0 0 ${W} ${height}" preserveAspectRatio="xMinYMid meet" role="img" aria-label="${esc(label)}">
     <line x1="0" x2="${W}" y1="${zero}" y2="${zero}" class="axis"/>
-    ${points.map((p, i) => { const x = i * band + (band - bw) / 2;
-      return `<g class="col"><title>${esc(p.tip)}</title><rect x="${i * band}" y="0" width="${band}" height="${height}" fill="transparent"/><path d="${bar(x, p.v)}" class="one"/>
-        ${i === top ? `<text x="${x + bw / 2}" y="${zero - Math.max(2, (Math.abs(p.v) / max) * span) - 5}" text-anchor="middle" class="val">${esc(p.label ?? p.v)}</text>` : ''}
+    ${points.map((p, i) => { const x = i * band + (band - bw) / 2; const cls = signed ? (p.v >= 0 ? 'pos' : 'neg') : 'one';
+      return `<g class="col" data-tip="${esc(p.tip)}"><rect x="${i * band}" y="0" width="${band}" height="${height}" fill="transparent"/><path d="${bar(x, p.v)}" class="${cls}"/>
+        ${i === top ? `<text x="${x + bw / 2}" y="${p.v >= 0 ? zero - Math.max(2, (Math.abs(p.v) / max) * span) - 5 : zero + Math.max(2, (Math.abs(p.v) / max) * span) + 13}" text-anchor="middle" class="val">${esc(p.label ?? p.v)}</text>` : ''}
         <text x="${x + bw / 2}" y="${height - 5}" text-anchor="middle" class="tick">${esc(p.x)}</text></g>`; }).join('')}
   </svg></figure>`;
   }
@@ -1151,7 +1267,7 @@
         <div class="panel"><h2>${esc(c.year)} season<span class="label">${c.gamesPlayed} game${c.gamesPlayed === 1 ? '' : 's'} · ${c.gamesStarted} start${c.gamesStarted === 1 ? '' : 's'}</span></h2>
           ${pills.length ? `<div class="pills">${pills.map(([k, v]) => `<div class="pill"><span>${k}</span><b class="num">${esc(v)}</b></div>`).join('')}</div>` : '<p class="note">No stats yet this season.</p>'}</div></div>
       ${c.log.length ? `<div class="panel" style="margin-top:16px"><h2>Game log</h2><table class="t"><thead><tr><th class="l">Date</th><th class="l">Opponent</th><th class="l">Line</th></tr></thead><tbody>
-        ${c.log.map((g) => `<tr><td class="l">${esc(g.date)}</td><td><span class="tn">${teamChip(g.opp)}${g.home ? '' : '@ '}${esc(g.opp)}</span></td><td class="l wrap-ok">${esc(g.line)}</td></tr>`).join('')}</tbody></table></div>` : ''}
+        ${c.log.map((g) => `<tr><td class="l">${esc(g.date)}</td><td><span class="tn" data-team="${g.opp}">${teamChip(g.opp)}${g.home ? '' : '@ '}${esc(g.opp)}</span></td><td class="l wrap-ok">${esc(g.line)}</td></tr>`).join('')}</tbody></table></div>` : ''}
       ${c.career.length ? `<div class="panel" style="margin-top:16px"><h2>Career<span class="label">From the game's records</span></h2><table class="t"><thead><tr><th class="l">Season</th><th>G</th><th class="l">Stats</th></tr></thead><tbody>
         ${c.career.map((x) => `<tr><td class="l">${esc(x.season)}${x.team && x.team !== c.team ? ` <span class="muted">${esc(x.team)}</span>` : ''}</td><td>${x.games}</td><td class="l wrap-ok">${esc(x.line)}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
   }
@@ -1692,6 +1808,8 @@
     const btn = $('#settingsToggle'), dlg = byId('settings');
     if (!btn || !dlg || btn.onclick) return;
     btn.onclick = () => { if (!dlg.open) dlg.showModal?.(); };
+    // PressBox's data-open-settings: any "turned off in Settings" note opens it.
+    document.addEventListener?.('click', (e) => { if (e.target.closest?.('[data-open-settings]') && !dlg.open) dlg.showModal?.(); });
     const close = byId('settingsClose');
     if (close) close.onclick = () => dlg.close();
     // The top bar's Sync (PressBox's "Sync save").
@@ -1712,6 +1830,7 @@
     isDemo = !state?.edition;
     E = state?.edition ? { ...state.edition, number: state.current ?? state.edition.number, dateRange: state.dateRange ?? state.edition.dateRange } : window.EDITION;
     SCHED = state?.edition ? (state.schedule ?? null) : (window.EDITION.schedule ?? null);
+    TEAMS = state?.edition ? (state.teams ?? null) : null;
 
     renderTicker();
     renderWriterRail();

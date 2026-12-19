@@ -51,6 +51,7 @@ export function startServer({ config, demo = null }) {
       if (req.method === 'GET' && url.pathname === '/api/lore') return send(200, await service.getLore());
       if (req.method === 'POST' && url.pathname === '/api/lore') return send(200, await service.saveLore(await readBody()));
       if (req.method === 'GET' && url.pathname === '/api/usage') return send(200, await service.usageReport());
+      if (req.method === 'GET' && url.pathname === '/api/teamstory') return send(200, await service.teamStory(url.searchParams.get('team') ?? ''));
       if (req.method === 'GET' && url.pathname === '/api/settings') {
         const { apiKey, ...rest } = config;
         return send(200, { ...rest, hasApiKey: !!apiKey });
