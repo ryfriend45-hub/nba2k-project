@@ -297,3 +297,40 @@ test('lore picks come with the paper; ticked ones go into canon with the season;
   assert.ok(d.narrative.length > 10);
   setClientForTests(null);
 });
+
+test('the season in review: the report from the archive, the review, the vote, the banquet, and storylines carried into next season', async () => {
+  const { exportsDir, dataDir } = await writeFourGameExport();
+  const { service } = makeService({ dataDir, exportsDir, team: 'AAA', models: { main: 'claude-sonnet-5' } });
+  setClientForTests(fakeGenerator());
+  await service.run();
+  let r = await service.seasonReview();
+  assert.equal(r.record.w + r.record.l, r.played);
+  assert.ok(r.played >= 3);
+  assert.ok(r.leaders.length > 0);
+  assert.ok(r.pbAwards.candidates.length > 0);
+  assert.equal(r.written, null);
+  r = await service.seasonReview(r.season, { write: true, note: 'Be harsh.' });
+  assert.ok(r.written.piece.headline);
+  assert.ok(r.written.piece.carryForward.length >= 1);
+  const c = await service.carryStorylines(r.season, [0]);
+  assert.equal(c.added.length, 1);
+  r = await service.seasonReview(r.season);
+  assert.deepEqual(r.written.carried, [0]);
+  assert.equal(r.carriedStories.length, 1);
+  assert.equal(r.carriedStories[0].openedIn, r.nextSeason);
+  const st = await service.getState(1);
+  assert.ok(st.edition.storylines.some((x) => x.id === r.carriedStories[0].id));
+  await service.editStoryline(r.carriedStories[0].id, { title: 'A new title' });
+  // The vote and the banquet.
+  if (r.pbAwards.finalists) { await service.seasonAwards(r.season, { vote: true }); const v = await service.seasonReview(r.season); assert.ok(v.pbAwards.stored.national.results.length >= 1); }
+  const who = r.pbAwards.candidates[0].name;
+  const t = await service.seasonAwards(r.season, { picks: { mvp: { name: who, note: 'He carried us.' }, hustle: { name: 'Nobody Real' } } });
+  assert.deepEqual(Object.keys(t.awards.picks), ['mvp']);
+  assert.ok(t.awards.story.headline);
+  const n = await service.nextSeason(r.season, { write: true });
+  assert.ok(n.storylines.length >= 1);
+  const o = await service.openNextSeason(r.season, [0]);
+  assert.equal(o.added.length, 1);
+  await assert.rejects(service.openNextSeason(r.season, [0]), /Tick at least one/);
+  setClientForTests(null);
+});

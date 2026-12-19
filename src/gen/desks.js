@@ -116,6 +116,70 @@ Choices are what Ryan does or says, four genuinely different ways (e.g. talk to 
     maxTokens: 1200,
   },
 
+  // The season in review (PressBox's review desk): the beat writer's long read.
+  seasonReview: {
+    tier: 'main',
+    task: (complete) => `Write Priya Sandoval's SEASON IN REVIEW for the Charlotte Hornets from THE SEASON below${complete ? '' : ": the season isn't over, so it's the season so far, and says so"}.
+- headline and dek: the verdict on the year.
+- paragraphs: 6-9 paragraphs, the long read: the verdict, how it went (the stretches, the streaks, the defining games by date and opponent), who carried it, Ryan Friend's year in his numbers (quote him only from RYAN FRIEND'S OWN WORDS, word for word, or not at all), what it means.
+- grades: five units, each a letter grade (A+ to F) and one sentence why from the numbers: Offense, Defense, The bench, The rotation and coaching, Ryan Friend.
+- turningPoint: one game (its date and opponent, as in RESULTS) and why the season turned there.
+- mvp: the Hornets' most valuable player by the numbers, and why.
+- lookAhead: two or three sentences on what next season needs (never predict results).
+- storylineEndings: one per storyline in THE STORYLINES, how it ended (or where it stands), from the numbers.
+- carryForward: 2-4 storylines that aren't finished and should open next season: title (the question, under 70 characters), why (1-2 sentences from THE SEASON), watch (what will answer it).
+Every number, date, opponent and name exactly as THE SEASON gives it; leave a detail out rather than guess.`,
+    schema: () => obj({
+      headline: str(), dek: str(), byline: str('"Priya Sandoval"'),
+      paragraphs: arr(str(), '6-9 paragraphs', { min: 3, max: 10, lenient: true }),
+      grades: arr(obj({ unit: str(), grade: str('A+ to F'), why: str('one sentence') }), 'five units', { min: 1, max: 6, lenient: true }),
+      turningPoint: obj({ date: str('YYYY-MM-DD'), opponent: str(), why: str() }),
+      mvp: obj({ name: str(), why: str() }),
+      lookAhead: str(),
+      storylineEndings: arr(obj({ title: str(), ending: str() }), 'one per storyline', { min: 0, max: 8, lenient: true }),
+      carryForward: arr(obj({ title: str(), why: str(), watch: str() }), '2-4 storylines', { min: 1, max: 4, lenient: true }),
+    }),
+    maxTokens: 6000,
+  },
+  // The paper's own awards night (PressBox's awardsNight): the twelve-voter panel.
+  awardsNight: {
+    tier: 'main',
+    task: `Run THE BOX SCORE'S AWARDS below: the panel votes and the paper hands out its own awards for the season. These are the paper's awards, not the game's; never mention the game's awards or their winners.
+- intro: two or three sentences opening the night (the season in a line, what the panel weighed).
+- awards: one per award, in that order, each with: award (its id, in brackets), picks (all 12 voters, one each: voter id and choice, the finalist number he or she puts first; each votes by his or her own lens in THE PANEL; the votes don't have to be unanimous and a close race should look close), presentation (two sentences on why the winner won, the numbers from the finalist line; the winner is whoever gets the most first-place picks: say the name), voice (one voter's line on the race: speaker id and text, an argument, not a summary).
+Facts only from the finalist lines: names, teams, positions and every number exactly. Players and coaches are never quoted.`,
+    schema: () => obj({
+      intro: str('two or three sentences'),
+      awards: arr(obj({
+        award: str('the award id'),
+        picks: arr(obj({ voter: oneOf('beat', 'notebook', 'column', 'nadia', 'dana', 'rodney', 'simone', 'gil', 'tmab', 'benny', 'lukas', 'jace'), choice: int('finalist number') }), 'all 12 voters', { lenient: true, max: 12 }),
+        presentation: str('two sentences'),
+        voice: obj({ speaker: oneOf('beat', 'notebook', 'column', 'nadia', 'dana', 'rodney', 'simone', 'gil', 'tmab', 'benny', 'lukas', 'jace'), text: str('one line') }),
+      }), 'one per award', { min: 1, max: 6 }),
+    }),
+    maxTokens: 9000,
+  },
+  // The team's awards banquet (PressBox's banquet): the owner picked the winners.
+  banquet: {
+    tier: 'fast',
+    task: `Write Priya Sandoval's story on the Hornets' end-of-season team awards, from THE TEAM AWARDS below: the winners were picked by the room. For each award: the winner and why, from his numbers in THE SEASON. Where a line of Ryan Friend's is given, quote it word for word as his and nothing else from him; nobody else is quoted. headline, dek, then 4-7 short paragraphs.`,
+    schema: () => obj({ headline: str(), dek: str(), paragraphs: arr(str(), '4-7 paragraphs', { min: 2, max: 8, lenient: true }) }),
+    maxTokens: 3000,
+  },
+  // Headed into next season (PressBox's nextSeason): the storylines to open.
+  nextSeason: {
+    tier: 'main',
+    task: `The season is over. As the paper's storyline editor, propose the MAJOR STORYLINES HEADED INTO NEXT SEASON from THE SEASON and THE LEAGUE below: 6-10 in all, about half the Hornets' and half the league's.
+- The Hornets' (scope "team"): start from the season in review's carry-over picks when they still hold, then the roster (who carried it, who's young, Ryan Friend's second year), the conference, the expectations.
+- The league's (scope "league"): the champion's title defense, the contenders, the teams due a step back or a jump, a star's season. Each is about one team (teams[0] is that team).
+Each: title (the question, under 70 characters), why (1-2 sentences, every fact from THE SEASON or THE LEAGUE), watch (what will answer it during the season), teams (abbreviations as in the facts; the team it's about first), players (spelled as in the facts).
+Never predict results; no contracts, trades or money the facts don't show.`,
+    schema: () => obj({
+      storylines: arr(obj({ scope: oneOf('team', 'league'), title: str(), why: str(), watch: str(), teams: arr(str()), players: arr(str()) }), '6-10 storylines', { min: 1, max: 10 }),
+    }),
+    maxTokens: 4000,
+  },
+
   // Lore picks (PressBox's loreCandidates): what a paper created worth keeping.
   lorePicks: {
     tier: 'fast',

@@ -53,6 +53,11 @@ export function startServer({ config, demo = null }) {
       if (req.method === 'GET' && url.pathname === '/api/usage') return send(200, await service.usageReport());
       if (req.method === 'GET' && url.pathname === '/api/rivalry') { const n = url.searchParams.get('edition'); return send(200, await service.rivalry(url.searchParams.get('opponent') ?? '', n ? Number(n) : null)); }
       if (req.method === 'POST' && url.pathname === '/api/predict') { const b = await readBody(); return send(200, await service.predict(b.number ?? null, b.forced ?? {})); }
+      if (req.method === 'GET' && url.pathname === '/api/season') return send(200, await service.seasonReview(url.searchParams.get('season') || null));
+      if (req.method === 'POST' && url.pathname === '/api/season') { const b = await readBody(); return send(200, await service.seasonReview(b.season ?? null, b)); }
+      if (req.method === 'POST' && url.pathname === '/api/seasonawards') { const b = await readBody(); return send(200, await service.seasonAwards(b.season, b)); }
+      if (req.method === 'POST' && url.pathname === '/api/nextseason') { const b = await readBody(); return send(200, await service.nextSeason(b.season, b)); }
+      if (req.method === 'POST' && url.pathname === '/api/carry') { const b = await readBody(); return send(200, b.next ? await service.openNextSeason(b.season, b.picks) : await service.carryStorylines(b.season, b.picks)); }
       if (req.method === 'POST' && url.pathname === '/api/lorepicks') { const b = await readBody(); return send(200, b.find ? await service.findLorePicks(b.number) : await service.settleLorePicks(b.number, b)); }
       if (req.method === 'POST' && url.pathname === '/api/loredraft') return send(200, await service.draftLore());
       if (req.method === 'GET' && url.pathname === '/api/receipts') return send(200, await service.receipts());

@@ -22,6 +22,7 @@ import { leagueTeams } from './gen/teams.js';
 import { keyPlayerVoices, voicesFacts } from './gen/voices.js';
 import { lockerFacts, SCENE_LENGTH } from './gen/scenes.js';
 import { stancesOf, settle, receiptsFacts } from './gen/receipts.js';
+import { seasonFacts, finalistsFacts, tallyVote, leagueFacts } from './gen/season.js';
 
 // MVP/Rookie ladders start once there's enough of the season to rank
 // (docs/STYLE-GUIDE.md section 2: "every edition from the 3rd on").
@@ -425,6 +426,38 @@ export function teamResolver(archive, season) {
   return (nick) => { const n = String(nick ?? '').trim().toLowerCase().replace(/^the /, ''); if (!n) return null; return rows.find((r) => r.abbr.toLowerCase() === n || String(r.name).toLowerCase().endsWith(n))?.abbr ?? null; };
 }
 
+// ---- The season's end (PressBox's season in review, awards night, banquet, next season) ----
+// kind: review | vote | banquet | next. One call each; the review is gated like the paper.
+export async function seasonDesk({ archive, kind, report, config, lore = null, note = '', picks = null }) {
+  const usage = [];
+  const ctx = { usage, cacheDir: config?.cacheDir, ttl: config?.cache?.ttl ?? '1h', responseCache: false };
+  const model = config?.models?.main;
+  const facts = [seasonFacts(report), lore ? loreFacts(lore, report.season) : ''];
+  const dir = note?.trim() ? `\n\nTHE OWNER'S DIRECTION: "${note.trim().slice(0, 600)}". Follow it within the rules above (facts still come only from the facts).` : '';
+  if (kind === 'review') {
+    const draft = await generate({ facts: facts.filter(Boolean), task: DESKS.seasonReview.task(report.complete) + dir, schema: DESKS.seasonReview.schema(), model, maxTokens: DESKS.seasonReview.maxTokens, label: 'season review', ctx });
+    const asOf = report.games.at(-1)?.date ?? null;
+    const copyModel = (config?.budget?.copyDesk ?? 'main') === 'off' ? null : model;
+    const { section, report: verification } = await gateSection('season review', draft, { idx: buildIndex(archive, { season: report.season, asOf }), facts, model: copyModel, ctx });
+    return { section, verification, usage };
+  }
+  if (kind === 'vote') {
+    const f = report.pbAwards.finalists;
+    if (!f?.awards?.length) throw new Error('No finalists yet: the paper needs season lines to vote on.');
+    const out = await generate({ facts: [finalistsFacts(f)], task: DESKS.awardsNight.task, schema: DESKS.awardsNight.schema(), model, maxTokens: DESKS.awardsNight.maxTokens, label: 'awards night', ctx });
+    return { section: tallyVote(f, out), usage };
+  }
+  if (kind === 'banquet') {
+    const lines = report.pbAwards.teamAwards.filter((a) => picks?.[a.id]?.name).map((a) => `  ${a.label}: ${picks[a.id].name}${picks[a.id].note?.trim() ? `. Ryan Friend's words on it (quote word for word): "${picks[a.id].note.trim()}"` : ''}`);
+    const out = await generate({ facts: [...facts.filter(Boolean), `THE TEAM AWARDS\n${lines.join('\n')}`], task: DESKS.banquet.task, schema: DESKS.banquet.schema(), model: config?.models?.fast ?? model, maxTokens: DESKS.banquet.maxTokens, label: 'banquet', ctx });
+    return { section: out, usage };
+  }
+  const extra = [leagueFacts(archive, report.season, (t) => CONFERENCE[t] ?? 'League')];
+  if (report.carryForward?.length) extra.push(`THE SEASON IN REVIEW'S CARRY-OVER PICKS\n${report.carryForward.map((c) => `  "${c.title}": ${c.why}`).join('\n')}`);
+  const out = await generate({ facts: [...facts.filter(Boolean), ...extra], task: DESKS.nextSeason.task + dir, schema: DESKS.nextSeason.schema(), model, maxTokens: DESKS.nextSeason.maxTokens, label: 'next season', ctx });
+  return { section: { storylines: (out?.storylines ?? []).filter((x) => x.title?.trim()) }, usage };
+}
+
 // ---- Lore picks and the account (PressBox's loreCandidates / loreNarrative) ----
 // What an edition created, in short, labelled by where it ran (PressBox's weekDigest).
 export function editionDigest(e) {
@@ -646,7 +679,7 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   // pure arithmetic, nothing invented. null once there's nothing to show yet.
   const rivalRookies = rivalRookieStoryline(friendVsFlemings(archive, season, asOf));
   edition.keyPlayers = keyPlayers;
-  edition.storylines = applyStoryEdits(rivalRookies ? [rivalRookies] : [], config?.storyEdits);
+  edition.storylines = applyStoryEdits([...(rivalRookies ? [rivalRookies] : []), ...(config?.carriedStories ?? []).filter((x) => x.openedIn === season)], config?.storyEdits);
 
   // Home-page dashboard data (PressBox's standingsCard/nextCard/leaderCards):
   // pure arithmetic over the archive, same as matchupContext/playerTracker.

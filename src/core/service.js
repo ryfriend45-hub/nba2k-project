@@ -11,7 +11,10 @@ import path from 'node:path';
 import { openArchive } from '../archive.js';
 import { syncLeague, latestSnapshot } from '../sync.js';
 import { readLore, writeLore } from '../lore.js';
-import { prepareEdition, publishEdition, REWRITE_SECTIONS, applyStoryEdits, pressDesk, gradePress, pressWords, lockerDesk, teamResolver, lorePicksDesk, careerLines } from '../pipeline.js';
+import { prepareEdition, publishEdition, REWRITE_SECTIONS, applyStoryEdits, pressDesk, gradePress, pressWords, lockerDesk, teamResolver, lorePicksDesk, careerLines, seasonDesk } from '../pipeline.js';
+import { seasonReport, nextSeasonOf, carriedStory } from '../gen/season.js';
+import { seasonAwards as gameAwards } from '../gen/honors.js';
+import { CONFERENCE } from '../ingest/sigil.js';
 import { stancesOf, settle, castRecord } from '../gen/receipts.js';
 import { sceneTriggers, applyMeeting, SCENE_LENGTH, ROOM_START } from '../gen/scenes.js';
 import { hasApiKey, summarizeUsage, generate } from '../gen/claude.js';
@@ -59,7 +62,7 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     if (demo) throw new Error('Storylines are kept per league. Point Settings at your exports.');
     const n = listEditionNumbers().at(-1);
     const latest = n ? readEdition(n) : null;
-    if (!(latest?.edition?.storylines ?? []).some((x) => x.id === id)) throw new Error('That storyline is no longer in the record.');
+    if (!(latest?.edition?.storylines ?? []).some((x) => x.id === id) && !readCarried().some((x) => x.id === id)) throw new Error('That storyline is no longer in the record.');
     const clean = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
     const all = readStoryEdits();
     const prev = all[id] ?? {};
@@ -178,6 +181,152 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     fs.writeFileSync(recordFile(), JSON.stringify(all, null, 2));
   }
   async function pressRecord() { return demo ? [] : readRecord(); }
+
+  // ---- The season's end (PressBox's Season tab) ----
+  // season-<season>.json: { review: { piece, complete, carried, verification }, next: { storylines, opened }, awards: { national, team } }.
+  const seasonFile = (y) => path.join(dataDir(), `season-${String(y).replace(/[^0-9-]/g, '')}.json`);
+  const readSeason = (y) => { try { return JSON.parse(fs.readFileSync(seasonFile(y), 'utf8')); } catch { return {}; } };
+  const writeSeason = (y, v) => { fs.mkdirSync(dataDir(), { recursive: true }); fs.writeFileSync(seasonFile(y), JSON.stringify(v, null, 2)); };
+  const carriedFile = () => path.join(dataDir(), 'carried-storylines.json');
+  const readCarried = () => { try { return JSON.parse(fs.readFileSync(carriedFile(), 'utf8')); } catch { return []; } };
+  const writeCarried = (v) => { fs.mkdirSync(dataDir(), { recursive: true }); fs.writeFileSync(carriedFile(), JSON.stringify(v, null, 2)); };
+  async function buildSeasonReport(a, season) {
+    const cfg = getConfig();
+    const team = cfg.team ?? 'CHA';
+    const cur = a.one('SELECT season FROM syncs ORDER BY id DESC LIMIT 1')?.season;
+    const y = season ?? cur;
+    if (!y) throw new Error('Sync your exports first.');
+    const players = (await latestSnapshot(dataDir()).catch(() => null))?.players ?? [];
+    const positions = new Map(players.filter((p) => p.position).map((p) => [p.name, p.position]));
+    const eds = listEditionNumbers().map((k) => ({ k, x: readEdition(k) })).filter((e) => e.x?.edition && SEASON_OF(e.x) === y);
+    const last = eds.at(-1)?.x?.edition;
+    const rc = y === cur ? await receipts().catch(() => ({ cast: [] })) : { cast: [] };
+    const report = seasonReport(a, y, team, {
+      focus: cfg.focusPlayer ?? 'Ryan Friend', positions, conference: (t) => CONFERENCE[t] ?? 'League',
+      awards: gameAwards(a, y, team, { positions }), storylines: last?.storylines ?? [],
+      cast: rc.cast.map((c) => ({ name: c.name, right: c.right, wrong: c.wrong, open: c.open })),
+      ryanWords: eds.flatMap(({ x }) => pressWords(x.edition.press)).slice(-20), rookieYear: Number(String(y).slice(0, 4)),
+    });
+    return { report, cfg, cur };
+  }
+  async function seasonReview(season = null, { write = false, note = '' } = {}) {
+    if (demo) throw new Error('The season in review is built from your league archive. Point Settings at your exports.');
+    const a = await openArchive(dataDir());
+    let report, cfg;
+    try { ({ report, cfg } = await buildSeasonReport(a, season)); } finally { a.close(); }
+    const stored = readSeason(report.season);
+    if (write) {
+      if (!hasApiKey()) throw new Error('Add your Anthropic API key in Settings to write the season in review.');
+      await job(async () => {
+        emit(`Writing the ${report.season} season in review…`);
+        const lore = await readLore(dataDir()).catch(() => null);
+        const b = await openArchive(dataDir());
+        let out;
+        try { out = await seasonDesk({ archive: b, kind: 'review', report, config: cfg, lore, note }); } finally { b.close(); }
+        const s2 = readSeason(report.season);
+        writeSeason(report.season, { ...s2, review: { piece: out.section, complete: report.complete, carried: [], verification: out.verification, writtenAt: new Date().toISOString(), usage: summarizeUsage(out.usage, cfg.pricing) } });
+        emit('The season in review is written.');
+      });
+      return seasonReview(report.season);
+    }
+    const carried = readCarried();
+    return { ...report, written: stored.review ?? null, next: stored.next ?? null, nextSeason: nextSeasonOf(report.season),
+      pbAwards: { ...report.pbAwards, stored: stored.awards ?? null }, carriedStories: carried.filter((x) => x.carriedFrom === report.season),
+      canPropose: report.complete, hasApiKey: hasApiKey() };
+  }
+  async function seasonAwards(season, { vote = false, picks = null } = {}) {
+    if (demo) throw new Error("The paper's awards come from your own league.");
+    const a = await openArchive(dataDir());
+    let report, cfg;
+    try { ({ report, cfg } = await buildSeasonReport(a, season)); } finally { a.close(); }
+    const y = report.season;
+    if (vote) {
+      if (!hasApiKey()) throw new Error('Add your Anthropic API key in Settings to run the vote.');
+      await job(async () => {
+        emit('The panel is voting…');
+        const b = await openArchive(dataDir());
+        let out;
+        try { out = await seasonDesk({ archive: b, kind: 'vote', report, config: cfg }); } finally { b.close(); }
+        const s2 = readSeason(y);
+        writeSeason(y, { ...s2, awards: { ...(s2.awards ?? {}), national: { ...out.section, votedAt: new Date().toISOString(), usage: summarizeUsage(out.usage, cfg.pricing) } } });
+        emit('The votes are in.');
+      });
+      return { voted: true };
+    }
+    const clean = {};
+    for (const aw of report.pbAwards.teamAwards) {
+      const p = picks?.[aw.id];
+      if (p?.name && report.pbAwards.candidates.some((c) => c.name === p.name)) clean[aw.id] = { name: p.name, note: String(p.note ?? '').trim().slice(0, 300) };
+    }
+    if (!Object.keys(clean).length) throw new Error('Pick at least one winner.');
+    const s2 = readSeason(y);
+    const team = { picks: clean, story: s2.awards?.team?.story ?? null, savedAt: new Date().toISOString() };
+    writeSeason(y, { ...s2, awards: { ...(s2.awards ?? {}), team } });
+    if (hasApiKey()) await job(async () => {
+      emit('Writing up the banquet…');
+      const b = await openArchive(dataDir());
+      let out;
+      try { out = await seasonDesk({ archive: b, kind: 'banquet', report, config: cfg, picks: clean }); } finally { b.close(); }
+      const s3 = readSeason(y);
+      writeSeason(y, { ...s3, awards: { ...(s3.awards ?? {}), team: { ...team, story: out.section, usage: summarizeUsage(out.usage, cfg.pricing) } } });
+      emit('The banquet story is written.');
+    });
+    return { saved: true, awards: readSeason(y).awards?.team ?? team };
+  }
+  async function nextSeason(season, { write = false, note = '' } = {}) {
+    if (demo) throw new Error("Next season's storylines come from your own league.");
+    const y = String(season);
+    if (!write) return readSeason(y).next ?? null;
+    if (!hasApiKey()) throw new Error('Add your Anthropic API key in Settings first.');
+    const a = await openArchive(dataDir());
+    let report, cfg;
+    try { ({ report, cfg } = await buildSeasonReport(a, y)); } finally { a.close(); }
+    report.carryForward = readSeason(y).review?.piece?.carryForward ?? [];
+    await job(async () => {
+      emit("Proposing next season's storylines…");
+      const lore = await readLore(dataDir()).catch(() => null);
+      const b = await openArchive(dataDir());
+      let out;
+      try { out = await seasonDesk({ archive: b, kind: 'next', report, config: cfg, lore, note }); } finally { b.close(); }
+      const s2 = readSeason(y);
+      writeSeason(y, { ...s2, next: { storylines: out.section.storylines, opened: [], writtenAt: new Date().toISOString(), usage: summarizeUsage(out.usage, cfg.pricing) } });
+      emit("Next season's storylines are proposed.");
+    });
+    return readSeason(y).next;
+  }
+  // The owner's picks open as next season's first storylines (PressBox's carryForward / openNextSeason).
+  function openStories(y, list, picks, prefix, done) {
+    const idx = (Array.isArray(picks) ? picks : []).map(Number).filter((i) => Number.isInteger(i) && i >= 0 && i < list.length && !done.includes(i));
+    if (!idx.length) throw new Error('Tick at least one storyline.');
+    const carried = readCarried();
+    const added = [];
+    for (const i of idx) {
+      const id = `${prefix}-${y}-${i}`;
+      if (carried.some((x) => x.id === id)) continue;
+      carried.push({ ...carriedStory(list[i], { id, season: nextSeasonOf(y), from: y }), proposalIndex: i });
+      added.push(list[i].title);
+    }
+    writeCarried(carried);
+    return { idx, added };
+  }
+  async function carryStorylines(season, picks = []) {
+    if (demo) return { ok: true, demo: true };
+    const y = String(season), st = readSeason(y);
+    const list = st.review?.piece?.carryForward ?? [];
+    if (!list.length) throw new Error('The season in review has no storylines to carry over.');
+    const { idx, added } = openStories(y, list, picks, 'carry', st.review.carried ?? []);
+    writeSeason(y, { ...st, review: { ...st.review, carried: [...new Set([...(st.review.carried ?? []), ...idx])] } });
+    return { ok: true, added };
+  }
+  async function openNextSeason(season, picks = []) {
+    if (demo) return { ok: true, demo: true };
+    const y = String(season), st = readSeason(y);
+    const list = st.next?.storylines ?? [];
+    if (!list.length) throw new Error('Propose the storylines first.');
+    const { idx, added } = openStories(y, list, picks, 'next', st.next.opened ?? []);
+    writeSeason(y, { ...st, next: { ...st.next, opened: [...new Set([...(st.next.opened ?? []), ...idx])] } });
+    return { ok: true, added };
+  }
 
   // ---- Lore picks and the account (PressBox's lore picks / draftLoreNarrative) ----
   // One short call reads a paper for what it created worth keeping; the owner
@@ -450,7 +599,7 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
         emit(`Writing edition ${prep.number}…`);
         const players = (await latestSnapshot(dataDir()).catch(() => null))?.players ?? [];
         const lore = await readLore(dataDir()).catch(() => null);
-        const { edition, usage } = await publishEdition({ archive: a, season, games: prep.games, asOf: prep.asOf, config: { ...cfg, storyEdits: readStoryEdits(), playerVoices: readVoices(), lockerStories: readScenes().stories }, number: prep.number, players, lore, previous: readEdition(prep.number - 1)?.edition ?? null, ryanWords: pressWords(readEdition(prep.number - 1)?.edition?.press) });
+        const { edition, usage } = await publishEdition({ archive: a, season, games: prep.games, asOf: prep.asOf, config: { ...cfg, storyEdits: readStoryEdits(), playerVoices: readVoices(), lockerStories: readScenes().stories, carriedStories: readCarried() }, number: prep.number, players, lore, previous: readEdition(prep.number - 1)?.edition ?? null, ryanWords: pressWords(readEdition(prep.number - 1)?.edition?.press) });
         edition.number = prep.number;
         edition.dateRange = prep.dateRange;
         // Lore picks come with each paper (one short call; PressBox's lorePicksFor).
@@ -495,7 +644,7 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
         if (!games.length) throw new Error(`The archive has none of edition ${n}'s games.`);
         const players = (await latestSnapshot(dataDir()).catch(() => null))?.players ?? [];
         const lore = await readLore(dataDir()).catch(() => null);
-        const { edition, usage } = await publishEdition({ archive: a, season, games, asOf: through, config: { ...cfg, storyEdits: readStoryEdits(), playerVoices: readVoices(), lockerStories: readScenes().stories }, number: n, players, lore,
+        const { edition, usage } = await publishEdition({ archive: a, season, games, asOf: through, config: { ...cfg, storyEdits: readStoryEdits(), playerVoices: readVoices(), lockerStories: readScenes().stories, carriedStories: readCarried() }, number: n, players, lore,
           previous: readEdition(n - 1)?.edition ?? null, only, note: redo ? '' : note, existing: x.edition, ryanWords: pressWords(readEdition(n - 1)?.edition?.press) });
         edition.number = n;
         edition.dateRange = x.dateRange ?? x.edition.dateRange;
@@ -553,6 +702,8 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     for (const p of snap?.players ?? []) if (p.team && (p.injuries ?? []).length) (injuries[p.team] ??= []).push({ name: p.name, position: p.position ?? null, overall: p.overall ?? null, injuries: p.injuries });
     // The key players and their voices, with the owner's latest voices.
     const team = cfg.team ?? 'CHA';
+    // Storylines carried into next season show from the moment they're opened (PressBox's "Next season" filter).
+    if (found?.edition) { const have = new Set((found.edition.storylines ?? []).map((x) => x.id)); const more = readCarried().filter((x) => !have.has(x.id)); if (more.length) found.edition.storylines = [...(found.edition.storylines ?? []), ...applyStoryEdits(more, readStoryEdits()).map((x) => ({ ...x, upcoming: true }))]; }
     if (found?.edition && teams?.[team]?.keyPlayers) found.edition.keyPlayers = keyPlayerVoices(teams[team].keyPlayers, snap?.players ?? [], readVoices(), { focus: cfg.focusPlayer ?? 'Ryan Friend' });
     return { editions: numbers, current: n, edition: found?.edition ?? null, dateRange: found?.dateRange ?? null, schedule, teams, rivals: rivalsOf(cfg.team ?? 'CHA'),
       injuries, injuriesAsOf: snap?.asOf ?? null,
@@ -683,5 +834,5 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     return writeLore(dataDir(), input);
   }
 
-  return { sync, run, syncIfChanged, getState, watch, usageReport, teamStory, frontPages, rewrite, predict, rivalry, editStoryline, saveVoice, press, pressRecord, lockerRoom, teamMeeting, receipts, setVerdict, findLorePicks, settleLorePicks, draftLore, getLore, saveLore, status: () => ({ ...status }) };
+  return { sync, run, syncIfChanged, getState, watch, usageReport, teamStory, frontPages, rewrite, predict, rivalry, editStoryline, saveVoice, press, pressRecord, lockerRoom, teamMeeting, receipts, setVerdict, findLorePicks, settleLorePicks, draftLore, seasonReview, seasonAwards, nextSeason, carryStorylines, openNextSeason, getLore, saveLore, status: () => ({ ...status }) };
 }

@@ -97,6 +97,11 @@ function register() {
   ipcMain.handle('usage:report', () => service.usageReport());
   ipcMain.handle('rivalry', (_e, opponent, number) => service.rivalry(String(opponent ?? ''), number ?? null));
   ipcMain.handle('predict', (_e, number, forced) => service.predict(number ?? null, forced ?? {}));
+  ipcMain.handle('seasonReview', (_e, season, opts) => service.seasonReview(season ?? null, opts ?? {}));
+  ipcMain.handle('seasonAwards', (_e, season, opts) => service.seasonAwards(season, opts ?? {}));
+  ipcMain.handle('nextSeason', (_e, season, opts) => service.nextSeason(season, opts ?? {}));
+  ipcMain.handle('carryStorylines', (_e, season, picks) => service.carryStorylines(season, picks));
+  ipcMain.handle('openNextSeason', (_e, season, picks) => service.openNextSeason(season, picks));
   ipcMain.handle('findLorePicks', (_e, number) => service.findLorePicks(number));
   ipcMain.handle('settleLorePicks', (_e, number, opts) => service.settleLorePicks(number, opts ?? {}));
   ipcMain.handle('draftLore', () => service.draftLore());

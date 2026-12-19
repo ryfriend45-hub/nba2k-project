@@ -842,3 +842,10 @@ textarea { width: 100%; min-height: 90px; background: var(--panel-2); border: 1p
 .lp-check { padding-top: 6px; }
 .lp-meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
 .lp textarea { width: 100%; }
+
+/* ---------- PressBox's Season tab (web/index.html) ---------- */
+[data-layout="newsroom"] blockquote.pull { border-left-color: var(--ink); }
+blockquote.pull { margin: 22px 0; padding: 4px 0 4px 20px; border-left: 3px solid var(--accent); }
+blockquote.pull p { font: italic 600 23px/1.35 var(--serif); margin: 0 0 6px; }
+.aw-bar { display: inline-block; height: 8px; border-radius: 0 4px 4px 0; background: var(--ink-3); vertical-align: middle; margin-right: 6px; }
+.aw-bar.win { background: var(--accent); }

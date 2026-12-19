@@ -2054,11 +2054,11 @@
         wrap.innerHTML = `<div class="narrow"><div class="kicker">Storylines</div><h1 class="hed">The season's running stories</h1><p class="note">Storylines open when coverage is written: the writers pick up the events above and follow them edition to edition, season to season.</p></div>`;
         return;
       }
-      const groups = { active: all.filter((x) => x.status === 'open' || x.status === 'advanced'), quiet: all.filter((x) => x.status === 'dormant'), resolved: all.filter((x) => x.status === 'resolved') };
+      const groups = { active: all.filter((x) => !x.upcoming && (x.status === 'open' || x.status === 'advanced')), quiet: all.filter((x) => x.status === 'dormant'), resolved: all.filter((x) => x.status === 'resolved'), next: all.filter((x) => x.upcoming && x.status !== 'resolved') };
       const list = (groups[storyFilter] ?? groups.active).slice().sort((a, b) => (b.heatScore ?? (b.heat ?? 0) * 20) - (a.heatScore ?? (a.heat ?? 0) * 20));
       wrap.innerHTML = `<div class="story-page"><div class="kicker">Storylines</div><h1 class="hed" style="margin:6px 0 4px">The season's running stories</h1>
       <p class="dek" style="margin-bottom:14px">Open-ended threads the writers follow edition to edition and season to season. Untouched stories cool off and go quiet.</p>
-      <div class="feed-filters" style="margin-top:14px">${[['active', 'Active'], ['quiet', 'Gone quiet'], ['resolved', 'Resolved']].map(([k, l]) => `<button data-story-filter="${k}" aria-pressed="${storyFilter === k}">${l} <span>${groups[k].length}</span></button>`).join('')}</div>
+      <div class="feed-filters" style="margin-top:14px">${[['active', 'Active'], ['quiet', 'Gone quiet'], ['resolved', 'Resolved'], ...(groups.next.length ? [['next', 'Next season']] : [])].map(([k, l]) => `<button data-story-filter="${k}" aria-pressed="${storyFilter === k}">${l} <span>${groups[k].length}</span></button>`).join('')}</div>
       ${list.map((x, i) => storyCard(x, i < 2 && storyFilter === 'active')).join('') || '<p class="note">Nothing here yet.</p>'}</div>`;
       wrap.querySelectorAll('[data-story-filter]').forEach((b) => { b.onclick = () => { storyFilter = b.dataset.storyFilter; draw(); }; });
     };
@@ -2256,6 +2256,154 @@
       ${chases}<div class="grid rec-grid" style="margin-top:16px">${table('game')}${table('season')}${table('career')}${team}</div></section>`;
   }
 
+  // ---- The Season tab - PressBox's seasonHtml / nextSeasonHtml / pbAwardsHtml (web/index.html) ----
+  let seasonPick = null;
+  async function seasonApi(fn, ...args) {
+    const b = window.boxscore;
+    if (b?.[fn]) return b[fn](...args);
+    const [season, opts] = args;
+    const r = fn === 'seasonReview' && !opts ? await fetch(`/api/season${season ? `?season=${encodeURIComponent(season)}` : ''}`)
+      : await fetch({ seasonReview: '/api/season', seasonAwards: '/api/seasonawards', nextSeason: '/api/nextseason', carryStorylines: '/api/carry', openNextSeason: '/api/carry' }[fn], { method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(fn === 'carryStorylines' || fn === 'openNextSeason' ? { season, picks: opts, next: fn === 'openNextSeason' } : { season, ...opts }) });
+    const x = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(x.error ?? `HTTP ${r.status}`);
+    return x;
+  }
+  const verdictOf = (r) => (r.champion?.winner === r.team ? 'NBA champions' : r.complete ? 'Season complete' : `In progress · ${r.remaining} game${r.remaining === 1 ? '' : 's'} left`);
+  function nextSeasonHtml(r) {
+    if (!r.complete || isDemo) return '';
+    const y = r.nextSeason, ns = r.next;
+    const pick = ns?.storylines?.length ? `${['team', 'league'].map((scope) => { const list = ns.storylines.map((s, i) => [s, i]).filter(([s]) => (s.scope === 'league') === (scope === 'league')); return list.length ? `<h3 class="label" style="margin-top:12px">${scope === 'team' ? esc(teamFullName(r.team)) : 'Around the league'}</h3>${list.map(([s, i]) => { const done = (ns.opened ?? []).includes(i); return `<label class="check" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" data-next="${i}" ${done ? 'checked disabled' : 'checked'}><span><b>${esc(s.title)}</b>${done ? ' <span class="keytag">Opened</span>' : ''}<div class="muted" style="font-size:13px">${esc(s.why)}</div>${s.watch ? `<div class="muted" style="font-size:12px">Watch: ${esc(s.watch)}</div>` : ''}</span></label>`; }).join('')}` : ''; }).join('')}
+      ${ns.storylines.some((_, i) => !(ns.opened ?? []).includes(i)) ? `<button class="btn" data-next-go="${esc(r.season)}">Open the ticked storylines in ${esc(y)}</button>` : ''}` : '';
+    return `<div class="panel" style="margin-top:16px"><h2>Headed into ${esc(y)}</h2>
+      ${pick || `<p class="note">${r.canPropose ? `Propose the storylines headed into ${esc(y)}: the Hornets' and the league's, from the season, the standings and the season in review's carry-over picks (about $0.05).` : `The ${esc(r.season)} season is behind you.`}</p>`}
+      ${r.canPropose && HAS_KEY ? `<textarea id="nextNote" maxlength="600" placeholder="Direction (optional): e.g. More on the East contenders. A storyline about the bench." style="width:100%;min-height:50px;margin-top:8px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit"></textarea>
+        <button class="btn ${pick ? 'quiet' : ''}" data-next-write="${esc(r.season)}" style="margin-top:8px">${pick ? 'Propose them again' : `Propose the storylines headed into ${esc(y)}`}</button>` : ''}</div>`;
+  }
+  function pbAwardsHtml(r) {
+    const a = r.pbAwards;
+    if (!a) return '';
+    const nat = a.stored?.national;
+    const voter = (id) => ({ beat: 'Priya Sandoval', notebook: 'Theo Whitfield', column: 'Dorian Fairbanks', nadia: 'Nadia Brightwater', dana: 'Dana Whitlock', rodney: 'Rodney Albrecht', simone: 'Simone Batiste', gil: 'Gil Ferraro', tmab: 'Terrance "T-Mab" Mabry', benny: 'Benny Okonkwo', lukas: 'Lukas Sorensen', jace: 'Jace Rudd' }[id] ?? id);
+    const list = nat?.results ?? a.finalists?.awards?.map((x) => ({ ...x, finalists: x.finalists.map((f, i) => ({ ...f, n: i + 1 })) })) ?? [];
+    const card = (x) => `<div class="stat-row" style="display:block"><div class="label" style="margin-bottom:4px">${esc(x.label)}</div>
+      ${x.finalists.map((f) => `<div style="display:flex;gap:8px;align-items:baseline;${nat && x.winner === f.n ? 'color:var(--accent)' : ''}"><b>${nat && x.winner === f.n ? '★ ' : ''}${esc(f.name)}</b><span class="muted" style="font-size:13px">${esc(f.position ?? '')} · ${esc(f.team)}${f.stats ? ` · ${esc(f.stats)}` : ''}</span>${nat ? `<span class="muted" style="margin-left:auto;font-size:12px;white-space:nowrap" title="${esc(`${f.votes} of 12 first-place votes`)}"><span class="aw-bar${x.winner === f.n ? ' win' : ''}" style="width:${Math.max(2, f.votes * 6)}px"></span>${f.votes}</span>` : ''}</div>`).join('')}
+      ${x.presentation ? `<p style="margin:6px 0 0">${esc(x.presentation)}</p>` : ''}${x.voice?.text ? `<p class="muted" style="margin:4px 0 0">${esc(voter(x.voice.speaker))}: "${esc(x.voice.text)}"</p>` : ''}</div>`;
+    const natHtml = `<div class="panel"><h2>The Box Score awards<span class="label">${nat ? 'Voted by the panel' : 'Finalists'}</span></h2>
+      ${nat?.intro ? `<p>${esc(nat.intro)}</p>` : `<p class="note">The paper's own awards, separate from the game's: finalists from the season's numbers and the team's record, then the 12-voter panel (the whole cast) picks the winners${r.complete ? '' : ' once the season is over'}.</p>`}
+      ${list.map(card).join('') || '<p class="note">No season lines archived for this season yet.</p>'}
+      ${!isDemo && list.length && HAS_KEY && r.complete ? `<button class="btn${nat ? ' quiet' : ''}" data-pb-vote="${esc(r.season)}" style="margin-top:8px">${nat ? 'Vote again' : 'Run the vote'}</button>` : ''}</div>`;
+    const team = a.stored?.team;
+    const picks = team?.picks ?? {};
+    const opts = (cur) => `<option value="">-</option>${a.candidates.map((c) => `<option ${c.name === cur ? 'selected' : ''} value="${esc(c.name)}">${esc(c.name)} (${esc(c.position ?? '-')}${c.stats ? `: ${esc(c.stats)}` : ''})</option>`).join('')}`;
+    const teamHtml = `<div class="panel"><h2>Hornets team awards<span class="label">Your picks</span></h2>
+      <p class="note">The room's awards: you pick the winners. Add a line of Ryan Friend's if you like: the banquet story quotes it word for word, and it's the only thing he says.</p>
+      ${a.teamAwards.map((aw) => `<div class="stat-row" style="display:block"><div class="label" style="margin-bottom:4px">${esc(aw.label)}</div>
+        <select data-ta="${aw.id}" style="width:100%" ${isDemo ? 'disabled' : ''}>${opts(picks[aw.id]?.name)}</select>
+        <input data-ta-note="${aw.id}" maxlength="300" placeholder="Ryan Friend's words (optional)" value="${esc(picks[aw.id]?.note ?? '')}" style="width:100%;margin-top:4px;box-sizing:border-box;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px" ${isDemo ? 'disabled' : ''}></div>`).join('')}
+      ${isDemo ? '' : `<button class="btn" data-ta-save="${esc(r.season)}" style="margin-top:8px">Hand them out</button>`}
+      ${team?.story ? `<div style="margin-top:14px"><h3 style="margin:0">${esc(team.story.headline)}</h3><p class="dek" style="margin:4px 0">${esc(team.story.dek)}</p>${team.story.paragraphs.map((x) => `<p>${esc(x)}</p>`).join('')}</div>` : ''}</div>`;
+    return `<div class="grid row2" style="margin-top:16px">${natHtml}${teamHtml}</div>`;
+  }
+  function seasonHtml(r) {
+    const rec = (x) => (x ? `${x.w}-${x.l}` : '-');
+    const tile = (k, v) => `<div class="pill"><b class="num">${v}</b><span>${k}</span></div>`;
+    const piece = r.written?.piece;
+    const us = teamFullName(r.team);
+    const champs = r.champion?.winner === r.team;
+    const carriedFor = (i, c) => r.carriedStories.find((x) => x.proposalIndex === i && x.id.startsWith('carry-')) ?? r.carriedStories.find((x) => x.title === c.title || x.originalTitle === c.title);
+    return `
+    <div class="rival-pick">${r.seasons.map((y) => `<button class="rp ${y === r.season ? 'on' : ''}" data-season="${esc(y)}">${esc(y)}</button>`).join('')}</div>
+    <div class="panel rival-hero">
+      <div class="label">${esc(r.season)} season${r.complete ? '' : ' so far'}</div>
+      <h1 class="hed">${esc(us)} ${rec(r.record)}${champs ? ', NBA champions' : ''}</h1>
+      <p class="dek">${esc(verdictOf(r))}.${r.champion && !champs ? ` Champion: ${esc(teamFullName(r.champion.winner) ?? r.champion.winner)}${r.champion.series ? ` (${esc(r.champion.series)})` : ''}.` : ''}${r.champion?.finalsMvp ? ` Finals MVP: ${esc(r.champion.finalsMvp)}.` : ''}</p>
+      <div class="pills">${tile('Record', rec(r.record))}${tile('Home', rec(r.home))}${tile('Road', rec(r.away))}${r.confRank ? tile(`${esc(String(r.conference).replace(/ern Conference$|ern$/, ''))} rank`, ordinal(r.confRank)) : ''}${tile('Within 5', rec(r.close))}${tile('Best streak', `W${r.streaks.longestWin}`)}${r.points ? tile('Points', `${r.points.us}-${r.points.them}`) : ''}</div>
+    </div>
+    ${piece ? `<article class="panel" style="margin-top:16px"><h1 class="hed">${esc(piece.headline)}</h1><p class="dek">${esc(piece.dek)}</p><div class="byline">By ${esc(piece.byline)}${r.written.complete ? '' : ' · written before the season ended'}</div>
+      <div class="story">${piece.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
+      <div class="grid row4" style="margin-top:16px">${piece.grades.map((g) => `<div class="pill" style="min-width:0"><b class="num">${esc(g.grade)}</b><span>${esc(g.unit)}</span><p class="note" style="margin-top:6px">${esc(g.why)}</p></div>`).join('')}</div>
+      <div class="grid row2" style="margin-top:16px"><div><h2>Turning point</h2><p><b>${esc(shortDate(piece.turningPoint.date) ?? piece.turningPoint.date)}, ${esc(piece.turningPoint.opponent)}.</b> ${esc(piece.turningPoint.why)}</p></div><div><h2>MVP</h2><p><b>${esc(piece.mvp.name)}.</b> ${esc(piece.mvp.why)}</p></div></div>
+      <h2 style="margin-top:12px">Next year</h2><p>${esc(piece.lookAhead)}</p>
+      ${piece.storylineEndings?.length ? `<h2 style="margin-top:12px">How the storylines ended</h2>${piece.storylineEndings.map((e) => `<p><b>${esc(e.title)}.</b> ${esc(e.ending)}</p>`).join('')}` : ''}
+      ${piece.carryForward?.length ? `<div class="panel" style="margin-top:12px"><h2>Carry into ${esc(r.nextSeason)}</h2><p class="note">Storylines the beat writer thinks aren't finished. Tick the ones to open as next season's first storylines; the rest close with the season.</p>
+        ${piece.carryForward.map((c, i) => { const done = (r.written.carried ?? []).includes(i); const st = done ? carriedFor(i, c) : null; return `<label class="check" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" data-carry="${i}" ${done ? 'checked disabled' : ''}><span><b>${esc(st?.title ?? c.title)}</b>${done ? ` <span class="keytag">Carried</span>${st && !isDemo ? (st.status === 'resolved' ? ' <span class="muted">Closed</span>' : ` <button class="btn quiet small" data-carry-edit="${esc(st.id)}">Edit</button><button class="btn quiet small" data-carry-edit="${esc(st.id)}" data-mode="close">Close</button>`) : ''}` : ''}<div class="muted" style="font-size:13px">${esc(st?.summary ?? c.why)}</div></span></label>`; }).join('')}
+        ${piece.carryForward.some((_, i) => !(r.written.carried ?? []).includes(i)) && !isDemo ? `<button class="btn" data-carry-go="${esc(r.season)}">Carry the ticked ones into ${esc(r.nextSeason)}</button>` : ''}</div>` : ''}
+      ${r.written.verification?.cut?.length ? `<p class="note">The copy desk cut ${r.written.verification.cut.length} sentence${r.written.verification.cut.length > 1 ? 's' : ''} it couldn't check against the archive.</p>` : ''}
+    </article>` : ''}
+    ${nextSeasonHtml(r)}
+    ${HAS_KEY && !isDemo ? `<div class="panel" style="margin-top:16px"><h2>${piece ? 'Rewrite the season in review' : 'Write the season in review'}</h2>
+      <p class="note">Priya Sandoval's long read on the year: the verdict, the turning point, unit grades, the MVP and what's next. One call, about $0.15, fact-checked against the archive like the rest of the paper.${r.complete ? '' : " The season isn't over, so it's written as the season so far."}</p>
+      <textarea id="reviewNote" maxlength="600" placeholder="Direction (optional): e.g. Be harsher on the defense. Make it about the road trips." style="width:100%;min-height:60px;margin-top:8px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit"></textarea>
+      <button class="btn" data-write-review="${esc(r.season)}" style="margin-top:8px">${piece ? 'Rewrite it' : 'Write it'}</button></div>` : ''}
+    <div class="panel" style="margin-top:16px"><h2>Results</h2><div style="overflow-x:auto"><table class="t rival-games"><thead><tr><th>Date</th><th>Opponent</th><th>Result</th></tr></thead><tbody>
+      ${r.games.map((g) => `<tr><td class="b">${esc(shortDate(g.date) ?? g.date)}${g.stage && !/regular/i.test(g.stage) ? `<div class="muted">${esc(g.stage)}</div>` : ''}</td><td>${g.site === 'home' ? 'vs' : 'at'} ${teamChip(g.opponent)} ${esc(g.opponentName)}</td><td class="b"><span class="res ${g.won ? 'W' : 'L'}">${g.won ? 'W' : 'L'}</span> ${g.us}-${g.them}${g.ot ? ` <span class="muted">${g.ot > 1 ? `${g.ot}OT` : 'OT'}</span>` : ''}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">No games archived for this season.</td></tr>'}
+    </tbody></table></div></div>
+    <div class="grid row2" style="margin-top:16px">
+      <div class="panel"><h2>Season leaders</h2>${r.leaders.map((x) => `<div class="stat-row"><span class="k">${esc(x.label)}</span><span style="text-align:right"><b>${esc(x.name)}</b> <span class="muted">${esc(x.position ?? '')}</span><div class="muted" style="font-size:13px">${esc(x.line)}</div></span></div>`).join('') || '<p class="note">No player lines archived for this season.</p>'}</div>
+      <div class="panel"><h2>The game's awards</h2>${[...(r.awards.national ?? []).filter((a) => a.ours), ...(r.awards.teams ?? []).flatMap((g) => g.players.map((p) => ({ label: g.label, name: p.name, position: p.position })))].map((a) => `<div class="stat-row"><span>${esc(a.label)}</span><span><b>${esc(a.name)}</b> <span class="muted">${esc(a.position ?? '')}</span></span></div>`).join('') || `<p class="note">${r.complete ? 'No league awards for the Hornets this season.' : 'Awards are handed out after the season.'}</p>`}</div>
+    </div>
+    ${pbAwardsHtml(r)}
+    ${r.storylines.length || r.ryanWords.length || r.cast.length ? `<div class="panel" style="margin-top:16px"><h2>The year in The Box Score</h2>
+      ${r.ryanWords.slice(-4).map((k) => `<div class="stat-row" style="display:block"><div class="muted" style="font-size:12px">${esc(k.label ?? 'Press room')} · asked "${esc(k.question)}"</div><blockquote class="pull" style="margin:6px 0"><p>${esc(k.answer)}</p></blockquote></div>`).join('')}
+      ${r.storylines.map((x) => `<div class="stat-row"><span><b>${esc(x.title)}</b></span><span class="muted">${esc(STORY_STATUS_LABEL(x.status))}</span></div>`).join('')}
+      ${r.cast.length ? `<div class="stat-row"><span class="k">The cast's takes</span><span>${r.cast.map((c) => `${esc(c.name)} ${c.right}-${c.wrong}${c.open ? ` (${c.open} open)` : ''}`).join(' · ')}</span></div>` : ''}
+    </div>` : ''}`;
+  }
+  function renderSeason() {
+    const wrap = el('div', 'season-page');
+    let busy = null;
+    const load = async () => {
+      if (isDemo) { wrap.innerHTML = '<div class="panel narrow"><p class="note">The season in review is built from your league archive. Point Settings at your exports.</p></div>'; return; }
+      wrap.innerHTML = '<p class="note">Loading the season…</p>';
+      try { wrap.innerHTML = seasonHtml(await seasonApi('seasonReview', seasonPick)); }
+      catch (err) { wrap.innerHTML = `<div class="panel narrow"><p class="note">${esc(errText(err))}</p></div>`; }
+    };
+    const working = (b, text) => { busy = b; b.disabled = true; b.dataset.was = b.textContent; b.textContent = text; };
+    const done = () => { if (busy) { busy.disabled = false; busy.textContent = busy.dataset.was; busy = null; } };
+    wrap.onclick = async (e) => {
+      const at = (sel) => e.target.closest?.(sel);
+      const pick = at('[data-season]');
+      if (pick) { seasonPick = pick.dataset.season; load(); return; }
+      const ce = at('[data-carry-edit]');
+      if (ce) { e.preventDefault(); storyEdit = { id: ce.dataset.carryEdit, mode: ce.dataset.mode === 'close' ? 'close' : 'edit' }; storyFilter = 'next'; jumpToTab('Storylines'); return; }
+      try {
+        const w = at('[data-write-review]');
+        if (w) { working(w, 'Writing…'); toast('Writing the season in review…'); await seasonApi('seasonReview', w.dataset.writeReview, { write: true, note: wrap.querySelector('#reviewNote')?.value ?? '' }); toast('The season in review is written.'); return load(); }
+        const cg = at('[data-carry-go]');
+        if (cg) {
+          const picks = [...wrap.querySelectorAll('[data-carry]')].filter((x) => x.checked && !x.disabled).map((x) => Number(x.dataset.carry));
+          if (!picks.length) return toast('Tick at least one storyline to carry over.');
+          working(cg, 'Carrying…');
+          const out = await seasonApi('carryStorylines', cg.dataset.carryGo, picks);
+          toast(`Carried into next season: ${out.added.join('; ') || 'already there'}.`); await boot(E.number); return;
+        }
+        const nw = at('[data-next-write]');
+        if (nw) { working(nw, 'Proposing…'); await seasonApi('nextSeason', nw.dataset.nextWrite, { write: true, note: wrap.querySelector('#nextNote')?.value ?? '' }); toast("Next season's storylines are proposed."); return load(); }
+        const ng = at('[data-next-go]');
+        if (ng) {
+          const picks = [...wrap.querySelectorAll('[data-next]')].filter((x) => x.checked && !x.disabled).map((x) => Number(x.dataset.next));
+          if (!picks.length) return toast('Tick at least one storyline.');
+          working(ng, 'Opening…');
+          const out = await seasonApi('openNextSeason', ng.dataset.nextGo, picks);
+          toast(`Opened for next season: ${out.added.join('; ') || 'already open'}.`); await boot(E.number); return;
+        }
+        const v = at('[data-pb-vote]');
+        if (v) { working(v, 'The panel is voting…'); await seasonApi('seasonAwards', v.dataset.pbVote, { vote: true }); toast('The votes are in.'); return load(); }
+        const t = at('[data-ta-save]');
+        if (t) {
+          const picks = {};
+          wrap.querySelectorAll('[data-ta]').forEach((sel) => { if (sel.value) picks[sel.dataset.ta] = { name: sel.value, note: wrap.querySelector(`[data-ta-note="${sel.dataset.ta}"]`)?.value ?? '' }; });
+          if (!Object.keys(picks).length) return toast('Pick at least one winner.');
+          working(t, HAS_KEY ? 'Writing up the banquet…' : 'Saving…');
+          await seasonApi('seasonAwards', t.dataset.taSave, { picks }); toast(HAS_KEY ? 'Handed out, and the banquet story is written.' : 'Handed out.'); return load();
+        }
+      } catch (err) { toast(errText(err)); done(); }
+    };
+    load();
+    return wrap;
+  }
+
   function renderAwards() {
     const root = el('div');
     const ladders = ladderHtml('mvpLadder', 'MVP ladder') + ladderHtml('rookieLadder', 'Rookie ladder');
@@ -2446,6 +2594,7 @@
     ['Leaders', renderLeaders],
     ['Playoff', renderPlayoff],
     ['Awards', renderAwards],
+    ['Season', renderSeason],
     ['Lore', renderLore],
   ];
 
