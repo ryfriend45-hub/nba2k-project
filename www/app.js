@@ -122,6 +122,8 @@
     NO: 'Pelicans', OKC: 'Thunder', PHX: 'Suns', POR: 'Trail Blazers', SAC: 'Kings', SA: 'Spurs', UTA: 'Jazz',
   };
   const nick = (abbr) => NICK[abbr] ?? abbr;
+  // PressBox's data-player: a name opens that player's card, when the edition has one.
+  const pdata = (name) => (E?.playerCards?.[name] ? ` data-player="${esc(name)}"` : '');
   const city = (abbr, name) => (name && NICK[abbr] && name.endsWith(' ' + NICK[abbr]) ? name.slice(0, -NICK[abbr].length - 1) : name ?? abbr);
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const shortDate = (d) => { if (!d) return ''; const [, m, day] = String(d).split('-'); return `${MONTHS[Number(m) - 1]} ${Number(day)}`; };
@@ -184,7 +186,7 @@
       const n = Math.max(d.away.quarters.length, d.home.quarters.length);
       const hdr = Array.from({ length: n }, (_, i) => `<th>${i < 4 ? i + 1 : n > 5 ? `OT${i - 3}` : 'OT'}</th>`).join('');
       const row = (sd) => { const x = d[sd]; return `<tr class="${x.abbr === TEAM ? 'me' : ''}"><td><span class="tn">${teamChip(x.abbr)}${esc(nick(x.abbr))}</span></td>${x.quarters.map((q) => `<td>${q}</td>`).join('')}<td class="b">${x.quarters.reduce((a, b) => a + b, 0)}</td></tr>`; };
-      const stars = d.stars?.length ? `<div class="panel-hd">Stars of the game</div>${d.stars.map((s) => `<div class="leader">${teamChip(s.team)}<div class="who"><b>${esc(s.name)}</b><span>${esc(s.team)} · ${s.pts} pts, ${s.reb} reb, ${s.ast} ast</span></div></div>`).join('')}` : '';
+      const stars = d.stars?.length ? `<div class="panel-hd">Stars of the game</div>${d.stars.map((s) => `<div class="leader"${pdata(s.name)}>${teamChip(s.team)}<div class="who"><b>${esc(s.name)}</b><span>${esc(s.team)} · ${s.pts} pts, ${s.reb} reb, ${s.ast} ast</span></div></div>`).join('')}` : '';
       parts.push(`<div class="panel"><div class="grid row2" style="gap:22px">
         <div><div class="panel-hd">Line score<span class="label">${esc(shortDate(h?.date))}</span></div><table class="t"><thead><tr><th></th>${hdr}<th>T</th></tr></thead><tbody>${row('away')}${row('home')}</tbody></table></div>
         <div>${stars}</div></div></div>`);
@@ -290,7 +292,7 @@
   function leaderCardsHtml() {
     const ps = E.teamLeaders ?? [];
     if (!ps.length) return '';
-    const card = (title, list, val, sub) => `<div class="panel"><h2>${title}</h2>${list.length ? list.slice(0, 3).map((p) => `<div class="leader">${teamChip(TEAM)}<div class="who"><b>${esc(p.name)}</b><span>${esc(p.position ?? '')}</span></div><div class="v num">${val(p)}<small>${sub(p)}</small></div></div>`).join('') : '<p class="note">None yet.</p>'}</div>`;
+    const card = (title, list, val, sub) => `<div class="panel"><h2>${title}</h2>${list.length ? list.slice(0, 3).map((p) => `<div class="leader"${pdata(p.name)}>${teamChip(TEAM)}<div class="who"><b>${esc(p.name)}</b><span>${esc(p.position ?? '')}</span></div><div class="v num">${val(p)}<small>${sub(p)}</small></div></div>`).join('') : '<p class="note">None yet.</p>'}</div>`;
     const by = (k) => ps.slice().sort((a, b) => b[k] - a[k]);
     return [
       card('Scoring', by('pts'), (p) => p.pts, (p) => `ppg · ${p.fgPct ?? '-'}% FG`),
@@ -323,6 +325,14 @@
     return d;
   }
   document.getElementById?.('cardClose')?.addEventListener('click', () => document.getElementById('card').close());
+  // PressBox's click on a name: that player's card in the popup.
+  document.addEventListener?.('click', (e) => {
+    const pl = e.target.closest?.('[data-player]');
+    const c = pl && E?.playerCards?.[pl.dataset.player];
+    if (!c) return;
+    e.stopPropagation();
+    openCard('Player', `<div class="player-page">${playerCardHtml(c)}</div>`);
+  });
 
   // PressBox's addToLore(): a headline becomes a canon fact, edited first if
   // you like. Saved straight to the lore file; an open, unsaved Lore editor
@@ -675,17 +685,15 @@
 
   // Player Stats - PressBox's playerCard(key) for the owner's player, as a
   // page instead of a dialog (src/gen/players.js playerCard).
-  function renderPlayerStats() {
-    const c = E.playerCard;
-    const page = el('div', 'player-page');
-    if (!c) { page.appendChild(el('div', 'panel narrow', '<h2>Player</h2><p class="note">No tracked games yet.</p>')); return page; }
+  // PressBox's playerCard(): the Player Stats page and the popup on any name.
+  function playerCardHtml(c) {
     const r = c.bio ?? {};
     const parts = c.name.split(' ');
     const draft = r.draft ? `Pick ${r.draft.pick}, ${r.draft.year}` : null;
     const pills = c.season ? [['PPG', c.season.ppg], ['RPG', c.season.rpg], ['APG', c.season.apg], ['SPG', c.season.spg], ['BPG', c.season.bpg], ['MPG', c.season.mpg],
       ['FG%', c.season.fgPct], ['3P%', c.season.tpPct], ['FT%', c.season.ftPct]].filter(([, v]) => v != null) : [];
     const perGame = c.log.map((g) => ({ x: g.date.slice(5), v: g.pts, label: String(g.pts), tip: `${g.date} ${g.home ? 'vs' : 'at'} ${g.opp}: ${g.line}` }));
-    page.innerHTML = `${cardHero({ teamAbbr: c.team, left: portrait(c.team, r.jersey), kicker: esc(parts.slice(0, -1).join(' ')), title: esc(parts.at(-1)),
+    return `${cardHero({ teamAbbr: c.team, left: portrait(c.team, r.jersey), kicker: esc(parts.slice(0, -1).join(' ')), title: esc(parts.at(-1)),
         badges: [r.position ? `<b>${esc(r.position)}</b>` : '', r.experience ? esc(r.experience) : '', r.height ? esc(r.height) : '', r.weight ? esc(r.weight) : '', r.jersey != null ? `#${esc(r.jersey)}` : '', `${teamChip(c.team)} ${esc(c.teamName ?? c.team)}`, draft ? esc(draft) : ''],
         right: r.overall != null ? ring(r.overall, 'Overall') : '' })}
       ${perGame.length > 1 ? `<div class="panel-hd" style="margin-top:18px">Points by game<span class="label">${esc(c.year)}</span></div>${columnChart(perGame, { label: `${c.name} points by game` })}` : ''}
@@ -699,6 +707,13 @@
         ${c.log.map((g) => `<tr><td class="l">${esc(g.date)}</td><td><span class="tn">${teamChip(g.opp)}${g.home ? '' : '@ '}${esc(g.opp)}</span></td><td class="l wrap-ok">${esc(g.line)}</td></tr>`).join('')}</tbody></table></div>` : ''}
       ${c.career.length ? `<div class="panel" style="margin-top:16px"><h2>Career<span class="label">From the game's records</span></h2><table class="t"><thead><tr><th class="l">Season</th><th>G</th><th class="l">Stats</th></tr></thead><tbody>
         ${c.career.map((x) => `<tr><td class="l">${esc(x.season)}${x.team && x.team !== c.team ? ` <span class="muted">${esc(x.team)}</span>` : ''}</td><td>${x.games}</td><td class="l wrap-ok">${esc(x.line)}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
+  }
+
+  function renderPlayerStats() {
+    const c = E.playerCard;
+    const page = el('div', 'player-page');
+    if (!c) { page.appendChild(el('div', 'panel narrow', '<h2>Player</h2><p class="note">No tracked games yet.</p>')); return page; }
+    page.innerHTML = playerCardHtml(c);
     return page;
   }
 
@@ -745,7 +760,7 @@
     if (!ladder?.entries?.length) return '';
     const rows = ladder.entries.map((h) => {
       const mv = h.lastRank == null ? '<span class="mv up">NEW</span>' : h.lastRank > h.rank ? `<span class="mv up">▲${h.lastRank - h.rank}</span>` : h.lastRank < h.rank ? `<span class="mv dn">▼${h.rank - h.lastRank}</span>` : '<span class="muted">–</span>';
-      return `<div class="mvline${h.team === TEAM ? ' mine' : ''}"><span class="n">${h.rank}</span>${teamChip(h.team)}<div class="who"><b>${esc(h.name)}</b><span>${esc(h.team)}${h.position ? ` · ${esc(h.position)}` : ''}</span>${h.blurb ? `<div class="muted" style="font-size:13px;margin-top:3px">${esc(h.blurb)}</div>` : ''}</div>${mv}</div>`;
+      return `<div class="mvline${h.team === TEAM ? ' mine' : ''}"${pdata(h.name)}><span class="n">${h.rank}</span>${teamChip(h.team)}<div class="who"><b>${esc(h.name)}</b><span>${esc(h.team)}${h.position ? ` · ${esc(h.position)}` : ''}</span>${h.blurb ? `<div class="muted" style="font-size:13px;margin-top:3px">${esc(h.blurb)}</div>` : ''}</div>${mv}</div>`;
     }).join('');
     return `<div class="panel"><h2>${title}<span class="label">${esc(ladder.byline)}'s ranking</span></h2>${rows}</div>`;
   }
@@ -754,9 +769,9 @@
   function seasonAwardsHtml() {
     const w = E.seasonAwards;
     if (!w) return '';
-    const row = (x) => `<div class="wa-row${x.ours ? ' mine' : ''}">${x.team ? teamChip(x.team) : ''}<div><b>${esc(x.label)}</b><div class="muted" style="font-size:13px">${esc(x.name)}${x.position ? ` · ${esc(x.position)}` : ''}${x.team ? ` · ${esc(x.team)}` : ''}</div></div></div>`;
+    const row = (x) => `<div class="wa-row${x.ours ? ' mine' : ''}"${pdata(x.name)}>${x.team ? teamChip(x.team) : ''}<div><b>${esc(x.label)}</b><div class="muted" style="font-size:13px">${esc(x.name)}${x.position ? ` · ${esc(x.position)}` : ''}${x.team ? ` · ${esc(x.team)}` : ''}</div></div></div>`;
     const nat = w.national.slice().sort((a, b) => b.ours - a.ours).map(row).join('');
-    const team = w.teams.map((g) => `<div class="label" style="margin-top:12px">${esc(g.label)}</div><div class="wa-chips">${g.players.map((p) => `<span><b>${esc(p.name)}</b> <span class="muted">${esc(p.position ?? '')}</span></span>`).join('')}</div>`).join('');
+    const team = w.teams.map((g) => `<div class="label" style="margin-top:12px">${esc(g.label)}</div><div class="wa-chips">${g.players.map((p) => `<span${pdata(p.name)}><b>${esc(p.name)}</b> <span class="muted">${esc(p.position ?? '')}</span></span>`).join('')}</div>`).join('');
     return `<section class="panel wa"><h2>The awards<span class="label">Announced · from your save</span></h2>${nat}${w.teams.length ? '<div class="label" style="margin-top:14px">The Hornets\' honors</div>' : ''}${team}</section>`;
   }
 
@@ -766,7 +781,7 @@
     const honors = E.honors ?? [];
     if (!honors.length) return '';
     const seasons = [...new Set(honors.map((a) => a.season))].sort((a, b) => b.localeCompare(a));
-    const person = (x) => `<div class="honor ${x.big ? 'gold' : ''}"><span class="avatar">${esc(x.name[0] ?? '?')}</span>
+    const person = (x) => `<div class="honor ${x.big ? 'gold' : ''}"${x.onRoster ? pdata(x.name) : ''}><span class="avatar">${esc(x.name[0] ?? '?')}</span>
       <div><b>${esc(x.name)}</b>${x.position ? ` <span class="muted">${esc(x.position)}</span>` : ''}${x.onRoster ? '<span class="label" style="display:block;color:var(--accent);margin-top:2px">Still on the roster</span>' : ''}
       <div class="honor-list">${x.list.map((a) => `<span class="${a.award === 'MVP' ? 'trophy' : ''}">${a.award === 'MVP' ? '🏆 ' : ''}${esc(a.label)}</span>`).join('')}</div></div></div>`;
     const group = (list) => { const m = new Map(); for (const a of list) (m.get(a.name) ?? m.set(a.name, { name: a.name, position: a.position, onRoster: a.onRoster, big: false, list: [] }).get(a.name)).list.push(a); for (const x of m.values()) x.big = x.list.some((a) => a.big); return [...m.values()].sort((x, y) => y.big - x.big || y.list.length - x.list.length); };

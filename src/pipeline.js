@@ -12,7 +12,7 @@ import { buildIndex, verifySection, cutSentences, houseStyle } from './gen/verif
 import { DESKS } from './gen/desks.js';
 import { gameFacts, standingsLines, rookiesLine, upcomingLines, slateLines } from './gen/boxfacts.js';
 import { playerTracker } from './gen/tracker.js';
-import { playerCard, leagueLeaders, teamLeaders } from './gen/players.js';
+import { playerCard, playerCards, leagueLeaders, teamLeaders } from './gen/players.js';
 import { franchiseHonors, seasonAwards } from './gen/honors.js';
 import { loreFacts } from './lore.js';
 import { computeRecords, recordsFacts } from './gen/records.js';
@@ -406,6 +406,18 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   const roster = players.filter((p) => p.team === team).map((p) => p.name);
   edition.honors = franchiseHonors(archive, team, { roster, positions });
   edition.seasonAwards = seasonAwards(archive, season, team, { positions });
+
+  // PressBox's player card on any name (gen/players.js playerCards): the
+  // Hornets, everyone in this edition's games, and the award pages' names.
+  edition.playerCards = playerCards(archive, season, team, asOf, {
+    players, cards: edition.playerCard ? { [focus]: edition.playerCard } : {},
+    names: [
+      ...allLines.map((l) => l.name),
+      ...['mvpLadder', 'rookieLadder'].flatMap((k) => (edition.awards?.[k]?.entries ?? []).map((x) => x.name)),
+      ...(edition.seasonAwards?.national ?? []).map((x) => x.name),
+      ...(edition.seasonAwards?.teams ?? []).flatMap((g) => g.players.map((p) => p.name)),
+    ],
+  });
 
   return { edition, usage, reports };
 }

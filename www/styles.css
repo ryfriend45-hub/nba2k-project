@@ -204,6 +204,12 @@ body.light .chat-box { background: #11161f; }
 .atl { background: none; border: 1px dashed var(--line); color: var(--ink-3); border-radius: 999px; padding: 2px 10px; font: 600 12px var(--sans); cursor: pointer; margin: 6px 0 0; }
 .atl:hover { color: var(--accent); border-color: var(--accent); }
 
+/* PressBox's clickable names (lines 964-967, 1102). */
+[data-player] { cursor: pointer; }
+b[data-player]:hover, span[data-player]:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.leader[data-player]:hover, .mvline[data-player]:hover, .wa-row[data-player]:hover { background: color-mix(in oklab, var(--accent) 6%, transparent); }
+.honor[data-player]:hover { border-color: var(--accent); }
+
 /* PressBox's card dialog and toast (lines 969-973, 992), for Add to lore. */
 dialog#card { width: min(1040px, 94vw); max-height: 90vh; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 16px; padding: 0; overflow: auto; }
 dialog#card::backdrop { background: rgba(0,0,0,.72); backdrop-filter: blur(3px); }

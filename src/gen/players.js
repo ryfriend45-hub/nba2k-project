@@ -71,7 +71,7 @@ export function playerCard(archive, season, name, asOf, bio = null, { draftFallb
       position: [bio.position, bio.position2].filter(Boolean).join(' / ') || null,
       jersey: jersey ?? bio.jersey ?? null, height: height(bio.height), weight: weight(bio.weight),
       born: bio.birthYear ?? null, experience: bio.yearsPro === 0 ? 'Rookie' : bio.yearsPro != null ? `${bio.yearsPro} yrs pro` : null,
-      overall: bio.overall ?? null, potential: bio.potential ?? null, draft: draft ?? null,
+      overall: bio.overall != null ? Math.round(bio.overall) : null, potential: bio.potential != null ? Math.round(bio.potential) : null, draft: draft ?? null,
       injury: bio.injuries?.[0] ?? null,
     } : null,
     gamesPlayed: gp, gamesStarted: lines.filter((l) => l.starter).length,
@@ -85,6 +85,21 @@ export function playerCard(archive, season, name, asOf, bio = null, { draftFallb
     }),
     career,
   };
+}
+
+// PressBox opens a player card on any name it shows (web/index.html
+// playerCard()). Ours, keyed by name: every Hornet this season (box scores or
+// the roster snapshot) plus the names given - the edition's opponents and the
+// award pages. Not the whole league: by midseason that's megabytes an edition.
+export function playerCards(archive, season, team, asOf, { names = [], players = [], cards = {} } = {}) {
+  const ours = archive.all(`SELECT DISTINCT l.name FROM player_game_lines l JOIN games g ON g.game_id = l.game_id
+    WHERE g.season = ? AND g.date <= COALESCE(?, g.date) AND l.team = ?`, [season, asOf ?? null, team]).map((r) => r.name);
+  const out = {};
+  for (const n of new Set([...ours, ...players.filter((p) => p.team === team).map((p) => p.name), ...names.filter(Boolean)])) {
+    const c = cards[n] ?? playerCard(archive, season, n, asOf, players.find((p) => p.name === n) ?? null);
+    if (c) out[n] = c;
+  }
+  return out;
 }
 
 // PressBox's LEADER_GROUPS, for basketball: per-game averages and shooting

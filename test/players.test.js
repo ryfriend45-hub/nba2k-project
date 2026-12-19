@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { syncLeague } from '../src/sync.js';
 import { openArchive } from '../src/archive.js';
-import { playerCard, leagueLeaders, teamLeaders, lineText } from '../src/gen/players.js';
+import { playerCard, playerCards, leagueLeaders, teamLeaders, lineText } from '../src/gen/players.js';
 import { tmpDir, writeExport, player } from './helpers.js';
 
 // Two invented games: AAA at BBB (10-12), then BBB at AAA (9-11). Ann Invented
@@ -96,4 +96,14 @@ test('teamLeaders: the team\'s own players per game, with positions', async () =
 
 test('lineText: drops zero steals/blocks and attempt-less shooting splits', () => {
   assert.equal(lineText({ min: 12, pts: 2, reb: 1, ast: 0, stl: 0, blk: 0, fgm: 1, fga: 3, tpm: 0, tpa: 0, ftm: 0, fta: 0 }), '12 min, 2 pts, 1 reb, 0 ast, 1-3 FG');
+});
+
+test('playerCards: every player on the team plus the names given, keyed by name; a given card wins', async () => {
+  const a = await twoGames();
+  assert.deepEqual(Object.keys(playerCards(a, '2026-27', 'AAA', null)), ['Ann Invented']);
+  const cards = playerCards(a, '2026-27', 'AAA', null, { names: ['Cy Fiction', 'Nobody Here'], cards: { 'Ann Invented': { name: 'Ann Invented', canon: true } } });
+  assert.deepEqual(Object.keys(cards), ['Ann Invented', 'Cy Fiction']); // no games and no bio: no card
+  assert.equal(cards['Ann Invented'].canon, true);
+  assert.equal(cards['Cy Fiction'].team, 'BBB');
+  a.close();
 });
