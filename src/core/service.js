@@ -181,7 +181,12 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     const found = n ? readEdition(n) : null;
     const cfg = getConfig();
     const { schedule = null, teams = null } = cfg.exportsDir ? await buildSchedule(cfg.team ?? 'CHA', found?.dateRange?.[1] ?? null) : {};
+    // Who is hurt, from the latest export (the Preview's Availability).
+    const snap = cfg.exportsDir ? await latestSnapshot(dataDir()).catch(() => null) : null;
+    const injuries = {};
+    for (const p of snap?.players ?? []) if (p.team && (p.injuries ?? []).length) (injuries[p.team] ??= []).push({ name: p.name, position: p.position ?? null, overall: p.overall ?? null, injuries: p.injuries });
     return { editions: numbers, current: n, edition: found?.edition ?? null, dateRange: found?.dateRange ?? null, schedule, teams, rivals: rivalsOf(cfg.team ?? 'CHA'),
+      injuries, injuriesAsOf: snap?.asOf ?? null,
       hasExportsDir: !!cfg.exportsDir, hasApiKey: hasApiKey(), demo: false, status: { ...status } };
   }
 

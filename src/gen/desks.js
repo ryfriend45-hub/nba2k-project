@@ -42,6 +42,20 @@ Use only GAME FACTS below. The box score, final, and quarter line are exactly as
   },
 
   // Column: the week's big opinion piece, Dorian Fairbanks.
+  // The Preview (PressBox's preview desk): the next game, by the beat writer.
+  preview: {
+    tier: 'main',
+    task: `Write The Preview of the Hornets' next game, as Priya Sandoval (lead beat writer): what this game is about, where it will be decided, and what each side has to do. 300-450 words of story, then two or three matchups (a player against a player, or a unit against a unit), three keys to the game for each side, and one X-factor.\n\nUse only PREVIEW FACTS / STRETCH FACTS / LEAGUE FACTS below for any number, record, rank, streak, injury or result. Never predict a final score. Quote Ryan Friend only from his own words in FACTS, if any; other real players and coaches may be quoted freely, invented in character, but never about an injury FACTS doesn't list.`,
+    schema: () => obj({
+      headline: str('under 90 characters'), dek: str('one-sentence subhead'), byline: str('"Priya Sandoval"'),
+      paragraphs: arr(str(), 'the story, 300-450 words in total'),
+      matchups: arr(obj({ title: str('e.g. "Ryan Friend vs. Tyrese Maxey"'), body: str('2-3 sentences') }), 'two or three', { min: 2, max: 3 }),
+      keys: obj({ us: arr(str(), "three keys for the Hornets", { min: 3, max: 3 }), them: arr(str(), "three keys for the opponent", { min: 3, max: 3 }) }),
+      xFactor: str('one sentence: the player or thing that swings it'),
+    }),
+    maxTokens: 2500,
+  },
+
   column: {
     tier: 'main',
     task: `Write the Column, as Dorian Fairbanks (national columnist). ${CRAFT.column}\n\nUse only STRETCH FACTS / LEAGUE FACTS below for any number, record or result. May look ahead to the team's next scheduled game from NEXT UP (date and opponent only, never a predicted score).`,

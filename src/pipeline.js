@@ -18,6 +18,7 @@ import { loreFacts } from './lore.js';
 import { computeRecords, recordsFacts } from './gen/records.js';
 import { scoreboard } from './gen/scores.js';
 import { standings, CONFERENCE } from './ingest/sigil.js';
+import { leagueTeams } from './gen/teams.js';
 
 // MVP/Rookie ladders start once there's enough of the season to rank
 // (docs/STYLE-GUIDE.md section 2: "every edition from the 3rd on").
@@ -77,7 +78,7 @@ export async function fixFlagged(name, draft, flagged, { facts, model, ctx = nul
 // The fact gate: check -> one copy-desk retry -> cut whatever's still wrong.
 // Settings > Budget's desk checkboxes (PressBox's deskOn): every desk but the
 // front page can be turned off; all start on.
-export const OPTIONAL_DESKS = ['notebook', 'column', 'fairbanks30', 'rebuttal', 'nightShift', 'tenDay', 'ladders'];
+export const OPTIONAL_DESKS = ['preview', 'notebook', 'column', 'fairbanks30', 'rebuttal', 'nightShift', 'tenDay', 'ladders'];
 export const deskOn = (config, name) => config?.budget?.desks?.[name] ?? true;
 
 // idx: buildIndex()'s result. model: omit to skip the retry and cut straight away
@@ -157,6 +158,33 @@ export function matchupContext(archive, season, gameId, asOf) {
 // The next scheduled game for a team, with the same season-series shape as
 // matchupContext (seriesThisSeason + lastMeeting) - fuels Home's "Next up"
 // card (ported from PressBox's nextCard(), reference src/pipeline.js).
+// The Preview's facts (PressBox's preview desk reads the snapshot): the next
+// game, both teams' season numbers and league ranks, their top scorers, the
+// opponent's last three games and who is hurt, from the latest export.
+const ordinal = (n) => { const x = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (x[(v - 20) % 10] || x[v] || x[0]); };
+export function previewFacts(archive, season, team, asOf, players = []) {
+  const next = nextGameContext(archive, season, team, asOf);
+  if (!next) return null;
+  const opp = next.opponent;
+  const cards = leagueTeams(archive, season, asOf, team);
+  const side = (abbr) => {
+    const t = cards[abbr];
+    if (!t) return `${abbr}: no games yet.`;
+    const ranks = Object.values(t.ranks ?? {}).map((r) => `${r.label} ${r.text} (#${r.rank} of ${r.of})`).join('; ');
+    const kp = (t.keyPlayers ?? []).map((p) => `${p.name} ${p.ppg} pts, ${p.rpg} reb, ${p.apg} ast in ${p.gp} games`).join('; ');
+    const hurt = players.filter((p) => p.team === abbr && (p.injuries ?? []).length).map((p) => `${p.name} (${p.injuries.map((i) => `${i.type}${i.days ? `, about ${i.days} days` : ''}`).join('; ')})`);
+    return `${t.name} (${abbr}): ${t.w}-${t.l}, ${ordinal(t.seed)} in the ${t.conference}, home ${t.hw}-${t.hl}, road ${t.aw}-${t.al}, streak ${t.streak ?? '-'}, last 10 ${t.last10 ?? '-'}.\n  Per game: ${ranks}\n  Top scorers: ${kp || 'none yet'}\n  Injured: ${hurt.join('; ') || 'nobody listed'}`;
+  };
+  const oppGames = archive.seasonGames(season).filter((g) => g.date <= asOf && (g.away.abbr === opp || g.home.abbr === opp)).slice(-3);
+  const ids = oppGames.map((g) => g.id);
+  const raw = ids.length ? archive.all(`SELECT * FROM games WHERE game_id IN (${ids.map(() => '?').join(',')})`, ids) : [];
+  const lines = ids.length ? archive.all(`SELECT * FROM player_game_lines WHERE game_id IN (${ids.map(() => '?').join(',')})`, ids) : [];
+  const series = next.seriesThisSeason ? `This season's series: ${team} ${next.seriesThisSeason.team}, ${opp} ${next.seriesThisSeason.opponent}.` : 'First meeting this season.';
+  const last = next.lastMeeting ? ` Last meeting ${next.lastMeeting.date}: ${next.lastMeeting.awayAbbr} ${next.lastMeeting.awayPts}, ${next.lastMeeting.homeAbbr} ${next.lastMeeting.homePts}.` : '';
+  return { opponent: opp, date: next.date, home: next.home,
+    text: `PREVIEW FACTS\nThe game: ${next.date}, ${next.home ? `${opp} at ${team}` : `${team} at ${opp}`}${next.tentative ? ' (date tentative)' : ''}. ${series}${last}\n${side(team)}\n${side(opp)}\n\n${opp}'S LAST GAMES\n${raw.map((g) => gameFacts(g, lines.filter((l) => l.game_id === g.game_id), { depth: 3 })).join('\n\n')}` };
+}
+
 export function nextGameContext(archive, season, team, asOf) {
   const rows = archive.upcoming(season, team, asOf, 1);
   if (!rows.length) return null;
@@ -288,7 +316,7 @@ export function rivalRookieStoryline(r) {
 // kept from `existing` as it was. `note` is the owner's direction for the
 // rewrite, added to each rewritten desk's task. The archive arithmetic
 // (standings, scores, cards) is always recomputed: it costs nothing.
-export const REWRITE_SECTIONS = ['frontPage', 'notebook', 'column', 'fairbanks30', 'rebuttal', 'nightShift', 'tenDay', 'ladders'];
+export const REWRITE_SECTIONS = ['frontPage', 'preview', 'notebook', 'column', 'fairbanks30', 'rebuttal', 'nightShift', 'tenDay', 'ladders'];
 export async function publishEdition({ archive, season, games, asOf, config, number = null, ryanAnswers = [], players = [], previous = null, lore = null, only = null, note = '', existing = null }) {
   const keep = (sec) => !!(only && existing && !only.includes(sec));
   const noteText = only && note?.trim() ? `\n\nTHE OWNER ASKED FOR A REWRITE OF THIS SECTION. His direction: "${note.trim().slice(0, 600)}". Follow it within the rules above (facts still come only from FACTS).` : '';
@@ -367,6 +395,13 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   }
   edition.notebook = keep('notebook') ? existing.notebook ?? null : await optional('notebook', 'notebook', { facts: [stretchFacts, upcomingFacts], task: DESKS.notebook.task, schema: DESKS.notebook.schema(), maxTokens: DESKS.notebook.maxTokens });
   edition.column = keep('column') ? existing.column ?? null : await optional('column', 'column', { facts: [stretchFacts, upcomingFacts], task: DESKS.column.task, schema: DESKS.column.schema(), maxTokens: DESKS.column.maxTokens });
+  // The Preview of the next game (PressBox's preview desk).
+  if (keep('preview')) edition.preview = existing.preview ?? null;
+  else {
+    const pf = previewFacts(archive, season, team, asOf, players);
+    const pv = pf ? await optional('preview', 'preview', { facts: [pf.text, stretchFacts], task: DESKS.preview.task, schema: DESKS.preview.schema(), maxTokens: DESKS.preview.maxTokens }) : null;
+    edition.preview = pv ? { ...pv, opponent: pf.opponent, date: pf.date, home: pf.home } : null;
+  }
   // The desk's task asks for each team's last-edition rank from LAST EDITION'S
   // RANKS; this is that block. The board's movement arrows (PressBox's
   // powerRankingsHtml move()) then come from the same data, never the model.

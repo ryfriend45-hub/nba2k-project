@@ -698,11 +698,11 @@
   // ---------- Rewrites: PressBox's openRewrite() and rewrite dialog ----------
   // Pick sections of the edition on screen to write again (with a note for the
   // writers), or redo the whole edition from the exports. service.rewrite().
-  const REWRITE_SECTIONS = [['frontPage', 'Front page'], ['notebook', 'The Notebook'], ['column', 'The Column'], ['fairbanks30', 'The Fairbanks 30'],
+  const REWRITE_SECTIONS = [['frontPage', 'Front page'], ['preview', 'The Preview'], ['notebook', 'The Notebook'], ['column', 'The Column'], ['fairbanks30', 'The Fairbanks 30'],
     ['rebuttal', 'The Rebuttal'], ['nightShift', 'The Night Shift'], ['tenDay', 'The Ten-Day'], ['ladders', 'The MVP and Rookie ladders']];
   // The usage labels each section's cost was recorded under (src/pipeline.js).
   const REWRITE_LABELS = { frontPage: ['gameStoryMarquee', 'gameStoryRoutine'], tenDay: ['tenDay', 'tenDayRyan'], ladders: ['mvpLadder', 'rookieLadder'] };
-  const hasSection = (k) => (k === 'frontPage' ? !!E.frontPage?.lead : k === 'ladders' ? !!E.awards : ['rebuttal', 'nightShift', 'tenDay'].includes(k) ? !!E.shows?.[k] : !!E[k]);
+  const hasSection = (k) => (k === 'frontPage' ? !!E.frontPage?.lead : k === 'preview' ? !!E.preview : k === 'ladders' ? !!E.awards : ['rebuttal', 'nightShift', 'tenDay'].includes(k) ? !!E.shows?.[k] : !!E[k]);
   const canRewrite = () => !isDemo && HAS_KEY && !!E?.number;
   async function openRewrite(pre = null) {
     if (!E || isDemo) return;
@@ -1092,6 +1092,77 @@
     byId('card')?.close();
     jumpToTab('Rivals');
     redrawRivals?.();
+  });
+
+  // ---------- Preview: PressBox's RENDER.preview (the next game) ----------
+  // The hero and win bar, each side's season strip, then Overview / Tale of
+  // the tape / Matchups / Availability. The written Preview is the preview
+  // desk's (src/pipeline.js); everything else is archive arithmetic.
+  let pvTab = 'overview';
+  let INJURIES = {}, INJURIES_AS_OF = null;
+  function renderPreview() {
+    const root = el('div');
+    const n = E.nextGame;
+    if (!n) { root.innerHTML = '<div class="panel narrow"><div class="kicker">Preview</div><h2>No game to preview</h2><p class="note">There is no next game on the schedule yet.</p></div>'; return root; }
+    const us = TEAM, them = n.opponent, away = n.home ? them : us, home = n.home ? us : them;
+    const pv = E.preview?.opponent === them ? E.preview : null;
+    const draw = () => {
+      const A = teamData(away), H = teamData(home);
+      const rating = (a) => po.base?.teams?.find((t) => t.abbr === a)?.rating;
+      const ra = rating(away), rh = rating(home);
+      const homeWin = ra != null && rh != null ? Math.round(normCdf((rh - ra + (po.base.homeCourt ?? 2.5)) / 12.5) * 100) : null;
+      const sideHtml = (a, right) => { const t = teamData(a); return `<div class="pv-side ${right ? 'right' : ''}">${crest(a)}<div><div class="pv-name">${rk(f30Rank(a))}${tlink(a, teamFullName(a))}</div><div class="pv-sub">${t ? `${t.w}-${t.l}${t.confW != null ? ` (${t.confW}-${t.confL} ${esc(t.conference ?? '')})` : ''}` : ''}${t?.streak ? ` · ${esc(t.streak)}` : ''}</div></div></div>`; };
+      const winBar = homeWin != null ? `<div class="pv-win"><div class="bar"><i style="width:${100 - homeWin}%;background:${esc(teamColors(away).c1)}"></i><i style="width:${homeWin}%;background:${esc(teamColors(home).c1)}"></i></div><div class="lbl"><span>${esc(away)} ${100 - homeWin}%</span><span class="muted">The Box Score's model (the Playoff tab)</span><span>${esc(home)} ${homeWin}%</span></div></div>` : '';
+      const strip = (a) => { const t = teamData(a); return `<div class="pv-strip-row">${teamChip(a)}<b>${esc(a)}</b><div class="res-strip" style="margin:0">${(t?.games ?? []).slice().sort((x, y) => x.date.localeCompare(y.date)).map((g) => `<span class="res ${g.pts > g.oppPts ? 'w' : 'l'}" title="${esc(shortDate(g.date))}"${gameById(g.id) ? ` data-game="${esc(g.id)}"` : ''}>${g.pts > g.oppPts ? 'W' : 'L'} ${g.home ? '' : '@'}${esc(g.opp)}</span>`).join('')}</div></div>`; };
+      const h = teamData(them)?.vsUs ?? [];
+      const series = `<div class="panel"><h2>The series<span class="label">In the archive</span></h2>${h.length ? `<div class="stat-row"><span class="k">${esc(nick(us))}</span><span class="v num">${h.filter((x) => x.usPts > x.themPts).length}-${h.filter((x) => x.usPts < x.themPts).length}</span></div>
+          ${h.slice(-5).reverse().map((m) => `<div class="stat-row"${gameById(m.id) ? ` data-game="${esc(m.id)}"` : ''}><span class="k">${esc(shortDate(m.date))} ${esc(m.season)} ${m.usHome ? 'vs' : 'at'} ${esc(nick(them))}</span><span class="v num" style="font-size:15px">${m.usPts > m.themPts ? 'W' : 'L'} ${m.usPts}-${m.themPts}</span></div>`).join('')}` : '<p class="note">First meeting in the archive.</p>'}
+          ${RIVAL_LIST.includes(them) ? `<button class="btn quiet" data-rival-go="${esc(them)}" style="margin-top:10px">Full rivalry page</button>` : ''}</div>`;
+      const f30 = (a) => (E.fairbanks30?.teams ?? []).find((t) => t.abbr === a);
+      const word = [us, them].map(f30).filter(Boolean);
+      const wordPanel = word.length ? `<div class="panel"><div class="kicker">The Fairbanks 30</div>${word.map((t) => `<div class="kt"><b>No. ${t.rank} ${esc(t.team)}</b>${esc(t.blurb ?? '')}</div>`).join('')}</div>` : '';
+      const written = pv ? `<article class="panel"><div class="kicker">The Preview</div><h1 class="hed" style="margin-top:8px">${esc(pv.headline)}</h1>${pv.dek ? `<p class="dek">${esc(pv.dek)}</p>` : ''}<div class="byline">By ${esc(pv.byline ?? '')}</div>
+          <div class="story">${(pv.paragraphs ?? []).map((p) => `<p>${esc(p)}</p>`).join('')}</div>
+          ${pv.matchups?.length ? `<h3 style="margin-top:18px">Where it's decided</h3>${pv.matchups.map((m) => `<div class="pv-match"><b>${esc(m.title)}</b>${esc(m.body)}</div>`).join('')}` : ''}
+          ${pv.keys ? `<h3 style="margin-top:18px">Keys to the game</h3><div class="pv-keys"><div><span class="tn">${teamChip(us)}<b>${esc(nick(us))}</b></span><ol>${(pv.keys.us ?? []).map((k) => `<li>${esc(k)}</li>`).join('')}</ol></div><div><span class="tn">${teamChip(them)}<b>${esc(nick(them))}</b></span><ol>${(pv.keys.them ?? []).map((k) => `<li>${esc(k)}</li>`).join('')}</ol></div></div>` : ''}
+          ${pv.xFactor ? `<div class="kt" style="margin-top:14px"><b>X-factor</b>${esc(pv.xFactor)}</div>` : ''}</article>`
+        : `<div class="panel"><div class="kicker">The Preview</div><p class="note">${E.errors?.preview ? `The preview didn't come through: ${esc(E.errors.preview)}` : "The beat writer's preview of the next game, where it's decided and the keys for each side, is written with each edition."}</p>${canRewrite() ? '<button class="btn" data-preview-write>Write the preview</button>' : ''}</div>`;
+      const ranksA = teamData(us)?.ranks, ranksB = teamData(them)?.ranks;
+      const TAPE = [['Scoring', ['points', 'allowed', 'margin']], ['Shooting', ['fgPct', 'tpPct', 'tpm']], ['The rest', ['reb', 'ast', 'tov', 'stl', 'blk']]];
+      const cell = (x, right) => `<div class="nt-cell ${right ? 'r' : ''}"><b class="num">${x ? esc(x.text) : '–'}</b>${x ? `<span class="nt-rank">No. ${x.rank}</span>` : ''}<div class="nt-bar">${x ? `<i style="width:${Math.max(4, Math.round(((x.of - x.rank + 1) / x.of) * 100))}%"></i>` : ''}</div></div>`;
+      const tape = ranksA && ranksB ? `<div class="panel ntape"><h2>Tale of the tape<span class="label">Per game · rank among 30 NBA teams</span></h2>
+          <div class="nt-head"><span>${teamChip(us)} <b>${esc(nick(us))}</b></span><span><b>${esc(nick(them))}</b> ${teamChip(them)}</span></div>
+          ${TAPE.map(([grp, keys]) => `<h3 class="label" style="margin:14px 0 6px">${grp}</h3>${keys.filter((k) => ranksA[k] || ranksB[k]).map((k) => { const a = ranksA[k], b = ranksB[k]; const edge = a && b && a.rank !== b.rank ? (a.rank < b.rank ? 'a' : 'b') : ''; return `<div class="nt-row edge-${edge}">${cell(a)}<div class="nt-k">${esc((a ?? b).label)}</div>${cell(b, true)}</div>`; }).join('')}`).join('')}
+          <p class="note">For points allowed and turnovers, No. 1 is the fewest.</p></div>` : '<div class="panel"><p class="note">The tale of the tape comes with the league\'s numbers (sync your exports).</p></div>';
+      const ranksOf = (name, a) => Object.values(E.leaders?.categories ?? {}).flatMap((c) => (c.leaders ?? []).filter((x) => x.name === name && x.team === a && x.rank <= 15).map((x) => `${x.tied ? 'T' : ''}${ordinal(x.rank)} in ${String(c.label).toLowerCase()}`));
+      const watchCol = (a) => { const kp = teamData(a)?.keyPlayers ?? []; return `<div><h3 class="tn">${teamChip(a)} ${esc(nick(a))}</h3>${kp.slice(0, 4).map((p) => `<div class="pv-player"${pdata(p.name)}>${portrait(a, E.playerCards?.[p.name]?.bio?.jersey)}<div><div class="nm">${esc(p.name)}</div><div class="ln">${p.ppg} pts · ${p.rpg} reb · ${p.apg} ast · ${p.gp} games</div>${ranksOf(p.name, a).length ? `<p>League: ${esc(ranksOf(p.name, a).slice(0, 3).join(', '))}</p>` : ''}</div></div>`).join('') || '<p class="note">No lines yet.</p>'}</div>`; };
+      const matchups = `${pv?.matchups?.length ? `<div class="panel"><h2>Where it's decided<span class="label">The Preview</span></h2>${pv.matchups.map((m) => `<div class="pv-match"><b>${esc(m.title)}</b>${esc(m.body)}</div>`).join('')}</div>` : ''}<div class="panel"><h2>Players to watch<span class="label">Top scorers, per game</span></h2><div class="grid row2" style="gap:16px">${watchCol(us)}${watchCol(them)}</div></div>`;
+      const availCol = (a) => { const l = INJURIES[a] ?? []; return `<div><h3 class="tn">${teamChip(a)} ${esc(teamFullName(a))}</h3>${l.length ? l.map((p) => `<div class="rnews"><b${pdata(p.name)}>${esc(p.name)}</b> <span class="muted">${esc(p.position ?? '')}${p.overall ? `, ${Math.round(p.overall)} overall` : ''}</span><br><span class="loss">${p.injuries.map((i) => `${esc(i.type)}${i.days ? `, about ${i.days} days` : ''}`).join('; ')}</span></div>`).join('') : '<p class="note">Nobody listed as hurt.</p>'}</div>`; };
+      const availability = `<div class="panel"><h2>Availability<span class="label">From the latest export${INJURIES_AS_OF ? ` · ${esc(shortDate(INJURIES_AS_OF))}` : ''}</span></h2>${isDemo ? '<p class="note">Injuries come from your own exports.</p>' : `<div class="grid row2" style="gap:16px">${availCol(us)}${availCol(them)}</div>`}</div>`;
+      const overview = `<div class="pv-grid"><div>${written}</div><div>${wordPanel}${series}</div></div>`;
+      const tabs = [['overview', 'Overview'], ['tape', 'Tale of the tape'], ['matchups', 'Matchups'], ['availability', 'Availability']];
+      const body = pvTab === 'tape' ? tape : pvTab === 'matchups' ? matchups : pvTab === 'availability' ? availability : overview;
+      const tv = (SCHED?.games ?? []).find((g) => g.date === n.date && (g.opponent === them || g.opp === them));
+      root.innerHTML = `<div class="preview-page">
+        <div class="kicker" style="margin-bottom:8px">Preview · ${esc(shortDate(n.date))}${n.tentative ? ' · date tentative' : ''}${tv?.nationalTv?.length ? ` · ${esc(tv.nationalTv.join(', '))}` : ''}</div>
+        <div class="pv-hero" style="--pa:${esc(teamColors(away).c1)};--pb:${esc(teamColors(home).c1)}">${sideHtml(away)}<div class="pv-mid"><div class="at">AT</div><div class="meta">at ${esc(teamFullName(home))}</div></div>${sideHtml(home, true)}</div>
+        ${winBar}
+        <div class="pv-strip">${strip(away)}${strip(home)}</div>
+        <div class="rival-pick pv-tabs">${tabs.map(([k, l]) => `<button class="rp ${pvTab === k ? 'on' : ''}" data-pvtab="${k}">${l}</button>`).join('')}</div>
+        ${body}</div>`;
+    };
+    root.onclick = (e) => { const b = e.target.closest?.('[data-pvtab]'); if (b) { pvTab = b.dataset.pvtab; draw(); } };
+    draw();
+    // The win bar needs the model's ratings.
+    if (!isDemo && !po.base) predictApi({}).then((r) => { po.base = r; po.at = E?.number; draw(); }).catch(() => {});
+    return root;
+  }
+  const normCdf = (x) => { const t = 1 / (1 + 0.3275911 * Math.abs(x) / Math.SQRT2); const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-(x * x) / 2); return x >= 0 ? (1 + y) / 2 : (1 - y) / 2; };
+  document.addEventListener?.('click', async (e) => {
+    const b = e.target.closest?.('[data-preview-write]');
+    if (!b) return;
+    b.disabled = true;
+    try { await rewriteApi(E.number, { sections: ['preview'] }); toast('Writing the preview…'); } catch (err) { b.disabled = false; toast(errText(err)); }
   });
 
   function renderRankings() {
@@ -1908,6 +1979,7 @@
   const TABS = [
     ['Home', renderHome],
     ['Schedule', renderSchedule],
+    ['Preview', renderPreview],
     ['Scores', renderScores],
     ['Rankings', renderRankings],
     ['League', renderLeague],
@@ -2065,16 +2137,16 @@
   // app's settings can't be changed; read aloud's own choices still can.
   const money = (n) => (n == null ? 'not tracked' : n < 0.01 ? '<$0.01' : `$${n.toFixed(2)}`);
   const DESK_NAMES = {
-    gameStoryMarquee: 'Front page: the marquee game story', gameStoryRoutine: 'Front page: the routine game story', notebook: 'The Notebook', column: 'The Column',
+    preview: 'The Preview', gameStoryMarquee: 'Front page: the marquee game story', gameStoryRoutine: 'Front page: the routine game story', notebook: 'The Notebook', column: 'The Column',
     fairbanks30: 'The Fairbanks 30 (power rankings)', rebuttal: 'The Rebuttal', nightShift: 'The Night Shift', tenDay: 'The Ten-Day', tenDayRyan: "Ryan's Ten-Day segment",
     mvpLadder: 'MVP Ladder', rookieLadder: 'Rookie Ladder', ladders: 'The MVP and Rookie ladders',
   };
   const deskName = (k) => (k.startsWith('rewrite:') ? `Rewrite: ${deskName(k.slice(8))}` : k.startsWith('factGate:') ? `Copy desk (${DESK_NAMES[k.slice(9)] ?? k.slice(9)})` : DESK_NAMES[k] ?? k);
   // The desks Settings can turn off (src/pipeline.js OPTIONAL_DESKS) and the
   // edition usage labels each one's cost comes from.
-  const BUDGET_DESKS = { notebook: ['notebook'], column: ['column'], fairbanks30: ['fairbanks30'], rebuttal: ['rebuttal'], nightShift: ['nightShift'], tenDay: ['tenDay', 'tenDayRyan'], ladders: ['mvpLadder', 'rookieLadder'] };
+  const BUDGET_DESKS = { preview: ['preview'], notebook: ['notebook'], column: ['column'], fairbanks30: ['fairbanks30'], rebuttal: ['rebuttal'], nightShift: ['nightShift'], tenDay: ['tenDay', 'tenDayRyan'], ladders: ['mvpLadder', 'rookieLadder'] };
   const DESK_NOTES = {
-    notebook: "Theo Whitfield's notes from the stretch", column: "Dorian Fairbanks's big opinion piece", fairbanks30: 'all 30 teams ranked, with movement',
+    preview: "Priya Sandoval's preview of the next game", notebook: "Theo Whitfield's notes from the stretch", column: "Dorian Fairbanks's big opinion piece", fairbanks30: 'all 30 teams ranked, with movement',
     rebuttal: 'the morning debate show', nightShift: 'the late-night studio show', tenDay: "Jace Rudd's streaming show with guests, clips, locks and calls", ladders: 'from edition 3 on',
   };
   const canEdit = () => !!window.boxscore;
@@ -2256,6 +2328,7 @@
     TEAMS = state?.edition ? (state.teams ?? null) : null;
     HAS_KEY = !!state?.hasApiKey; LATEST = state?.editions?.at(-1) ?? null;
     if (Array.isArray(state?.rivals) && state.rivals.length) RIVAL_LIST = state.rivals;
+    INJURIES = state?.injuries ?? {}; INJURIES_AS_OF = state?.injuriesAsOf ?? null;
 
     renderTicker();
     renderWriterRail();
