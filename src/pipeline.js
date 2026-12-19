@@ -76,9 +76,11 @@ export async function fixFlagged(name, draft, flagged, { facts, model, ctx = nul
 
 // The fact gate: check -> one copy-desk retry -> cut whatever's still wrong.
 // idx: buildIndex()'s result. model: omit to skip the retry and cut straight away
-// (used by tests, and when the copy desk itself is turned off).
-export async function gateSection(name, draft, { idx, facts, model, ctx = null }) {
-  const all = verifySection(draft, idx);
+// (used by tests, and when the copy desk itself is turned off). gameDate: the
+// one game a game story is about, so its records and streaks are that night's.
+export async function gateSection(name, draft, { idx, facts, model, ctx = null, gameDate = null }) {
+  const opts = gameDate ? { gameDate } : {};
+  const all = verifySection(draft, idx, opts);
   const describe = (f) => ({ path: f.path, sentence: f.sentence, why: f.flags.map((x) => `${x.claim}: ${x.why}`).join('; ') });
   const report = { checked: all.checked, flagged: all.flagged.length, fixed: 0, cut: [], unverified: [] };
   if (!all.flagged.length) return { section: draft, report };
@@ -87,7 +89,7 @@ export async function gateSection(name, draft, { idx, facts, model, ctx = null }
     try {
       const { corrected } = await fixFlagged(name, draft, all.flagged, { facts, model, ctx });
       section = corrected;
-      left = verifySection(section, idx).flagged;
+      left = verifySection(section, idx, opts).flagged;
       report.fixed = Math.max(0, all.flagged.length - left.length);
     } catch (err) {
       report.error = err.message;
@@ -316,17 +318,17 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   const records = computeRecords(archive, team, asOf, { nowIds: gameIds, season });
   const recordsBlock = recordsFacts(records, team);
   const shared = [loreBlock, recordsBlock].filter(Boolean);
-  async function run(label, { facts: own, task, schema, maxTokens }) {
+  async function run(label, { facts: own, task, schema, maxTokens, gameDate = null }) {
     const facts = shared.length ? [...own, ...shared] : own;
     const draft = await generate({ facts, task, schema, model, maxTokens, label, ctx });
-    const { section, report } = await gateSection(label, draft, { idx, facts, model, ctx });
+    const { section, report } = await gateSection(label, draft, { idx, facts, model, ctx, gameDate });
     reports[label] = report;
     return section;
   }
 
   const edition = { frontPage: {}, shows: {} };
   if (marqueeRow) {
-    edition.frontPage.lead = await run('gameStoryMarquee', { facts: [marqueeFacts], task: DESKS.gameStory.task('marquee'), schema: DESKS.gameStory.schema(), maxTokens: DESKS.gameStory.maxTokens });
+    edition.frontPage.lead = await run('gameStoryMarquee', { facts: [marqueeFacts], task: DESKS.gameStory.task('marquee'), schema: DESKS.gameStory.schema(), maxTokens: DESKS.gameStory.maxTokens, gameDate: marqueeRow.date });
     // As of the game itself, not the edition's last day: the records and streaks that night.
     edition.frontPage.matchup = matchupContext(archive, season, marqueeRow.game_id, marqueeRow.date);
     edition.frontPage.heroDetail = heroGameDetail(marqueeRow, linesFor(marqueeRow.game_id));

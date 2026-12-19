@@ -14,6 +14,8 @@
 // writes, starting with edition 002.
 import { standings, CONFERENCE } from '../ingest/sigil.js';
 
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
 // ---- Number words ----
 // "one" is deliberately left out of the bare word-replace below (not out of
 // toNumber/compounds): "no one", "someone", "anyone" would otherwise read as
@@ -53,6 +55,7 @@ export function buildIndex(archive, { season, asOf } = {}) {
   const fullName = new Map();
   for (const g of games) { fullName.set(g.away.abbr, g.away.name); fullName.set(g.home.abbr, g.home.name); get(g.away.abbr, 'team'); get(g.home.abbr, 'team'); }
 
+  const periods = [];             // every quarter, half and overtime of every game, per side
   const pairScores = new Map();   // "A|B" -> [[a,b],...] finals
   const pairRunning = new Map();  // "A|B" -> [[a,b],...] running/quarter scores
   for (const g of games) {
@@ -66,6 +69,15 @@ export function buildIndex(archive, { season, asOf } = {}) {
         as += x; hs += y;
         run.push([x, y], [as, hs]);
       });
+    }
+    if (g.away.quarters?.length) {
+      const aq = g.away.quarters, hq = g.home.quarters ?? [];
+      const sum = (l) => l.reduce((x, y) => x + (y ?? 0), 0);
+      const push = (p, a, h) => periods.push({ id: g.id, date: g.date, p, away: g.away.abbr, home: g.home.abbr, [g.away.abbr]: a, [g.home.abbr]: h });
+      aq.slice(0, 4).forEach((x, i) => push(i + 1, x, hq[i] ?? 0));
+      push('h1', sum(aq.slice(0, 2)), sum(hq.slice(0, 2)));
+      push('h2', sum(aq.slice(2, 4)), sum(hq.slice(2, 4)));
+      if (g.overtimes > 0) push('ot', g.away.pts - sum(aq.slice(0, 4)), g.home.pts - sum(hq.slice(0, 4)));
     }
     for (const [me, them] of [['away', 'home'], ['home', 'away']]) {
       const e = get(g[me].abbr, 'team');
@@ -93,6 +105,8 @@ export function buildIndex(archive, { season, asOf } = {}) {
   for (const g of [...games].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))) {
     const homeWon = g.home.pts > g.away.pts;
     for (const [abbr, won] of [[g.away.abbr, !homeWon], [g.home.abbr, homeWon]]) {
+      const streakNow = () => { const r = results.get(abbr) ?? []; let n = 0; for (let i = r.length - 1; i >= 0 && r[i] === r.at(-1); i--) n++; return { kind: r.at(-1) ?? null, n }; };
+      const before = { record: [w.get(abbr) ?? 0, l.get(abbr) ?? 0], streak: streakNow() };
       records.get(abbr).push([w.get(abbr) ?? 0, l.get(abbr) ?? 0]); // coming in
       w.set(abbr, (w.get(abbr) ?? 0) + (won ? 1 : 0));
       l.set(abbr, (l.get(abbr) ?? 0) + (won ? 0 : 1));
@@ -103,6 +117,7 @@ export function buildIndex(archive, { season, asOf } = {}) {
       let n = 0;
       for (let i = res.length - 1; i >= 0 && res[i] === res.at(-1); i--) n++;
       add((res.at(-1) === 'W' ? get(abbr, 'team').winStreaks : get(abbr, 'team').lossStreaks), n);
+      (get(abbr, 'team').timeline ??= []).push({ date: g.date, id: g.id, before, after: { record: [w.get(abbr), l.get(abbr)], streak: { kind: res.at(-1), n } } });
     }
   }
   for (const [abbr, list] of records) { const e = get(abbr, 'team'); e.records = list; for (const [rw, rl] of list) add(e.nums, rw, rl); }
@@ -142,17 +157,27 @@ export function buildIndex(archive, { season, asOf } = {}) {
     const nick = name.split(' ').at(-1);
     if (nick.length > 3 && !ent.has(nick)) aliases.set(nick, abbr);
   }
+  // The city on its own ("Charlotte", "Washington", "Oklahoma City"), unless two
+  // teams share it (Los Angeles). Kept apart from the aliases: a city is often
+  // just a place ("against Phoenix", "go into Detroit"), so only the who-outscored-
+  // whom check reads it as a team. But it does block a player's surname:
+  // "Washington beat Charlotte" is never P.J. Washington.
+  const cityOf = (name) => name.replace(/\s+(Trail Blazers|\S+)$/, '');
+  const cityTeams = new Map();
+  for (const [abbr, name] of fullName) { const c = cityOf(name); cityTeams.set(c, [...(cityTeams.get(c) ?? []), abbr]); }
+  const cities = new Map();
+  for (const [c, list] of cityTeams) if (c.length > 3 && list.length === 1 && !ent.has(c)) cities.set(c, list[0]);
   const last = new Map();
   const surname = (n) => n.split(' ').filter((w) => !/^(jr|sr|ii|iii|iv)\.?$/i.test(w)).at(-1);
   for (const [n, e] of ent) if (e.kind === 'player') { const s = surname(n); if (s && s.length > 3) last.set(s, last.has(s) ? null : n); }
-  for (const [s, n] of last) if (n && !ent.has(s)) aliases.set(s, n);
+  for (const [s, n] of last) if (n && !ent.has(s) && !aliases.has(s) && !cities.has(s)) aliases.set(s, n);
 
   const general = new Set();
   const [y1] = String(season ?? '').split('-').map(Number);
   if (Number.isFinite(y1)) add(general, y1, y1 + 1);
   add(general, 4, 2, 1, 0);
 
-  return { ent, aliases, pairScores, pairRunning, games, general, season };
+  return { ent, aliases, cities, pairScores, pairRunning, periods, games, general, season };
 }
 
 // ---- Name matching (generic string work, not basketball-specific) ----
@@ -211,8 +236,12 @@ function categoryOf(unit) {
 }
 
 // Check one sentence. context: the sentences before it (for "he", "they", a
-// headline sitting over a blurb with no subject of its own).
-export function checkSentence(raw, idx, context = '', subject = '') {
+// headline sitting over a blurb with no subject of its own). opts.gameDate: the
+// date of the one game the piece is about (a game story): a record, streak or
+// ".500" claim about a team that played that night must be true of that night,
+// not of any point in the season (edition 1's lead, about Oct 23, borrowed the
+// streak Charlotte had on Oct 30).
+export function checkSentence(raw, idx, context = '', subject = '', opts = {}) {
   const sentence = normalizeNumbers(raw);
   const flags = [];
   let own = entitiesIn(sentence, idx);
@@ -229,6 +258,15 @@ export function checkSentence(raw, idx, context = '', subject = '') {
   const players = ents.filter((n) => idx.ent.get(n)?.kind === 'player');
   const label = ents.join(', ') || 'anyone mentioned';
   const past = /\b(was|were|had been|entered|came in|began|started|finished|final|previous|before|coming in)\b/i.test(sentence);
+  const stateOn = (t) => (opts.gameDate ? idx.ent.get(t)?.timeline?.find((x) => x.date === opts.gameDate) ?? null : null);
+  const contextTeams = () => entitiesIn(normalizeNumbers(context), idx).filter((n) => idx.ent.get(n)?.kind === 'team');
+  const teamHits = (text) => {
+    const hits = scanNames(text, idx).filter((h) => idx.ent.get(h.name)?.kind === 'team');
+    for (const [c, abbr] of idx.cities ?? []) for (const x of text.matchAll(new RegExp(`\\b${c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'g'))) hits.push({ n: c, name: abbr, start: x.index, end: x.index + c.length });
+    return hits.sort((p, q) => p.start - q.start);
+  };
+  // For scores only: when no team is named by nickname, a city is one ("Washington beat Charlotte 143-129").
+  const scoreTeams = teams.length ? teams : [...new Set(teamHits(sentence).map((h) => h.name))];
 
   // Scores, records, and running/quarter splits: "118-113", "stays 7-0", "led 38-17".
   for (const m of sentence.matchAll(/\b(\d{1,3})\s*(?:-|–|to)\s*(\d{1,3})\b/g)) {
@@ -236,6 +274,8 @@ export function checkSentence(raw, idx, context = '', subject = '') {
     const before = sentence.slice(Math.max(0, m.index - 6), m.index).toLowerCase();
     const after = sentence.slice(m.index + m[0].length, m.index + m[0].length + 8).toLowerCase();
     if (/from\s*$/.test(before) || /^\s*(of|for|range)\b/.test(after)) continue;
+    // "outscored the Bears 3-1 in overtime" is a period split; the quarter check below owns it.
+    if (/\boutscor(?:e|es|ed|ing)\b[^.;,]{0,40}$/i.test(sentence.slice(Math.max(0, m.index - 60), m.index))) continue;
     const lead = sentence.slice(Math.max(0, m.index - 30), m.index).toLowerCase();
     const tail = sentence.slice(m.index + m[0].length, m.index + m[0].length + 25).toLowerCase();
     const isFinal = /^\s*(?:[a-z]+\s+)?(win|victory|loss|defeat|final|thriller|rout|blowout|decision|triumph|upset|result|score|in (?:double |triple )?overtime|ot|nailbiter|classic)\b/.test(tail);
@@ -251,16 +291,17 @@ export function checkSentence(raw, idx, context = '', subject = '') {
     const splitsFor = () => ents.flatMap((n) => idx.ent.get(n)?.splits ?? []).filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y));
     const recSubject = isRecord ? subjectBefore(sentence, m.index, idx, 'team', { last: true }) : null;
     const pairTeams = recSubject ? [recSubject] : teams.length ? teams : [];
+    const shown = pairTeams.length ? pairTeams : scoreTeams;
     let ok;
     if (isRecord) {
       if (!pairTeams.length) continue;
-      ok = pairTeams.some((t) => match(idx.ent.get(t)?.records ?? []));
+      ok = pairTeams.some((t) => { const st = stateOn(t); return st ? match([st.before.record, st.after.record]) : match(idx.ent.get(t)?.records ?? []); });
     } else {
-      const finals = pairsFor(idx.pairScores, teams.length ? teams : []);
-      const running = pairsFor(idx.pairRunning, teams.length ? teams : []);
-      ok = teams.length ? (isFinal ? match(finals) : isRunning ? match(running) || match(finals) : match(finals) || match(running) || match(splitsFor())) : match(splitsFor());
+      const finals = pairsFor(idx.pairScores, scoreTeams);
+      const running = pairsFor(idx.pairRunning, scoreTeams);
+      ok = scoreTeams.length ? (isFinal ? match(finals) : isRunning ? match(running) || match(finals) : match(finals) || match(running) || match(splitsFor())) : match(splitsFor());
     }
-    if (!ok) flags.push({ kind: isRecord ? 'stat' : 'result', claim: m[0], why: `no ${isRecord ? 'record' : isFinal ? 'final score' : isRunning ? 'running score' : 'score or split'} ${a}-${b} for ${pairTeams.length ? pairTeams.join(', ') : teams.join(', ') || label} in the archive` });
+    if (!ok) flags.push({ kind: isRecord ? 'stat' : 'result', claim: m[0], why: `no ${isRecord ? 'record' : isFinal ? 'final score' : isRunning ? 'running score' : 'score or split'} ${a}-${b} for ${shown.join(', ') || label} in the archive` });
   }
 
   // Shooting splits: "17-of-31", "9 for 16".
@@ -339,15 +380,107 @@ export function checkSentence(raw, idx, context = '', subject = '') {
     if (!meetings.some((g) => (won ? xWon(g) : !xWon(g)))) flags.push({ kind: 'result', claim: sentence.slice(x.start, y.end), why: `${won ? y.name : x.name} won their meeting, per the archive` });
   }
 
-  // Streaks: "a 3-game winning streak", "won 3 straight", "lost 2 in a row".
-  const winRe = [/\b(\d{1,2})[-\s]game\s+(?:winning\s+)?(?:streak|run)\b/gi, /\bwon\s+(\d{1,2})\s+(?:straight|in a row|consecutive)/gi, /\b(\d{1,2})\s+(?:straight|consecutive)\s+(?:wins|victories)/gi];
-  const lossRe = [/\b(\d{1,2})[-\s]game\s+losing\s+(?:streak|skid)\b/gi, /\blost\s+(\d{1,2})\s+(?:straight|in a row|consecutive)/gi, /\b(\d{1,2})\s+(?:straight|consecutive)\s+losses/gi];
-  for (const [res, key] of [[winRe, 'winStreaks'], [lossRe, 'lossStreaks']]) for (const re of res) for (const m of sentence.matchAll(re)) {
-    const v = Number(m[1]);
-    const whose = teams.length ? teams : [];
+  // Streaks: "a 3-game winning streak", "won 3 straight", "lost 2 in a row",
+  // "extends the winning streak to 2 games", "a second straight win", "back-to-back wins".
+  const ORDS = 'second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth';
+  const ordVal = (x) => (/^\d+$/.test(x) ? Number(x) : ORD[String(x).toLowerCase()]);
+  const winRe = [/\b(\d{1,2})[-\s]game\s+(?:winning\s+)?(?:streak|run)\b/gi, /\bwon\s+(\d{1,2})\s+(?:straight|in a row|consecutive)/gi, /\b(\d{1,2})\s+(?:straight|consecutive)\s+(?:wins|victories)/gi,
+    /\bwinning\s+streak\s+(?:to|at|of)\s+(\d{1,2})\b/gi, new RegExp(`\\b(${ORDS})\\s+(?:straight|consecutive)\\s+(?:win|victory)\\b`, 'gi'),
+    new RegExp(`\\b(?:win|wins|won|winning)\\s+(?:a\\s+|its\\s+|their\\s+)?(${ORDS})\\s+(?:straight|consecutive|in a row)\\b`, 'gi'), /\bback-to-back\s+(?:wins|victories)\b()/gi];
+  const lossRe = [/\b(\d{1,2})[-\s]game\s+losing\s+(?:streak|skid)\b/gi, /\blost\s+(\d{1,2})\s+(?:straight|in a row|consecutive)/gi, /\b(\d{1,2})\s+(?:straight|consecutive)\s+losses/gi,
+    /\blosing\s+(?:streak|skid)\s+(?:to|at|of)\s+(\d{1,2})\b/gi, new RegExp(`\\b(${ORDS})\\s+(?:straight|consecutive)\\s+(?:loss|defeat)\\b`, 'gi'),
+    new RegExp(`\\b(?:lose|loses|lost|losing)\\s+(?:a\\s+|its\\s+|their\\s+)?(${ORDS})\\s+(?:straight|consecutive|in a row)\\b`, 'gi'), /\bback-to-back\s+(?:losses|defeats)\b()/gi];
+  for (const [res, key, kind] of [[winRe, 'winStreaks', 'W'], [lossRe, 'lossStreaks', 'L']]) for (const re of res) for (const m of sentence.matchAll(re)) {
+    let v = m[1] === '' ? 2 : ordVal(m[1]);
+    if (!Number.isFinite(v)) continue;
+    // Whose streak: the team the clause is about ("The Hornets won their third
+    // straight, beating Washington" is Charlotte's), else anyone named.
+    const subj = teams.length > 1 ? subjectBefore(sentence, m.index, idx, 'team') : null;
+    const whose = subj ? [subj] : teams.length ? teams : contextTeams();
     if (!whose.length) continue;
-    const vals = new Set(whose.flatMap((t) => [...(idx.ent.get(t)?.[key] ?? [])]));
-    if (!vals.has(v)) flags.push({ kind: 'stat', claim: m[0], why: `${whose.join(', ')}: no ${key === 'winStreaks' ? 'winning' : 'losing'} streak of ${v} in the archive (had: ${[...vals].join(', ') || 'none'})` });
+    // "will look to push the streak to 3": a claim that the streak is 2 now.
+    const ahead = /\b(look(?:s|ing)? to|try(?:ing)? to|tries to|will|would|could|can|chance to|bid to|aim(?:s|ing)? to|hop(?:e|es|ing) to|seek(?:s|ing)? to)\b[^.;]{0,40}$/i.test(sentence.slice(Math.max(0, m.index - 60), m.index));
+    if (ahead) v -= 1;
+    if (v < 1) continue;
+    const states = whose.map(stateOn).filter(Boolean);
+    const had = (st) => [st.before.streak, st.after.streak].filter((x) => x.kind === kind).map((x) => x.n);
+    const vals = states.length ? new Set(states.flatMap((st) => (ahead ? [st.after.streak].filter((x) => x.kind === kind).map((x) => x.n) : had(st)))) : new Set(whose.flatMap((t) => [...(idx.ent.get(t)?.[key] ?? [])]));
+    const label = kind === 'W' ? 'winning' : 'losing';
+    if (!vals.has(v)) flags.push({ kind: 'stat', claim: m[0], why: states.length
+      ? `${whose.join(', ')}: ${ahead ? `going into the next game the ${label} streak was` : `around that game (${opts.gameDate}) the ${label} streak was`} ${[...vals].join(' or ') || 'none'}, not ${v}`
+      : `${whose.join(', ')}: no ${label} streak of ${v} in the archive (had: ${[...vals].join(', ') || 'none'})` });
+  }
+
+  // ".500": "climbs to .500", "under .500", "2 games over .500", "a game from .500".
+  for (const m of sentence.matchAll(/\b(?:(\d{1,2}|a|one)\s+games?\s+)?(at|to|back to|reach(?:es|ed)?|even(?:ed)? at|above|over|below|under|from|of)\s+\.500\b/gi)) {
+    const whose = teams.length ? teams : contextTeams();
+    if (!whose.length) continue;
+    const n = m[1] == null ? null : /^\d+$/.test(m[1]) ? Number(m[1]) : 1;
+    const rel = m[2].toLowerCase();
+    const test = ([rw, rl]) => {
+      const d = rw - rl;
+      if (/^(above|over)$/.test(rel)) return n == null ? d > 0 : d === n;
+      if (/^(below|under)$/.test(rel)) return n == null ? d < 0 : -d === n;
+      if (rel === 'from' || rel === 'of') return n == null ? d !== 0 : Math.abs(d) === n;
+      return d === 0;
+    };
+    const ok = whose.some((t) => {
+      const st = stateOn(t);
+      if (st) return test(past ? st.before.record : st.after.record) || test(st.after.record);
+      return (idx.ent.get(t)?.records ?? []).some(test);
+    });
+    if (!ok) flags.push({ kind: 'stat', claim: m[0].trim(), why: `${whose.join(', ')}: ${opts.gameDate ? `after that game (${opts.gameDate}) the record was ${whose.map((t) => stateOn(t)?.after.record.join('-')).filter(Boolean).join(', ') || 'unknown'}` : 'never at that mark this season'}` });
+  }
+
+  // Days of the week: "Thursday night" in a game story must be the night of its
+  // game; any other day named must be a day the teams in the sentence played.
+  // Edition 1's lead called a Friday game "Thursday night".
+  // Only game-day phrasing ("on Friday", "Friday night", "Friday's win"), never
+  // an idiom ("that's just Tuesday for him").
+  for (const m of sentence.matchAll(/\b(?:(on)\s+)?(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)(?:(?:'s)?\s+(night|afternoon|evening|morning|matinee)|('s)\s+(?:game|win|loss|victory|defeat|matchup|meeting|overtime|ot))?\b/g)) {
+    if (!m[1] && !m[3] && !m[4]) continue;
+    if (/\b(next|will|upcoming|tomorrow|coming|until|ahead|tonight)\b/i.test(sentence)) break;
+    const day = m[2];
+    const whose = teams.length ? teams : contextTeams();
+    const dayOf = (d) => DAYS[new Date(`${d}T12:00:00Z`).getUTCDay()];
+    if (opts.gameDate && (m[3] || m[4] || !whose.length)) {
+      if (dayOf(opts.gameDate) !== day) flags.push({ kind: 'result', claim: m[0], why: `the game was on ${dayOf(opts.gameDate)} (${opts.gameDate}), not ${day}` });
+      continue;
+    }
+    if (!whose.length) continue;
+    const played = new Set(idx.games.filter((g) => whose.includes(g.away.abbr) || whose.includes(g.home.abbr)).map((g) => dayOf(g.date)));
+    if (played.size && !played.has(day)) flags.push({ kind: 'result', claim: m[0], why: `${whose.join(', ')} didn't play on a ${day} (played: ${[...played].join(', ')})` });
+  }
+
+  // Who won a quarter or half: "outscored the Hornets 34-20 in the fourth",
+  // "outscoring Atlanta 30-18", "outscored Charlotte by 14". The first number is
+  // the outscorer's, and it must be a real period of a game between the two.
+  for (const m of sentence.matchAll(/\boutscor(?:e|es|ed|ing)\s+(?:the\s+)?/gi)) {
+    const at = m.index + m[0].length;
+    const obj = teamHits(sentence.slice(at)).find((h) => h.start === 0);
+    if (!obj) continue;
+    const rest = sentence.slice(at + obj.end);
+    const sm = /^\s*(?:(\d{1,3})\s*[-–]\s*(\d{1,3})|by\s+(\d{1,2}))\b/.exec(rest);
+    if (!sm) continue;
+    const before = teamHits(sentence.slice(0, m.index)).filter((h) => h.name !== obj.name);
+    const subj = before.at(-1)?.name ?? contextTeams().find((t) => t !== obj.name);
+    if (!subj) continue;
+    const named = [...sentence.matchAll(/\b(first|second|third|fourth|1|2|3|4)\s+(?:quarter|period)\b|\bin\s+the\s+(first|second|third|fourth)\b(?!\s+(?:half|game|meeting|time|place|round))|\b(first|second)\s+half\b|\b(overtime|extra period|OT)\b/gi)]
+      .map((x) => (x[1] ?? x[2]) ? (ORD[String(x[1] ?? x[2]).toLowerCase()] ?? Number(x[1])) : x[3] ? `h${ORD[x[3].toLowerCase()]}` : 'ot');
+    const games = idx.periods.filter((p) => p[subj] != null && p[obj.name] != null && (!opts.gameDate || !idx.periods.some((q) => q[subj] != null && q[obj.name] != null && q.date === opts.gameDate) || p.date === opts.gameDate));
+    const inPeriod = games.filter((p) => !named.length || named.includes(p.p));
+    const claim = `${sm[0].trim()}`;
+    if (sm[3] != null) {
+      const v = Number(sm[3]);
+      if (!inPeriod.some((p) => p[subj] - p[obj.name] === v)) flags.push({ kind: 'result', claim: `outscored ${obj.n} ${claim}`, why: `${subj} never outscored ${obj.name} by ${v} in ${named.length ? 'that period' : 'a quarter or half'} of their games` });
+      continue;
+    }
+    const a = Number(sm[1]), b = Number(sm[2]);
+    if (a <= b) { flags.push({ kind: 'result', claim: `outscoring ${obj.n} ${claim}`, why: `outscoring means more points, but ${a}-${b} has ${subj} scoring fewer` }); continue; }
+    if (!inPeriod.some((p) => p[subj] === a && p[obj.name] === b)) {
+      const real = inPeriod.map((p) => `${typeof p.p === 'number' ? `Q${p.p}` : p.p.toUpperCase()} ${subj} ${p[subj]}-${p[obj.name]}`).slice(0, 6).join(', ');
+      flags.push({ kind: 'result', claim: `outscored ${obj.n} ${claim}`, why: `${subj} didn't outscore ${obj.name} ${a}-${b}${named.length ? ' in that period' : ' in any quarter or half'} (archive: ${real || 'no period data'})` });
+    }
   }
 
   // Seeds and conference rank: "the No. 3 seed", "seventh in the East", "the East's No. 2 team".
@@ -386,7 +519,7 @@ export function splitSentences(text) {
 }
 
 // Walk every string in a piece; return flagged sentences with their path.
-export function verifySection(section, idx) {
+export function verifySection(section, idx, opts = {}) {
   const out = [];
   let checked = 0;
   const labelsOf = (o) => Object.values(o).filter((x) => typeof x === 'string' && x.length <= 120).join('. ');
@@ -396,7 +529,7 @@ export function verifySection(section, idx) {
       const sentences = splitSentences(v);
       sentences.forEach((s, i) => {
         checked++;
-        const flags = checkSentence(s, idx, [parent, ...sentences.slice(Math.max(0, i - 2), i)].join(' '), parent);
+        const flags = checkSentence(s, idx, [parent, ...sentences.slice(Math.max(0, i - 2), i)].join(' '), parent, opts);
         if (flags.length) out.push({ path, sentence: s.trim(), flags });
       });
     } else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${path}[${i}]`, parent));

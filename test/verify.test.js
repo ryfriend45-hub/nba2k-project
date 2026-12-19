@@ -133,3 +133,44 @@ test('houseStyle normalizes "#3" to "No. 3" in prose and counts banned stock phr
   assert.equal(fixes, 1);
   assert.deepEqual(stock, ['statement win']);
 });
+
+// Edition 1 (December 2026) shipped a lead story that got these wrong; each
+// check below is one of its mistakes, in the test league.
+const checkOn = (idx, s, gameDate) => checkSentence(s, idx, '', '', gameDate ? { gameDate } : {});
+
+test('quarters: who outscored whom must be a real period, with the outscorer scoring more', async () => {
+  const idx = await index();
+  ok(idx, 'The Bears outscored the Owls 3-2 in the first quarter.');
+  ok(idx, 'The Owls outscored the Bears 3-1 in overtime.');
+  bad(idx, 'The Owls outscored the Bears 3-2 in the first quarter.', /didn't outscore/);
+  bad(idx, 'The Owls pulled away in the third, outscoring the Bears 2-3.', /outscoring means more points/);
+});
+
+test('game stories: streaks, records and .500 are as of that game, not the edition', async () => {
+  const idx = await index();
+  // After G1 (Oct 20) the Owls are 0-1 (L1); after G2 (Oct 22) 1-1 (W1).
+  ok(idx, 'The Alpha Owls carry a 1-game winning streak into the next one.');
+  assert.ok(checkOn(idx, 'The win extends the Alpha Owls winning streak to 2 games.', '2026-10-22').length);
+  assert.ok(checkOn(idx, 'The Alpha Owls will look to push the winning streak to 2 next time out.', '2026-10-20').length, 'no winning streak to extend after a loss');
+  assert.deepEqual(checkOn(idx, 'The Alpha Owls will look to push the winning streak to 2 next time out.', '2026-10-22'), []);
+  assert.deepEqual(checkOn(idx, 'The Alpha Owls climbed back to .500.', '2026-10-22'), []);
+  assert.ok(checkOn(idx, 'The Alpha Owls sit at .500.', '2026-10-20').length);
+  assert.ok(checkOn(idx, 'The Alpha Owls are a game away from .500.', '2026-10-22').length);
+});
+
+test('days of the week: a game story names its own night; idioms are left alone', async () => {
+  const idx = await index();
+  // 2026-10-22 was a Thursday.
+  assert.deepEqual(checkOn(idx, 'Ann Invented scored 11 points Thursday night.', '2026-10-22'), []);
+  assert.match(checkOn(idx, 'Ann Invented scored 11 points Wednesday night.', '2026-10-22')[0]?.why ?? '', /was on Thursday/);
+  assert.deepEqual(checkOn(idx, "That's just Tuesday for the Alpha Owls.", '2026-10-22'), []);
+  bad(idx, 'The Alpha Owls beat the Beta Bears on Monday.', /didn't play on a Monday/);
+});
+
+test('cities: a city stands in for its team in scores and quarters', async () => {
+  const idx = await index();
+  assert.equal(idx.cities.get('Alpha'), 'AAA');
+  ok(idx, 'Alpha beat Beta 11-9.');
+  bad(idx, 'Alpha beat Beta 14-9.');
+  ok(idx, 'Beta outscored Alpha 3-2 in the first quarter.');
+});
