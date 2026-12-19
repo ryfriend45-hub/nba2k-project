@@ -234,3 +234,42 @@ test('service.press: the postgame questions come with the paper; answers are gra
   assert.match(ryanWordsFacts(words), /RYAN: "We moved the ball\."/);
   assert.match(ryanWordsFacts(words), /Mailbag/);
 });
+
+test('service.lockerRoom and teamMeeting: a story starts from the save, Ryan decides, the meeting moves the room', async () => {
+  const fsx = await import('node:fs');
+  const pathx = await import('node:path');
+  const { exportsDir, dataDir } = await writeFourGameExport();
+  const { service } = makeService({ dataDir, exportsDir, team: 'AAA', models: { main: 'claude-sonnet-5' } });
+  setClientForTests(fakeGenerator());
+  await service.run();
+  let st = await service.getState(1);
+  assert.equal(st.sceneDue, true);
+  assert.equal(st.teamMeetingDue, true);
+  await service.lockerRoom(1);
+  st = await service.getState(1);
+  assert.equal(st.sceneDue, false);
+  assert.equal(st.scenes.length, 1);
+  const story = st.scenes[0];
+  assert.equal(story.status, 'open');
+  assert.equal(story.chapters[0].choices.length, 4);
+  assert.match(story.why, /\./);
+  await assert.rejects(() => service.lockerRoom(1, { storyId: story.id }), /Pick a choice/);
+  await service.lockerRoom(1, { storyId: story.id, ask: 'Who told you that?' });
+  await service.lockerRoom(1, { storyId: story.id, text: 'I handle it myself, privately.', public: false });
+  st = await service.getState(1);
+  assert.equal(st.scenes[0].chapters[0].asks.length, 1);
+  assert.equal(st.scenes[0].chapters[0].answer.text, 'I handle it myself, privately.');
+  await assert.rejects(() => service.lockerRoom(1, { storyId: story.id, pick: 0 }), /already decided/);
+  assert.deepEqual((await service.lockerRoom(1)).checked, true); // once per paper
+
+  await service.teamMeeting(1);
+  st = await service.getState(1);
+  assert.equal(st.edition.teamMeeting.points.length, 3);
+  await service.teamMeeting(1, { answers: ['We stay together.', '', 'You are right.'] });
+  st = await service.getState(1);
+  assert.equal(st.teamMeetingDue, false);
+  assert.equal(st.edition.teamMeeting.answers[0], 'We stay together.');
+  assert.equal(st.room.temperature, 61); // the fake desk's +1
+  assert.ok(fsx.existsSync(pathx.join(dataDir, 'room.json')));
+  setClientForTests(null);
+});

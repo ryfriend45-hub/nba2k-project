@@ -1360,6 +1360,129 @@
     return root;
   }
 
+  // ---------- The Locker Room: PressBox's RENDER.locker and teamRoomHtml ----------
+  // Stories inside the Hornets, from Ryan Friend's side; each chapter, his
+  // call. The room's temperature and each teammate's confidence move with
+  // the players-only meeting.
+  let SCENES = [], ROOM = null, SCENE_DUE = false, MEETING_DUE = false;
+  const ROOM_LABEL = (t) => (t >= 75 ? 'Locked in' : t >= 60 ? 'Steady' : t >= 45 ? 'Uneasy' : t >= 30 ? 'Tense' : 'Fractured');
+  async function lockerApi(path, body) {
+    const bridge = path === 'locker' ? window.boxscore?.lockerRoom : window.boxscore?.teamMeeting;
+    if (bridge) return bridge(E.number, body);
+    const r = await fetch(`/api/${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ number: E.number, ...body }) });
+    const b = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(b.error ?? `HTTP ${r.status}`);
+    return b;
+  }
+  function renderLocker() {
+    const root = el('div');
+    root.className = 'locker-page';
+    const latest = !isDemo && E.number === LATEST;
+    const paras = (t) => String(t ?? '').split(/\n+/).filter(Boolean).map((x) => `<p>${esc(x)}</p>`).join('');
+    const decided = (c) => (c.answer ? (c.answer.text || c.choices?.[c.answer.pick]?.text || '') : '');
+    const kicker = (x) => { const c = x.chapters.at(-1); return `${x.type === 'offcourt' ? 'Off the court' : x.kind === 'long' ? 'Long story' : 'Short story'} · Chapter ${c.n} of ${x.kind === 'long' ? 5 : 3}${c.choices?.length && !c.answer ? ' · Your call' : ''}`; };
+    const who = (x) => ((x.players ?? []).length ? `<div class="lr-who">${x.players.map((n) => { const c = E.playerCards?.[n]?.bio; return `<span${pdata(n)}><b>${esc(n)}</b>${esc([c?.position, c?.overall ? `${Math.round(c.overall)} OVR` : ''].filter(Boolean).join(' · '))}</span>`; }).join('')}</div>` : '');
+    const asks = (c) => (c.asks ?? []).map((a) => `<div class="lr-ask"><div class="q">You asked: “${esc(a.q)}”</div><div class="a"><b>${esc(a.who)}:</b> ${esc(a.a)}</div></div>`).join('');
+    const card = (x) => {
+      const c = x.chapters.at(-1);
+      const waiting = c.choices?.length && !c.answer;
+      return `<article class="panel lr-story ${x.kind}" data-lr-story="${esc(x.id)}">
+        <div class="kicker">${esc(kicker(x))}</div><h3>${esc(x.title)}</h3><p class="lr-sub">${esc(c.heading)}</p>${who(x)}
+        <div class="lr-scene">${paras(c.scene)}</div>${asks(c)}
+        ${waiting ? `<div class="lr-choices">${c.choices.map((o, i) => `<button class="lr-choice" type="button" data-lr-pick="${i}"><span class="k">${'ABCD'[i]}</span><span><b>${esc(o.label)}${o.public === 'yes' ? ' <em class="lr-pub" title="Reporters will see this one: the next paper can write about it">Public</em>' : ''}</b><small>${esc(o.text)}</small></span></button>`).join('')}</div>
+          ${latest ? `<div class="lr-own"><input type="text" maxlength="400" placeholder="Or type your own answer (or ask a question)" data-lr-text><button class="btn quiet" type="button" data-lr-ask ${(c.asks ?? []).length >= 3 || !HAS_KEY ? 'disabled title="Time to decide"' : ''}>Ask</button><button class="btn" type="button" data-lr-answer>Respond</button></div><label class="lr-publabel"><input type="checkbox" data-lr-public> Reporters will know about my own answer (the next paper can write about it)</label>` : ''}`
+          : `<div class="lr-done">You decided: <b>${esc(decided(c))}</b>${c.answer?.public ? ' <em class="lr-pub">Public</em>' : ''}<br><span class="muted">The next chapter comes with the next paper's check.</span></div>`}
+      </article>`;
+    };
+    const pastCard = (x) => `<details class="panel lr-past"><summary><span class="label">${esc(x.kind === 'long' ? 'Long story' : 'Short story')} · ${esc(x.season)}${x.closedEdition ? `, edition ${x.closedEdition}` : ''}</span><b>${esc(x.title)}</b></summary>
+      ${x.ending ? `<p class="lr-scene" style="margin:10px 0">${esc(x.ending)}</p>` : ''}
+      ${x.chapters.map((c) => `<div class="lr-ch"><span class="label">Chapter ${c.n} · edition ${c.edition}</span> <b>${esc(c.heading)}</b><div class="lr-scene" style="font-size:14px;margin-top:6px">${paras(c.scene)}</div>${asks(c)}${c.answer ? `<div class="muted">You decided: ${esc(decided(c))}</div>` : ''}</div>`).join('')}</details>`;
+    const roomHtml = () => {
+      const t = ROOM?.temperature ?? 60, m = E.teamMeeting;
+      const players = Object.entries(ROOM?.players ?? {}).sort((a, b) => b[1].confidence - a[1].confidence);
+      const conf = players.length ? `<div class="room-conf">${players.slice(0, 10).map(([n, p]) => `<div class="room-p" title="${esc(p.last?.note ?? '')}"><span>${esc(n)}</span><i><b style="width:${p.confidence}%" class="${p.confidence < 40 ? 'lo' : p.confidence >= 75 ? 'hi' : ''}"></b></i><em>${p.confidence}</em></div>`).join('')}</div>` : '<p class="note" style="margin:6px 0 0">Teammates\' confidence fills in as they speak up in players-only meetings.</p>';
+      const meter = `<div class="room-meter"><div class="room-t"><span class="label">Locker room temperature</span><b>${esc(ROOM_LABEL(t))}</b><em>${t}</em></div><i><b style="left:${t}%"></b></i>${ROOM?.history?.length ? `<p class="note" style="margin:6px 0 0">${esc(ROOM.history.at(-1).note ?? '')}</p>` : ''}</div>`;
+      let meeting = '';
+      if (m && !m.answers) meeting = `<div class="meeting"><div class="kicker">Players-only meeting · edition ${E.number}</div><p class="dek" style="margin:6px 0">${esc(m.setting)}</p>
+        <form data-tm-form>${m.points.map((p, i) => `<div class="q" data-q="${i}"><div class="asker">${esc(p.player)} · ${esc(p.role)} · ${esc(p.topic)}</div><p>${esc(p.said)}</p><div class="choices">${(p.options ?? []).map((o, j) => `<label class="choice"><input type="radio" name="t${i}" value="o${j}"><span><span class="tone">${esc(o.tone)}</span><p>${esc(String(o.text).replace(/^["“]|["”]$/g, ''))}</p></span></label>`).join('')}<label class="choice"><input type="radio" name="t${i}" value="custom"><span><span class="tone">Your own words</span><textarea id="t${i}c" placeholder="Say it your way…"></textarea></span></label><label class="choice decline"><input type="radio" name="t${i}" value="decline"><span><span class="tone">Let it pass</span><p class="muted">You nod and move on.</p></span></label></div></div>`).join('')}
+        <div class="row-actions"><button class="btn" type="submit">Answer</button></div></form></div>`;
+      else if (m?.answers) meeting = `<details class="pastp-now" open><summary><span class="label">Players-only meeting · edition ${E.number}</span><b>${esc(m.note ?? '')}</b>${m.shift ? `<span class="goal-st ${m.shift > 0 ? 'up' : 'down'}">${m.shift > 0 ? `Warmer +${m.shift}` : `Cooler ${m.shift}`}</span>` : ''}</summary>
+        ${m.points.map((p, i) => { const r = (m.reactions ?? []).find((x) => x.player === p.player); return `<div class="q"><div class="asker">${esc(p.player)} · ${esc(p.role)} · ${esc(p.topic)}</div><p>${esc(p.said)}</p><div class="said ${m.answers[i] ? '' : 'declined'}">${m.answers[i] ? esc(m.answers[i]) : 'You let it pass.'}</div>${r ? `<p class="note" style="margin:6px 0 0">${esc(r.reaction)}${r.confidence ? ` <b>${r.confidence > 0 ? '+' : ''}${r.confidence} confidence</b>` : ''}</p>` : ''}</div>`; }).join('')}</details>`;
+      else if (latest && MEETING_DUE && HAS_KEY) meeting = '<div class="row-actions"><button class="btn" type="button" data-tm-open>Call a players-only meeting</button><span class="note">Three teammates speak up; your answers move their confidence and the room.</span></div>';
+      return `<div class="panel room-panel"><div class="room-grid"><div>${meter}${conf}</div><div>${meeting || '<p class="note">The players-only meeting comes once a paper, once it\'s out.</p>'}</div></div></div>`;
+    };
+    const draw = () => {
+      const open = SCENES.filter((x) => x.status === 'open');
+      const past = SCENES.filter((x) => x.status !== 'open').reverse();
+      const head = `<div class="panel lr-head"><div><h2 style="margin:0">Locker Room</h2>
+        <p class="note">Stories start from what happens in your save (a teammate in a slump, a bench player who broke out, a starter who lost his spot, a skid, rivalry week, a teammate hurt, a contract year) and run a couple of papers (short) or most of the season (long). Off the court it's the NBA: posts, nights out, endorsements, family, your agent, and those start on their own. Each chapter, pick one of four choices or answer in your own words; the next chapter comes with the next paper's check and follows from your choice and from what really happened. Your choices stay private unless they're public.</p></div>
+        ${isDemo ? '<p class="note" style="margin:0">Works on your own league.</p>'
+          : !latest ? '<p class="note" style="margin:0">Open the latest paper to check the locker room.</p>'
+          : !HAS_KEY ? '<p class="note" style="margin:0">Add your Anthropic API key in Settings.</p>'
+          : SCENE_DUE ? '<button class="btn" type="button" data-lr-check>Check the locker room</button>'
+          : `<p class="note" style="margin:0">${open.some((x) => !x.chapters.at(-1).answer) ? 'Answer what\'s waiting below.' : 'Checked for this paper. Come back after the next one.'}</p>`}</div>`;
+      root.innerHTML = `${isDemo ? '' : roomHtml()}${head}${open.length ? `<div class="lr-grid">${open.map(card).join('')}</div>` : ''}
+        ${past.length ? `<div class="label" style="margin:22px 0 8px">Story library</div>${past.map(pastCard).join('')}` : ''}`;
+    };
+    const after = async (msg) => { await boot(E.number); jumpToTab('Locker Room'); if (msg) toast(msg); };
+    root.onclick = async (e) => {
+      const t = (s) => e.target.closest?.(s);
+      const chk = t('[data-lr-check]');
+      if (chk) { chk.disabled = true; toast('Walking through the locker room…'); try { await lockerApi('locker', {}); await after(); } catch (err) { toast(errText(err)); chk.disabled = false; } return; }
+      const tm = t('[data-tm-open]');
+      if (tm) { tm.disabled = true; toast('The team is filing in…'); try { await lockerApi('meeting', {}); await after(); } catch (err) { toast(errText(err)); tm.disabled = false; } return; }
+      const cardEl = t('[data-lr-story]');
+      if (!cardEl) return;
+      const storyId = cardEl.dataset.lrStory;
+      const pickBtn = t('[data-lr-pick]');
+      if (pickBtn) {
+        cardEl.querySelectorAll('.lr-choice').forEach((b) => b.classList.toggle('picked', b === pickBtn));
+        const input = cardEl.querySelector('[data-lr-text]'); if (input) input.value = '';
+        cardEl.dataset.lrPicked = pickBtn.dataset.lrPick;
+        return;
+      }
+      const input = cardEl.querySelector('[data-lr-text]');
+      const text = input?.value.trim() ?? '';
+      const ask = t('[data-lr-ask]');
+      if (ask) {
+        if (!text) { toast('Type your question first.'); return; }
+        ask.disabled = true;
+        try { await lockerApi('locker', { storyId, ask: text }); await after(); } catch (err) { toast(errText(err)); ask.disabled = false; }
+        return;
+      }
+      const ans = t('[data-lr-answer]');
+      if (ans) {
+        const pick = cardEl.dataset.lrPicked != null ? Number(cardEl.dataset.lrPicked) : null;
+        if (!text && pick == null) { toast('Pick a choice or type your answer.'); return; }
+        ans.disabled = true;
+        try { await lockerApi('locker', { storyId, ...(text ? { text, public: !!cardEl.querySelector('[data-lr-public]')?.checked } : { pick }) }); await after('Decision made.'); } catch (err) { toast(errText(err)); ans.disabled = false; }
+      }
+    };
+    root.oninput = (e) => {
+      const tx = e.target.closest?.('[data-lr-text]');
+      if (tx?.value.trim()) { const c = tx.closest('[data-lr-story]'); c.querySelectorAll('.lr-choice').forEach((b) => b.classList.remove('picked')); delete c.dataset.lrPicked; }
+      const ta = e.target.closest?.('[data-tm-form] textarea');
+      if (ta) { const r = ta.closest('.choice')?.querySelector('input'); if (r) r.checked = true; }
+    };
+    root.onsubmit = async (e) => {
+      const f = e.target.closest?.('[data-tm-form]');
+      if (!f) return;
+      e.preventDefault();
+      const m = E.teamMeeting;
+      const answers = [];
+      for (let i = 0; i < m.points.length; i++) {
+        const v = f.querySelector(`input[name="t${i}"]:checked`)?.value;
+        if (!v) { toast('Answer each teammate, say it your way, or let it pass.'); return; }
+        answers.push(v === 'decline' ? '' : v === 'custom' ? (document.getElementById(`t${i}c`)?.value.trim() ?? '') : String(m.points[i].options[Number(v.slice(1))]?.text ?? '').replace(/^["“]|["”]$/g, ''));
+      }
+      f.querySelectorAll('button').forEach((x) => (x.disabled = true));
+      toast('The meeting breaks up…');
+      try { await lockerApi('meeting', { answers }); await after('The meeting breaks up.'); } catch (err) { toast(errText(err)); f.querySelectorAll('button').forEach((x) => (x.disabled = false)); }
+    };
+    draw();
+    return root;
+  }
+
   function renderRankings() {
     const pr = E.fairbanks30;
     const sec = el('section', 'panel pr');
@@ -2197,6 +2320,7 @@
     ['Schedule', renderSchedule],
     ['Preview', renderPreview],
     ['Press Room', renderPress],
+    ['Locker Room', renderLocker],
     ['Scores', renderScores],
     ['Rankings', renderRankings],
     ['League', renderLeague],
@@ -2541,11 +2665,14 @@
     const reachable = !!window.boxscore || state !== null;
     isDemo = !state?.edition;
     E = state?.edition ? { ...state.edition, number: state.current ?? state.edition.number, dateRange: state.dateRange ?? state.edition.dateRange } : window.EDITION;
+    // Papers written before the fix carry Sigil's empty secondary position ("C / none").
+    for (const c of Object.values(E?.playerCards ?? {})) if (c?.bio?.position) c.bio.position = c.bio.position.replace(/\s*\/\s*none$/i, '');
     SCHED = state?.edition ? (state.schedule ?? null) : (window.EDITION.schedule ?? null);
     TEAMS = state?.edition ? (state.teams ?? null) : null;
     HAS_KEY = !!state?.hasApiKey; LATEST = state?.editions?.at(-1) ?? null;
     if (Array.isArray(state?.rivals) && state.rivals.length) RIVAL_LIST = state.rivals;
     INJURIES = state?.injuries ?? {}; INJURIES_AS_OF = state?.injuriesAsOf ?? null; PRESS_INFO = state?.pressInfo ?? null;
+    SCENES = state?.scenes ?? []; ROOM = state?.room ?? null; SCENE_DUE = !!state?.sceneDue; MEETING_DUE = !!state?.teamMeetingDue;
 
     renderTicker();
     renderWriterRail();

@@ -20,6 +20,7 @@ import { scoreboard } from './gen/scores.js';
 import { standings, CONFERENCE } from './ingest/sigil.js';
 import { leagueTeams } from './gen/teams.js';
 import { keyPlayerVoices, voicesFacts } from './gen/voices.js';
+import { lockerFacts, SCENE_LENGTH } from './gen/scenes.js';
 
 // MVP/Rookie ladders start once there's enough of the season to rank
 // (docs/STYLE-GUIDE.md section 2: "every edition from the 3rd on").
@@ -375,6 +376,39 @@ export async function pressDesk({ archive, season, asOf, games, config, lore = n
   if (!(out.letters ?? out.questions).length) throw new Error(kind === 'mailbag' ? 'The mailbag came back empty. Try again.' : 'The questions came back empty. Try again.');
   return { section: out, usage, report };
 }
+// The Locker Room's desks (PressBox's prepareScenes / answerScene / team
+// meeting): one call each, the facts every press desk gets plus the stories.
+export async function lockerDesk({ archive, season, asOf, games, config, lore = null, players = [], ryanWords = [], kind, open = [], starters = [], canStart = false, story = null, question = '', transcript = '' }) {
+  const team = config?.team ?? 'CHA';
+  const usage = [];
+  const ctx = { usage, cacheDir: config?.cacheDir, ttl: config?.cache?.ttl ?? '1h', responseCache: config?.cache?.responses !== false };
+  const model = config?.models?.main;
+  const copyDesk = config?.budget?.copyDesk ?? 'main';
+  const copyModel = copyDesk === 'off' ? null : copyDesk === 'fast' ? (config?.models?.fast ?? model) : model;
+  const ids = games.map((g) => g.id);
+  const raw = ids.length ? archive.all(`SELECT * FROM games WHERE game_id IN (${ids.map(() => '?').join(',')})`, ids) : [];
+  const lines = ids.length ? archive.all(`SELECT * FROM player_game_lines WHERE game_id IN (${ids.map(() => '?').join(',')})`, ids) : [];
+  const seasonSoFar = archive.seasonGames(season);
+  const keyPlayers = keyPlayerVoices(leagueTeams(archive, season, asOf, team)[team]?.keyPlayers ?? [], players, config?.playerVoices ?? {}, { focus: config?.focusPlayer ?? 'Ryan Friend' });
+  const roster = players.filter((p) => p.team === team).map((p) => `${p.name} (${p.position ?? '?'}${p.overall ? `, ${Math.round(p.overall)} overall` : ''})`).join('; ');
+  const facts = [
+    [...raw.map((g) => gameFacts(g, lines.filter((l) => l.game_id === g.game_id), { depth: 5, seasonGames: seasonSoFar })), standingsLines(seasonSoFar, asOf)].join('\n\n'),
+    roster ? `HORNETS ROSTER (the latest export)\n${roster}` : '', voicesFacts(keyPlayers), ryanWordsFacts(ryanWords), loreFacts(lore, season),
+  ];
+  const decided = (c) => (c.answer ? (c.answer.text ? `in his own words: "${c.answer.text}"` : `"${c.choices?.[c.answer.pick]?.label}": ${c.choices?.[c.answer.pick]?.text}`) : 'nothing yet');
+  if (open.length) facts.unshift(`OPEN STORIES\n${open.map((x, i) => `${i + 1}. "${x.title}" (${x.kind}, ${x.type === 'offcourt' ? 'off the court' : 'on the court'}; started from: ${x.why})${x.chapters.length + 1 >= SCENE_LENGTH[x.kind] ? ' LAST CHAPTER' : ''}\n${x.chapters.map((c) => `   Chapter ${c.n}, ${c.heading}: ${c.scene.slice(0, 600)}\n   ${(c.asks ?? []).map((a) => `He asked "${a.q}"; ${a.who}: ${a.a}`).join(' ')}\n   RYAN DECIDED ${decided(c)}`).join('\n')}`).join('\n\n')}`);
+  if (canStart && starters.length) facts.unshift(`STARTERS (what the save gives the locker room this paper)\n${starters.map((t, i) => `${i + 1}. ${t.why}${t.type === 'offcourt' ? ' (off the court)' : ''}`).join('\n')}`);
+  let desk, task, schema, label = `locker:${kind}`;
+  if (kind === 'check') { desk = DESKS.lockerRoom; task = desk.task(open.length, canStart && starters.length > 0); schema = desk.schema(open.length); }
+  else if (kind === 'ask') { desk = DESKS.lockerAsk; task = desk.task(story, question); schema = desk.schema(); }
+  else if (kind === 'meeting') { desk = DESKS.meeting; task = desk.task; schema = desk.schema(); }
+  else { desk = DESKS.meetingReact; task = desk.task(transcript); schema = desk.schema(); }
+  const draft = await generate({ facts: facts.filter(Boolean), task, schema, model, maxTokens: desk.maxTokens, label, ctx });
+  if (kind === 'react' || kind === 'ask') return { section: draft, usage };
+  const { section } = await gateSection(label, draft, { idx: buildIndex(archive, { season, asOf }), facts, model: copyModel, ctx });
+  return { section, usage };
+}
+
 // The media's grade of his answers (one call; PressBox's gradePresser).
 export async function gradePress({ config, presser, answers }) {
   const usage = [];
@@ -447,7 +481,7 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   // its desks.js puts in every desk's snapshot facts).
   const records = computeRecords(archive, team, asOf, { nowIds: gameIds, season });
   const recordsBlock = recordsFacts(records, team);
-  const shared = [loreBlock, recordsBlock, ryanWordsFacts(ryanWords)].filter(Boolean);
+  const shared = [loreBlock, recordsBlock, ryanWordsFacts(ryanWords), lockerFacts(config?.lockerStories, season)].filter(Boolean);
   if (!ryanAnswers.length) ryanAnswers = ryanWords.filter((w) => w.answer?.trim()).map((w) => w.answer.trim()).slice(0, 8);
   async function run(label, { facts: own, task, schema, maxTokens, gameDate = null }) {
     const facts = shared.length ? [...own, ...shared] : own;

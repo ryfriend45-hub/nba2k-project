@@ -9,6 +9,8 @@ contextBridge.exposeInMainWorld('boxscore', {
   usageReport: () => ipcRenderer.invoke('usage:report'),
   rivalry: (opponent, number) => ipcRenderer.invoke('rivalry', opponent, number),
   predict: (number, forced) => ipcRenderer.invoke('predict', number, forced),
+  lockerRoom: (number, opts) => ipcRenderer.invoke('lockerRoom', number, opts),
+  teamMeeting: (number, opts) => ipcRenderer.invoke('teamMeeting', number, opts),
   press: (number, kind, opts) => ipcRenderer.invoke('press', number, kind, opts),
   pressRecord: () => ipcRenderer.invoke('pressRecord'),
   saveVoice: (name, text) => ipcRenderer.invoke('saveVoice', name, text),

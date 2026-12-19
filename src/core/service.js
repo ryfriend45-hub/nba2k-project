@@ -11,7 +11,8 @@ import path from 'node:path';
 import { openArchive } from '../archive.js';
 import { syncLeague, latestSnapshot } from '../sync.js';
 import { readLore, writeLore } from '../lore.js';
-import { prepareEdition, publishEdition, REWRITE_SECTIONS, applyStoryEdits, pressDesk, gradePress, pressWords } from '../pipeline.js';
+import { prepareEdition, publishEdition, REWRITE_SECTIONS, applyStoryEdits, pressDesk, gradePress, pressWords, lockerDesk } from '../pipeline.js';
+import { sceneTriggers, applyMeeting, SCENE_LENGTH, ROOM_START } from '../gen/scenes.js';
 import { hasApiKey, summarizeUsage } from '../gen/claude.js';
 import { leagueTeams, teamMentions } from '../gen/teams.js';
 import { playoffInputs, simulatePlayoffs } from '../gen/playoffs.js';
@@ -175,6 +176,133 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
   }
   async function pressRecord() { return demo ? [] : readRecord(); }
 
+  // ---- The Locker Room (PressBox's scenes and team meeting) ----
+  const scenesFile = () => path.join(dataDir(), 'scenes.json');
+  const roomFile = () => path.join(dataDir(), 'room.json');
+  const readScenes = () => { try { const x = JSON.parse(fs.readFileSync(scenesFile(), 'utf8')); return { stories: x.stories ?? [], checked: x.checked ?? [] }; } catch { return { stories: [], checked: [] }; } };
+  const writeScenes = (x) => { fs.mkdirSync(dataDir(), { recursive: true }); fs.writeFileSync(scenesFile(), JSON.stringify(x, null, 2)); };
+  const readRoom = () => { try { return JSON.parse(fs.readFileSync(roomFile(), 'utf8')); } catch { return { temperature: ROOM_START, players: {}, history: [] }; } };
+  // The archive and the edition's games, for a desk call on the latest paper.
+  async function onEdition(n, x, fn) {
+    const cfg = getConfig();
+    const a = await openArchive(dataDir());
+    try {
+      const season = a.one('SELECT season FROM syncs ORDER BY id DESC LIMIT 1')?.season;
+      const team = cfg.team ?? 'CHA';
+      const [from, through] = x.dateRange ?? x.edition.dateRange ?? [];
+      const games = a.seasonGames(season).filter((g) => (g.away.abbr === team || g.home.abbr === team) && g.date >= from && g.date <= through);
+      const players = (await latestSnapshot(dataDir()).catch(() => null))?.players ?? [];
+      const lore = await readLore(dataDir()).catch(() => null);
+      const ryanWords = [...pressWords(readEdition(n - 1)?.edition?.press), ...pressWords(x.edition.press)];
+      return await fn({ a, season, team, from, through, games, players, lore, ryanWords, config: { ...cfg, playerVoices: readVoices() } });
+    } finally { a.close(); }
+  }
+  const latestOnly = (n) => {
+    if (demo) throw new Error('The locker room works on your own editions. Choose your export folder in Settings.');
+    if (n !== listEditionNumbers().at(-1)) throw new Error('The locker room opens for the latest paper only.');
+    if (!hasApiKey()) throw new Error('Add your Anthropic API key in Settings.');
+  };
+  async function lockerRoom(number, { storyId = null, pick = null, text = '', public: isPublic = false, ask = '' } = {}) {
+    const n = Number(number ?? listEditionNumbers().at(-1));
+    const x = readEdition(n);
+    if (!x?.edition) throw new Error('That edition no longer exists.');
+    const sc = readScenes();
+    const cfg = getConfig();
+    if (storyId) {
+      const story = sc.stories.find((s) => s.id === storyId);
+      const c = story?.chapters.at(-1);
+      if (!c) throw new Error('That story is no longer open.');
+      if (ask?.trim()) {
+        latestOnly(n);
+        if ((c.asks ?? []).length >= 3) throw new Error('Time to decide.');
+        return job(async () => {
+          const r = await onEdition(n, x, (ctx) => lockerDesk({ archive: ctx.a, season: ctx.season, asOf: ctx.through, games: ctx.games, config: ctx.config, lore: ctx.lore, players: ctx.players, ryanWords: ctx.ryanWords, kind: 'ask', story, question: ask.trim().slice(0, 400) }));
+          (c.asks ??= []).push({ q: ask.trim().slice(0, 400), who: r.section.who, a: r.section.a });
+          writeScenes(sc);
+          x.usage = mergeUsage(x.usage, summarizeUsage(r.usage, cfg.pricing)); writeEdition(x);
+          return { story };
+        });
+      }
+      if (c.answer) throw new Error('You already decided this one.');
+      const t = String(text ?? '').trim().slice(0, 400);
+      if (!t && (pick == null || !c.choices?.[pick])) throw new Error('Pick a choice or type your answer.');
+      c.answer = t ? { text: t, public: !!isPublic, edition: n } : { pick: Number(pick), public: c.choices[pick].public === 'yes', edition: n };
+      writeScenes(sc);
+      return { story };
+    }
+    // Check the locker room: the next chapters, and maybe a new story.
+    latestOnly(n);
+    if (sc.checked.includes(n)) return { stories: sc.stories, checked: true };
+    return job(async () => {
+      emit('Walking through the locker room…');
+      await onEdition(n, x, async (ctx) => {
+        const open = sc.stories.filter((s) => s.status === 'open' && s.chapters.at(-1).answer && s.chapters.at(-1).edition < n);
+        const used = new Set(sc.stories.map((s) => s.key));
+        const starters = sceneTriggers(ctx.a, ctx.season, ctx.team, ctx.through, { players: ctx.players, focus: cfg.focusPlayer ?? 'Ryan Friend', fromDate: ctx.from, rivals: rivalsOf(ctx.team), editionNumber: n }).filter((t) => !used.has(t.key)).slice(0, 5);
+        const canStart = sc.stories.filter((s) => s.status === 'open').length < 3 && starters.length > 0;
+        if (open.length || canStart) {
+          const r = await lockerDesk({ archive: ctx.a, season: ctx.season, asOf: ctx.through, games: ctx.games, config: ctx.config, lore: ctx.lore, players: ctx.players, ryanWords: ctx.ryanWords, kind: 'check', open, starters, canStart });
+          const sec = r.section ?? {};
+          const choices = (l) => (l ?? []).filter((o) => o?.label?.trim() && o?.text?.trim()).slice(0, 4);
+          open.forEach((story, i) => {
+            const ch = sec.chapters?.[i];
+            if (!ch?.scene?.trim()) return;
+            const last = story.chapters.length + 1 >= SCENE_LENGTH[story.kind];
+            story.chapters.push({ n: story.chapters.length + 1, edition: n, heading: ch.heading, scene: ch.scene, choices: last ? [] : choices(ch.choices), asks: [], answer: null });
+            if (last || !choices(ch.choices).length) Object.assign(story, { status: 'closed', ending: ch.ending || null, closedEdition: n });
+          });
+          const ns = sec.newStory;
+          const t = canStart && ns?.start === 'yes' ? starters[(Number(ns.starter) || 1) - 1] ?? starters[0] : null;
+          if (t && ns.scene?.trim() && choices(ns.choices).length) {
+            sc.stories.push({ id: `s${n}-${sc.stories.length + 1}`, key: t.key, season: ctx.season, status: 'open', kind: t.kind, type: t.type, why: t.why, title: ns.title, players: t.players, openedEdition: n,
+              chapters: [{ n: 1, edition: n, heading: ns.heading, scene: ns.scene, choices: choices(ns.choices), asks: [], answer: null }] });
+          }
+          x.usage = mergeUsage(x.usage, summarizeUsage(r.usage, cfg.pricing)); writeEdition(x);
+        }
+        sc.checked.push(n);
+        writeScenes(sc);
+      });
+      emit('The locker room is checked.');
+      return { stories: sc.stories };
+    });
+  }
+  // The players-only meeting: three teammates speak up (one call); Ryan answers;
+  // how they took it moves their confidence and the room (one call).
+  async function teamMeeting(number, { answers = null } = {}) {
+    const n = Number(number ?? listEditionNumbers().at(-1));
+    const x = readEdition(n);
+    if (!x?.edition) throw new Error('That edition no longer exists.');
+    latestOnly(n);
+    const cfg = getConfig();
+    const m = x.edition.teamMeeting;
+    if (!answers) {
+      if (m) return { meeting: m };
+      return job(async () => {
+        emit('The team is filing in…');
+        const r = await onEdition(n, x, (ctx) => lockerDesk({ archive: ctx.a, season: ctx.season, asOf: ctx.through, games: ctx.games, config: ctx.config, lore: ctx.lore, players: ctx.players, ryanWords: ctx.ryanWords, kind: 'meeting' }));
+        const points = (r.section?.points ?? []).map((p) => ({ ...p, options: (p.options ?? []).filter((o) => o?.text?.trim()) })).filter((p) => p.said?.trim());
+        if (!points.length) throw new Error('Nobody spoke up. Try again.');
+        x.edition.teamMeeting = { setting: r.section.setting ?? '', mood: r.section.mood ?? 'steady', points, answers: null };
+        x.usage = mergeUsage(x.usage, summarizeUsage(r.usage, cfg.pricing)); writeEdition(x);
+        return { meeting: x.edition.teamMeeting };
+      });
+    }
+    if (!m || m.answers) throw new Error('There is no meeting waiting on you.');
+    const list = m.points.map((_, i) => String(answers[i] ?? '').trim().slice(0, 800));
+    return job(async () => {
+      emit('The meeting breaks up…');
+      const transcript = m.points.map((p, i) => `${p.player} (${p.role}, on ${p.topic}): ${p.said}\nRYAN: ${list[i] || '(let it pass)'}`).join('\n\n');
+      const r = await onEdition(n, x, (ctx) => lockerDesk({ archive: ctx.a, season: ctx.season, asOf: ctx.through, games: ctx.games, config: ctx.config, lore: ctx.lore, players: ctx.players, ryanWords: ctx.ryanWords, kind: 'react', transcript }));
+      const { room, shift } = applyMeeting(readRoom(), r.section?.reactions, r.section?.shift);
+      room.history.push({ edition: n, shift, note: r.section?.note ?? '' });
+      fs.mkdirSync(dataDir(), { recursive: true });
+      fs.writeFileSync(roomFile(), JSON.stringify(room, null, 2));
+      Object.assign(m, { answers: list, reactions: r.section?.reactions ?? [], shift, note: r.section?.note ?? '' });
+      x.usage = mergeUsage(x.usage, summarizeUsage(r.usage, cfg.pricing)); writeEdition(x);
+      return { meeting: m, room };
+    });
+  }
+
   // The key players' voices, as the owner wrote them (PressBox's playerVoices).
   const voicesFile = () => path.join(dataDir(), 'player-voices.json');
   const readVoices = () => { try { return JSON.parse(fs.readFileSync(voicesFile(), 'utf8')); } catch { return {}; } };
@@ -227,7 +355,7 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
         emit(`Writing edition ${prep.number}…`);
         const players = (await latestSnapshot(dataDir()).catch(() => null))?.players ?? [];
         const lore = await readLore(dataDir()).catch(() => null);
-        const { edition, usage } = await publishEdition({ archive: a, season, games: prep.games, asOf: prep.asOf, config: { ...cfg, storyEdits: readStoryEdits(), playerVoices: readVoices() }, number: prep.number, players, lore, previous: readEdition(prep.number - 1)?.edition ?? null, ryanWords: pressWords(readEdition(prep.number - 1)?.edition?.press) });
+        const { edition, usage } = await publishEdition({ archive: a, season, games: prep.games, asOf: prep.asOf, config: { ...cfg, storyEdits: readStoryEdits(), playerVoices: readVoices(), lockerStories: readScenes().stories }, number: prep.number, players, lore, previous: readEdition(prep.number - 1)?.edition ?? null, ryanWords: pressWords(readEdition(prep.number - 1)?.edition?.press) });
         edition.number = prep.number;
         edition.dateRange = prep.dateRange;
         writeEdition({ number: prep.number, dateRange: prep.dateRange, edition, usage: summarizeUsage(usage, cfg.pricing) });
@@ -266,7 +394,7 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
         if (!games.length) throw new Error(`The archive has none of edition ${n}'s games.`);
         const players = (await latestSnapshot(dataDir()).catch(() => null))?.players ?? [];
         const lore = await readLore(dataDir()).catch(() => null);
-        const { edition, usage } = await publishEdition({ archive: a, season, games, asOf: through, config: { ...cfg, storyEdits: readStoryEdits(), playerVoices: readVoices() }, number: n, players, lore,
+        const { edition, usage } = await publishEdition({ archive: a, season, games, asOf: through, config: { ...cfg, storyEdits: readStoryEdits(), playerVoices: readVoices(), lockerStories: readScenes().stories }, number: n, players, lore,
           previous: readEdition(n - 1)?.edition ?? null, only, note: redo ? '' : note, existing: x.edition, ryanWords: pressWords(readEdition(n - 1)?.edition?.press) });
         edition.number = n;
         edition.dateRange = x.dateRange ?? x.edition.dateRange;
@@ -327,6 +455,7 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     if (found?.edition && teams?.[team]?.keyPlayers) found.edition.keyPlayers = keyPlayerVoices(teams[team].keyPlayers, snap?.players ?? [], readVoices(), { focus: cfg.focusPlayer ?? 'Ryan Friend' });
     return { editions: numbers, current: n, edition: found?.edition ?? null, dateRange: found?.dateRange ?? null, schedule, teams, rivals: rivalsOf(cfg.team ?? 'CHA'),
       injuries, injuriesAsOf: snap?.asOf ?? null,
+      ...(() => { const sc = readScenes(); const latest = n === numbers.at(-1) && !demo; return { scenes: sc.stories, room: readRoom(), sceneDue: latest && !sc.checked.includes(n), teamMeetingDue: latest && !found?.edition?.teamMeeting }; })(),
       pressInfo: found?.edition ? pressInfo(n, found.edition, (teams?.[team]?.w ?? 0) + (teams?.[team]?.l ?? 0)) : null,
       hasExportsDir: !!cfg.exportsDir, hasApiKey: hasApiKey(), demo: false, status: { ...status } };
   }
@@ -453,5 +582,5 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     return writeLore(dataDir(), input);
   }
 
-  return { sync, run, syncIfChanged, getState, watch, usageReport, teamStory, frontPages, rewrite, predict, rivalry, editStoryline, saveVoice, press, pressRecord, getLore, saveLore, status: () => ({ ...status }) };
+  return { sync, run, syncIfChanged, getState, watch, usageReport, teamStory, frontPages, rewrite, predict, rivalry, editStoryline, saveVoice, press, pressRecord, lockerRoom, teamMeeting, getLore, saveLore, status: () => ({ ...status }) };
 }

@@ -68,7 +68,7 @@ export function playerCard(archive, season, name, asOf, bio = null, { draftFallb
   return {
     name, team, teamName, year: season,
     bio: bio ? {
-      position: [bio.position, bio.position2].filter(Boolean).join(' / ') || null,
+      position: [bio.position, bio.position2].filter((p) => p && !/^none$/i.test(p)).join(' / ') || null,
       jersey: jersey ?? bio.jersey ?? null, height: height(bio.height), weight: weight(bio.weight),
       born: bio.birthYear ?? null, experience: bio.yearsPro === 0 ? 'Rookie' : bio.yearsPro != null ? `${bio.yearsPro} yrs pro` : null,
       overall: bio.overall != null ? Math.round(bio.overall) : null, potential: bio.potential != null ? Math.round(bio.potential) : null, draft: draft ?? null,

@@ -72,6 +72,50 @@ Use only FACTS for any number, record, rank, streak or result.`,
     }),
     maxTokens: 1500,
   },
+  // The Locker Room (PressBox's scenes desk): stories inside the Hornets, from
+  // Ryan Friend's side. n: how many open stories need their next chapter.
+  lockerRoom: {
+    tier: 'main',
+    task: (n, canStart) => `Write this paper's Locker Room for Ryan Friend (rookie point guard, Charlotte Hornets; the owner plays him and makes his decisions). Private, in-the-building fiction: teammates, the coaching staff (head coach Charles Lee), the training room, the team plane, the city. Present tense, second person ("you"), 120-220 words a scene, concrete and human, never a box score recital.
+
+${n ? `First, the next chapter of each of the ${n} OPEN STORIES below, in the same order: it follows from what Ryan decided last chapter (RYAN DECIDED) and from what really happened since (FACTS). A story marked LAST CHAPTER ends here: write how it resolves, set ending to one sentence, and give no choices. Otherwise ending is empty and there are exactly four choices.` : 'There are no open stories.'}
+${canStart ? 'Then start one new story from STARTERS (pick the strongest, give its number): a title, the first chapter, and four choices.' : 'Do not start a new story: set newStory.start to "no" and leave its fields empty.'}
+
+Choices are what Ryan does or says, four genuinely different ways (e.g. talk to him privately, say it in front of the team, go to the coach, let it go); label is 2-5 words, text is one sentence. public is "yes" only when reporters would plainly see it. Never decide for him. Use only FACTS for any number, record or result; invented dialogue for teammates and coaches is fine, in character (HORNETS VOICES); Ryan himself is quoted only from RYAN FRIEND'S OWN WORDS.`,
+    schema: (n) => {
+      const choice = obj({ label: str('2-5 words'), text: str('one sentence: what Ryan does or says'), public: oneOf('no', 'yes') });
+      return obj({
+        chapters: arr(obj({ heading: str('a short chapter heading'), scene: str('the scene, 120-220 words, paragraphs separated by a blank line'), ending: str('one sentence if this is the last chapter, else empty'), choices: arr(choice, 'four, or none on a last chapter', { max: 4, lenient: true }) }), `exactly ${n}`, { min: n, max: n }),
+        newStory: obj({ start: oneOf('yes', 'no'), starter: int('the number of the STARTER used, from 1'), title: str('the story title, under 60 characters'), heading: str('chapter heading'), scene: str('the first scene, 120-220 words'), choices: arr(choice, 'exactly four', { min: 4, max: 4 }) }),
+      });
+    },
+    maxTokens: 5000,
+  },
+  // Ryan asks a question inside a scene; someone in the room answers.
+  lockerAsk: {
+    tier: 'main',
+    task: (story, q) => `In the Locker Room story "${story.title}", Ryan Friend (the owner) asks: "${q}". The person it's put to answers in character, 1-3 sentences, from what the scene and FACTS support; he can dodge. Never decide for Ryan.\n\nTHE SCENE SO FAR\n${story.chapters.at(-1).scene}`,
+    schema: () => obj({ who: str("who answers, name and role"), a: str('the answer, 1-3 sentences') }),
+    maxTokens: 600,
+  },
+  // The players-only meeting (PressBox's team meeting): three teammates speak up.
+  meeting: {
+    tier: 'main',
+    task: `Ryan Friend (rookie point guard, the owner) has called a players-only meeting after the Hornets' latest stretch. Write the setting (one sentence), the room's mood (one or two words), Ryan's opening line is HIS to say so leave it out, and three teammates who speak up: each with his role (starter, sixth man, veteran, rookie...), the topic, what he says to Ryan and the room (1-3 sentences, in his voice from HORNETS VOICES, about something real in FACTS), and three ways Ryan could answer him, in different tones. Use only FACTS for any number or result.`,
+    schema: () => obj({
+      setting: str('one sentence'), mood: str('one or two words'),
+      points: arr(obj({ player: str('a real Hornets teammate from FACTS'), role: str('his role'), topic: str('two to four words'), said: str('what he says, 1-3 sentences'),
+        options: arr(obj({ tone: str('one word'), text: str("Ryan's answer, one or two sentences") }), 'exactly three', { min: 3, max: 3 }) }), 'exactly three', { min: 3, max: 3 }),
+    }),
+    maxTokens: 2500,
+  },
+  meetingReact: {
+    tier: 'main',
+    task: (transcript) => `The players-only meeting below just ended. For each teammate, how he took Ryan's answer: one sentence, and a confidence change from -10 to +10 (honest, specific answers help; dodging or talking down hurts; letting it pass is usually small). Then the room's temperature shift, -6 to +6, and one sentence on how the room broke up.\n\n${transcript}`,
+    schema: () => obj({ reactions: arr(obj({ player: str('his name'), reaction: str('one sentence'), confidence: int('-10 to 10') }), 'one per teammate'), shift: int('-6 to 6'), note: str('one sentence') }),
+    maxTokens: 1200,
+  },
+
   // The mailbag (PressBox's mailbag desk): fan letters to Ryan Friend.
   mailbag: {
     tier: 'main',

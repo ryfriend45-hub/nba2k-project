@@ -53,6 +53,8 @@ export function startServer({ config, demo = null }) {
       if (req.method === 'GET' && url.pathname === '/api/usage') return send(200, await service.usageReport());
       if (req.method === 'GET' && url.pathname === '/api/rivalry') { const n = url.searchParams.get('edition'); return send(200, await service.rivalry(url.searchParams.get('opponent') ?? '', n ? Number(n) : null)); }
       if (req.method === 'POST' && url.pathname === '/api/predict') { const b = await readBody(); return send(200, await service.predict(b.number ?? null, b.forced ?? {})); }
+      if (req.method === 'POST' && url.pathname === '/api/locker') { const b = await readBody(); return send(200, await service.lockerRoom(b.number ?? null, b)); }
+      if (req.method === 'POST' && url.pathname === '/api/meeting') { const b = await readBody(); return send(200, await service.teamMeeting(b.number ?? null, b)); }
       if (req.method === 'POST' && url.pathname === '/api/press') { const b = await readBody(); return send(200, await service.press(b.number ?? null, b.kind, b)); }
       if (req.method === 'GET' && url.pathname === '/api/pressrecord') return send(200, await service.pressRecord());
       if (req.method === 'POST' && url.pathname === '/api/voice') { const b = await readBody(); return send(200, await service.saveVoice(b.name, b.text)); }
