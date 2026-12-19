@@ -15,6 +15,7 @@ import { prepareEdition, publishEdition, REWRITE_SECTIONS } from '../pipeline.js
 import { hasApiKey, summarizeUsage } from '../gen/claude.js';
 import { leagueTeams, teamMentions } from '../gen/teams.js';
 import { playoffInputs, simulatePlayoffs } from '../gen/playoffs.js';
+import { rivalryReport, rivalsOf } from '../gen/rivalry.js';
 
 export function createService({ getConfig, storeRoot, demo = null, onStatus = () => {}, onReady = () => {} }) {
   const status = { running: false, message: 'Idle', lastError: null };
@@ -180,7 +181,7 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     const found = n ? readEdition(n) : null;
     const cfg = getConfig();
     const { schedule = null, teams = null } = cfg.exportsDir ? await buildSchedule(cfg.team ?? 'CHA', found?.dateRange?.[1] ?? null) : {};
-    return { editions: numbers, current: n, edition: found?.edition ?? null, dateRange: found?.dateRange ?? null, schedule, teams,
+    return { editions: numbers, current: n, edition: found?.edition ?? null, dateRange: found?.dateRange ?? null, schedule, teams, rivals: rivalsOf(cfg.team ?? 'CHA'),
       hasExportsDir: !!cfg.exportsDir, hasApiKey: hasApiKey(), demo: false, status: { ...status } };
   }
 
@@ -222,7 +223,7 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
   // with any results the owner picked (gen/playoffs.js). The inputs are read
   // once per date; each pick reruns only the simulation.
   let poCache = null;
-  async function predict(number, forced = {}) {
+  async function predict(number, forced = {}, track = null) {
     if (demo) throw new Error('The playoff picture runs on your own league. Choose your export folder in Settings.');
     const n = number ?? listEditionNumbers().at(-1);
     const x = n ? readEdition(n) : null;
@@ -234,7 +235,32 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
       if (poCache?.key !== `${season}|${asOf}`) poCache = { key: `${season}|${asOf}`, inputs: playoffInputs(a, season, asOf) };
     } finally { a.close(); }
     const clean = Object.fromEntries(Object.entries(forced ?? {}).filter(([, v]) => v === 'home' || v === 'away'));
-    return simulatePlayoffs(poCache.inputs, { forced: clean });
+    return simulatePlayoffs(poCache.inputs, { forced: clean, track });
+  }
+
+  // PressBox's rivalry(): a rival's page, as of the edition on screen, with
+  // the next meeting's win chance and what it does to the playoff odds.
+  async function rivalry(opponent, number = null) {
+    if (demo) throw new Error('Rivalry pages are built from your league archive. Choose your export folder in Settings.');
+    const team = getConfig().team ?? 'CHA';
+    const n = number ?? listEditionNumbers().at(-1);
+    const x = n ? readEdition(n) : null;
+    const a = await openArchive(dataDir());
+    let r;
+    try {
+      const season = a.one('SELECT season FROM syncs ORDER BY id DESC LIMIT 1')?.season;
+      if (!season) throw new Error('Sync your exports first.');
+      r = rivalryReport(a, team, String(opponent), { season, asOf: x?.dateRange?.[1] ?? null });
+    } finally { a.close(); }
+    const next = r.upcoming[0];
+    if (next) {
+      try {
+        const p = await predict(n, {}, { team, keys: [next.key] });
+        const g = p.tracked?.[0];
+        if (g) Object.assign(next, { winProb: g.winProb, ifWin: g.ifWin, ifLose: g.ifLose });
+      } catch { /* the page still shows the series */ }
+    }
+    return r;
   }
 
   // PressBox's frontPages()/pageSummary(): the archive of front pages, one
@@ -281,5 +307,5 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
     return writeLore(dataDir(), input);
   }
 
-  return { sync, run, syncIfChanged, getState, watch, usageReport, teamStory, frontPages, rewrite, predict, getLore, saveLore, status: () => ({ ...status }) };
+  return { sync, run, syncIfChanged, getState, watch, usageReport, teamStory, frontPages, rewrite, predict, rivalry, getLore, saveLore, status: () => ({ ...status }) };
 }

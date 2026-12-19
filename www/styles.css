@@ -678,3 +678,12 @@ table.t tr.cut td { border-top: 2px solid var(--accent); } table.t tr.cut.out td
 .po-table tr[data-po-team] { cursor: pointer; }
 .busy { opacity: .6; pointer-events: none; }
 @media (max-width: 1100px) { .po-main { grid-template-columns: 1fr; } .po-odds { grid-template-columns: repeat(2, 1fr); } .po-game { grid-template-columns: 48px 26px 1fr auto; } .po-game .wp, .po-game .ifs { grid-column: 3 / -1; } }
+
+/* ---------- PressBox's rivalry page (web/index.html) ---------- */
+.rival-hero .rh-teams { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.rival-hero .vs { font: 800 14px var(--cond); color: var(--ink-3); text-transform: uppercase; }
+.rival-games td { vertical-align: top; }
+.rival-games .res { display: inline-block; min-width: 18px; text-align: center; border-radius: 4px; font: 800 12px var(--cond); padding: 1px 4px; }
+.rival-games .res.w { background: color-mix(in oklab, var(--win) 25%, transparent); color: var(--win); }
+.rival-games .res.l { background: color-mix(in oklab, var(--loss) 25%, transparent); color: var(--loss); }
+.rival-games tr[data-game] { cursor: pointer; }

@@ -225,7 +225,7 @@
     return `<div class="panel"><h2 class="golink" data-go="Schedule">Up next<span class="label">${esc(shortDate(n.date))} · Schedule →</span></h2>
       <div style="display:flex;gap:12px;align-items:center">${teamChip(n.opponent, 'lg')}<div><div style="font:800 20px/1.05 var(--cond);text-transform:uppercase">${n.home ? 'vs' : 'at'} ${rk(f30Rank(n.opponent))}${esc(n.opponentName)}</div>
       <div class="muted" style="font-size:13px">${o ? `${o.w}-${o.l}${o.streak ? ` · ${esc(o.streak)}` : ''}` : ''}${n.tentative ? `${o ? ' · ' : ''}date tentative` : ''}</div></div></div>
-      ${rows ? `<div style="margin-top:10px">${rows}</div>` : ''}</div>`;
+      ${rows ? `<div style="margin-top:10px">${rows}</div>` : ''}${RIVAL_LIST.includes(n.opponent) ? `<button class="btn quiet" data-rival-go="${esc(n.opponent)}" style="margin-top:10px">Full rivalry page</button>` : ''}</div>`;
   }
 
   // PressBox's recordWatchCard() (src/gen/records.js): records set in this
@@ -416,6 +416,7 @@
         ${hist.finals.length ? `<div class="pills" style="margin-top:8px">${hist.finals.slice(0, 8).map((f) => `<div class="pill ${f.won ? 'W' : 'L'}"><b class="num">${esc(f.season)}</b><span>${f.won ? 'Won' : 'Lost'} the Finals ${esc(f.series)} vs ${esc(f.opponent)}${f.won && f.finalsMvp ? ` · MVP ${esc(f.finalsMvp)}` : ''}</span></div>`).join('')}</div>` : ''}
         ${hist.awards.length ? `<div class="grade-list" style="margin-top:8px">${hist.awards.flatMap((a) => a.list.slice(0, 3).map((x) => `<span>${esc(a.label)}<b>${esc(x.name)} ${esc(x.season)}</b></span>`)).join('')}</div>` : ''}` : ''}
       ${hist?.seasons?.length ? `<div class="panel-hd" style="margin-top:18px">In this save</div><div class="pills">${hist.seasons.map((y) => `<div class="pill ${y.w >= y.l ? 'W' : 'L'}"><b class="num">${y.w}-${y.l}</b><span>${esc(y.season)}</span></div>`).join('')}</div>` : ''}
+      ${RIVAL_LIST.includes(abbr) ? `<p style="margin-top:16px"><button class="btn quiet" data-rival-go="${esc(abbr)}">Full rivalry page</button></p>` : ''}
       ${abbr === TEAM ? '<p style="margin-top:16px"><a href="#" data-go="Awards" data-close-card class="btn quiet" style="text-decoration:none">Open the Hornets’ records and honors</a></p>' : `<div data-team-story="${esc(abbr)}"></div>`}`;
   }
   async function loadTeamStory(abbr) {
@@ -993,6 +994,102 @@
     draw();
     return root;
   }
+
+  // ---------- Rivals: PressBox's RENDER.rivals and rivalryHtml() ----------
+  // One page per rival (service.rivalry / gen/rivalry.js), the Hawks first.
+  let RIVAL_LIST = ['ATL', 'MIA', 'ORL', 'WAS'];
+  let rivalPick = null;
+  async function rivalryApi(opp) {
+    if (window.boxscore?.rivalry) return window.boxscore.rivalry(opp, E?.number ?? null);
+    const r = await fetch(`/api/rivalry?opponent=${encodeURIComponent(opp)}${E?.number ? `&edition=${E.number}` : ''}`);
+    const b = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(b.error ?? `HTTP ${r.status}`);
+    return b;
+  }
+  function rivalryHtml(r, lore) {
+    const us = r.us, them = r.opponent, US = nick(us), THEM = nick(them);
+    const rec = (x) => `${x.w}-${x.l}`;
+    const tile = (k, v) => `<div class="pill"><b class="num">${esc(String(v))}</b><span>${esc(k)}</span></div>`;
+    const n = r.upcoming?.[0], o = teamData(them);
+    const ot = (m) => (m.overtimes ? ` (${m.overtimes > 1 ? `${m.overtimes}OT` : 'OT'})` : '');
+    const score = (m) => `${m.us}-${m.them}${ot(m)}`;
+    const stories = (E.storylines ?? []).filter((x) => (x.teams ?? []).includes(them));
+    const facts = (lore?.canon ?? []).filter((f) => new RegExp(`\\b(${THEM}|${city(them, teamFullName(them))})\\b`, 'i').test(f.text ?? ''));
+    const nextPanel = `<div class="panel"><h2>Next meeting</h2>${n ? `
+        <div class="stat-row"><span class="k">When</span><span class="v">${esc(shortDate(n.date))} <small>${n.site === 'home' ? 'at home' : 'on the road'}${n.nationalTv?.length ? ` · ${esc(n.nationalTv.join(', '))}` : ''}</small></span></div>
+        <div class="stat-row"><span class="k" data-team="${esc(them)}">${esc(teamFullName(them))}</span><span class="v">${f30Rank(them) ? `#${f30Rank(them)} · ` : ''}${o ? `${o.w}-${o.l}` : ''}</span></div>
+        ${n.winProb != null ? `<div class="stat-row"><span class="k">Model's win chance</span><span class="v">${Math.round(n.winProb)}%</span></div>` : ''}
+        ${n.ifWin != null ? `<div class="stat-row"><span class="k">Playoff odds if the ${esc(US)} win / lose</span><span class="v">${Math.round(n.ifWin)}% <small>/ ${Math.round(n.ifLose)}%</small></span></div>` : ''}
+        ${r.upcoming.length > 1 ? `<div class="stat-row"><span class="k">After that</span><span class="v"><small>${r.upcoming.slice(1).map((g) => `${esc(shortDate(g.date))} ${g.site === 'home' ? 'vs' : 'at'}`).join(' · ')}</small></span></div>` : ''}
+        <p class="note">From The Box Score's playoff model (the Playoff tab), not the game.</p>` : '<p class="note">Not on what\'s left of this season\'s schedule.</p>'}</div>`;
+    if (!r.meetings.length) return `<div class="panel"><h1 class="hed">${esc(US)} vs ${esc(THEM)}</h1><p class="note">No meetings in the archive yet.</p></div><div style="margin-top:16px">${nextPanel}</div>`;
+    const last = r.meetings[0];
+    const head = r.record.w > r.record.l ? `${esc(US)} lead ${r.record.w}-${r.record.l}` : r.record.w < r.record.l ? `${esc(THEM)} lead ${r.record.l}-${r.record.w}` : `Series tied ${r.record.w}-${r.record.l}`;
+    const stars = (list) => list.map((p) => `<div><b${pdata(p.name)}>${esc(p.name)}</b><div class="muted">${esc(p.line)}</div></div>`).join('');
+    const owners = (list, t) => list.map((p) => `<div class="stat-row"><span class="k" style="text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)"><span${pdata(p.name)}>${esc(p.name)}</span> <span class="muted">${p.games} game${p.games > 1 ? 's' : ''}</span></span><span class="muted" style="font-size:13px;text-align:right">${p.ppg} pts · ${p.rpg} reb · ${p.apg} ast</span></div>`).join('') || `<p class="note">No ${esc(nick(t))} lines archived.</p>`;
+    return `<div class="panel rival-hero">
+        <div class="rh-teams">${teamChip(us, 'lg')}<span class="vs">vs</span>${teamChip(them, 'lg')}</div>
+        <div class="label">Rivalry</div>
+        <h1 class="hed">${head}</h1>
+        <p class="dek">In the archive, since ${esc(r.meetings.at(-1).season)}. The ${esc(US)}' current streak: <b>${esc(r.streak)}</b>. Last meeting: ${esc(shortDate(last.date))}${last.stage ? `, ${esc(last.stage)}` : ''}, ${last.won ? 'won' : 'lost'} ${Math.max(last.us, last.them)}-${Math.min(last.us, last.them)}${ot(last)}.</p>
+        <div class="pills">${tile('Series', rec(r.record))}${tile('Streak', r.streak)}${tile('At home', rec(r.splits.home))}${tile('On the road', rec(r.splits.away))}${tile('This season', rec(r.splits.thisSeason))}${r.splits.close.w + r.splits.close.l ? tile('Within 5 or OT', rec(r.splits.close)) : ''}${tile('Points', `${r.points.us}-${r.points.them}`)}${tile('Avg margin', `${r.avgMargin > 0 ? '+' : ''}${r.avgMargin}`)}</div>
+      </div>
+      <div class="grid row2" style="margin-top:16px">${nextPanel}
+        <div class="panel"><h2>Defining games</h2>
+          ${r.biggestWin ? `<div class="stat-row"><span class="k">Biggest win</span><span class="v"${gameById(r.biggestWin.id) ? ` data-game="${esc(r.biggestWin.id)}"` : ''}>${score(r.biggestWin)} <small>${esc(shortDate(r.biggestWin.date))} ${esc(r.biggestWin.season)}</small></span></div>` : ''}
+          ${r.worstLoss ? `<div class="stat-row"><span class="k">Worst loss</span><span class="v"${gameById(r.worstLoss.id) ? ` data-game="${esc(r.worstLoss.id)}"` : ''}>${score(r.worstLoss)} <small>${esc(shortDate(r.worstLoss.date))} ${esc(r.worstLoss.season)}</small></span></div>` : ''}
+          ${r.closest ? `<div class="stat-row"><span class="k">Closest</span><span class="v"${gameById(r.closest.id) ? ` data-game="${esc(r.closest.id)}"` : ''}>${score(r.closest)} <small>${esc(shortDate(r.closest.date))} · ${r.closest.won ? 'W' : 'L'}</small></span></div>` : ''}
+          <div class="stat-row"><span class="k">Longest win streak</span><span class="v">${r.longestWinStreak}</span></div></div>
+      </div>
+      <div class="panel" style="margin-top:16px"><h2>Every meeting</h2>
+        <div style="overflow-x:auto"><table class="t rival-games"><thead><tr><th class="l">Date</th><th class="l">Game</th><th class="l">Result</th><th class="l">${esc(US)} standouts</th><th class="l">${esc(THEM)} standouts</th></tr></thead><tbody>
+        ${r.meetings.map((m) => `<tr${gameById(m.id) ? ` data-game="${esc(m.id)}"` : ''}><td class="l b">${esc(shortDate(m.date))}<div class="muted">${esc(m.season)}</div></td><td class="l">${m.stage ? `<b>${esc(m.stage)}</b><br>` : ''}${m.site === 'home' ? `vs ${esc(THEM)}` : `at ${esc(THEM)}`}</td>
+          <td class="l b"><span class="res ${m.won ? 'w' : 'l'}">${m.won ? 'W' : 'L'}</span> ${score(m)}</td><td class="l">${stars(m.stars.us)}</td><td class="l">${stars(m.stars.them)}</td></tr>`).join('')}
+        </tbody></table></div></div>
+      <div class="grid row2" style="margin-top:16px">
+        <div class="panel"><h2>Who's owned it · ${esc(US)}</h2>${owners(r.owners.us, us)}</div>
+        <div class="panel"><h2>Who's owned it · ${esc(THEM)}</h2>${owners(r.owners.them, them)}</div>
+      </div>
+      ${stories.length || facts.length ? `<div class="panel" style="margin-top:16px"><h2>On the record</h2>
+        ${stories.map((x) => `<div class="stat-row"><span>Storyline: <b>${esc(x.title)}</b></span><span class="muted">${esc(x.status)}</span></div>`).join('')}
+        ${facts.map((f) => `<div class="stat-row"><span>${esc(f.text)}</span><span class="muted">${esc(f.kind ?? '')}${f.season ? ` · ${esc(f.season)}` : ''}</span></div>`).join('')}</div>` : ''}
+      <div data-team-story="${esc(them)}"></div>`;
+  }
+  function renderRivals() {
+    const root = el('div');
+    if (!RIVAL_LIST.includes(rivalPick)) rivalPick = RIVAL_LIST[0];
+    const body = () => root.querySelector('#rivalBody');
+    async function load() {
+      if (isDemo) { body().innerHTML = '<div class="panel"><p class="note">Rivalry pages are built from your own league archive: choose your export folder in Settings.</p><button class="btn quiet" data-open-settings>Settings</button></div>'; return; }
+      body().innerHTML = '<p class="note">Loading the series…</p>';
+      try {
+        const [r, lore] = await Promise.all([rivalryApi(rivalPick), loreApi.get().catch(() => null)]);
+        body().innerHTML = rivalryHtml(r, lore);
+        loadTeamStory(rivalPick);
+      } catch (err) { body().innerHTML = `<p class="note">${esc(errText(err))}</p>`; }
+    }
+    const draw = () => {
+      root.innerHTML = `<div class="rival-page"><div class="rival-pick">${RIVAL_LIST.map((a, i) => `<button class="rp ${a === rivalPick ? 'on' : ''}" data-rival="${esc(a)}">${teamChip(a)} ${esc(teamFullName(a))}${i === 0 ? ' <span class="muted" style="font-size:11px">RIVAL</span>' : ''}</button>`).join('')}</div>
+        <p class="note">The Hawks are the Hornets' rival (the lore); the rest are the Southeast Division. Each series counts the games in The Box Score's archive.</p>
+        <div id="rivalBody"></div></div>`;
+      load();
+    };
+    root.onclick = (e) => { const b = e.target.closest?.('[data-rival]'); if (b) { rivalPick = b.dataset.rival; draw(); } };
+    redrawRivals = draw;
+    draw();
+    return root;
+  }
+  let redrawRivals = null;
+  // PressBox's data-rival-go: "Full rivalry page" from a rival's game or card.
+  document.addEventListener?.('click', (e) => {
+    const b = e.target.closest?.('[data-rival-go]');
+    if (!b) return;
+    e.preventDefault();
+    rivalPick = b.dataset.rivalGo;
+    byId('card')?.close();
+    jumpToTab('Rivals');
+    redrawRivals?.();
+  });
 
   function renderRankings() {
     const pr = E.fairbanks30;
@@ -1813,6 +1910,7 @@
     ['League', renderLeague],
     ['Shows', renderShows],
     ['Storylines', renderStorylines],
+    ['Rivals', renderRivals],
     ['Player Stats', renderPlayerStats],
     ['Leaders', renderLeaders],
     ['Playoff', renderPlayoff],
@@ -2154,6 +2252,7 @@
     SCHED = state?.edition ? (state.schedule ?? null) : (window.EDITION.schedule ?? null);
     TEAMS = state?.edition ? (state.teams ?? null) : null;
     HAS_KEY = !!state?.hasApiKey; LATEST = state?.editions?.at(-1) ?? null;
+    if (Array.isArray(state?.rivals) && state.rivals.length) RIVAL_LIST = state.rivals;
 
     renderTicker();
     renderWriterRail();

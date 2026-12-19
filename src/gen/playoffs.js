@@ -55,7 +55,9 @@ function series(hi, lo, str, r) {
 const one = (home, away, str, r) => (r() < normCdf((str[home] - str[away] + PO.homeCourt) / PO.sigma) ? home : away);
 
 // forced: { [gameKey]: 'home' | 'away' } - results the owner picked.
-export function simulatePlayoffs(inputs, { forced = {}, sims = PO.sims, focus = null } = {}) {
+// track: { team, keys } - more of that team's games to report win/lose odds for
+// (the rivalry page's next meeting, past the path's first ten).
+export function simulatePlayoffs(inputs, { forced = {}, sims = PO.sims, focus = null, track = null } = {}) {
   const abbrs = Object.keys(inputs.teams).sort();
   const T = inputs.teams;
   const confs = [...new Set(abbrs.map((a) => T[a].conference))].sort();
@@ -63,7 +65,8 @@ export function simulatePlayoffs(inputs, { forced = {}, sims = PO.sims, focus = 
   const games = inputs.remaining.map((g) => ({ ...g, h: idx.get(g.home), a: idx.get(g.away), forced: forced[g.key] ?? null }));
   // The games the path panel shows: each team's next PO.path games.
   const pathOf = new Map(abbrs.map((a) => [a, games.map((g, i) => [g, i]).filter(([g]) => g.home === a || g.away === a).slice(0, PO.path).map(([, i]) => i)]));
-  const tracked = [...new Set([...pathOf.values()].flat())];
+  const trackIdx = track ? games.map((g, i) => [g, i]).filter(([g]) => track.keys.includes(g.key)).map(([, i]) => i) : [];
+  const tracked = [...new Set([...pathOf.values()].flat(), ...trackIdx)];
   const slot = new Map(tracked.map((gi, i) => [gi, i]));
   const outcome = new Uint8Array(tracked.length * sims); // 1: the home team won
   const made = new Uint8Array(abbrs.length * sims);
@@ -113,23 +116,25 @@ export function simulatePlayoffs(inputs, { forced = {}, sims = PO.sims, focus = 
     }
   }
   const pct = (k) => Math.round((k / sims) * 1000) / 10;
+  // A team's odds of making the playoffs if it wins / loses one game (PressBox's playoffIfWin/IfLose).
+  function cond(a, i, gi) {
+    const t = T[a], g = games[gi], k = slot.get(gi), home = g.home === a;
+    let winN = 0, winMade = 0, loseN = 0, loseMade = 0;
+    for (let s = 0; s < sims; s++) {
+      const won = (outcome[k * sims + s] === 1) === home;
+      if (won) { winN++; winMade += made[i * sims + s]; } else { loseN++; loseMade += made[i * sims + s]; }
+    }
+    const oi = home ? g.a : g.h;
+    const p = normCdf(((home ? 1 : -1) * (t.rating - T[abbrs[oi]].rating) + (home ? PO.homeCourt : -PO.homeCourt)) / PO.sigma);
+    return { key: g.key, date: g.date, home, opp: home ? g.away : g.home, winProb: Math.round(p * 1000) / 10,
+      forced: g.forced ? (g.forced === (home ? 'home' : 'away') ? 'W' : 'L') : null,
+      ifWin: winN ? Math.round((winMade / winN) * 1000) / 10 : null, ifLose: loseN ? Math.round((loseMade / loseN) * 1000) / 10 : null };
+  }
   const ratingRank = new Map(abbrs.slice().sort((a, b) => T[b].rating - T[a].rating).map((a, i) => [a, i + 1]));
   const teams = abbrs.map((a, i) => {
     const t = T[a], x = tally[i];
     const left = games.filter((g) => g.home === a || g.away === a).length;
-    const path = pathOf.get(a).map((gi) => {
-      const g = games[gi], k = slot.get(gi), home = g.home === a;
-      let winN = 0, winMade = 0, loseN = 0, loseMade = 0;
-      for (let s = 0; s < sims; s++) {
-        const won = (outcome[k * sims + s] === 1) === home;
-        if (won) { winN++; winMade += made[i * sims + s]; } else { loseN++; loseMade += made[i * sims + s]; }
-      }
-      const oi = home ? g.a : g.h;
-      const p = normCdf(((home ? 1 : -1) * (t.rating - T[abbrs[oi]].rating) + (home ? PO.homeCourt : -PO.homeCourt)) / PO.sigma);
-      return { key: g.key, date: g.date, home, opp: home ? g.away : g.home, winProb: Math.round(p * 1000) / 10,
-        forced: g.forced ? (g.forced === (home ? 'home' : 'away') ? 'W' : 'L') : null,
-        ifWin: winN ? Math.round((winMade / winN) * 1000) / 10 : null, ifLose: loseN ? Math.round((loseMade / loseN) * 1000) / 10 : null };
-    });
+    const path = pathOf.get(a).map((gi) => cond(a, i, gi));
     // PressBox's swing game: the one that moves the odds most among games really in
     // doubt (leverage: how much the result moves them, times how uncertain it is).
     const lev = (g) => (g.ifWin - g.ifLose) * (g.winProb / 100) * (1 - g.winProb / 100);
@@ -141,7 +146,8 @@ export function simulatePlayoffs(inputs, { forced = {}, sims = PO.sims, focus = 
   });
   teams.sort((a, b) => b.playoff - a.playoff || b.title - a.title || b.w - a.w);
   const field = Object.fromEntries(confs.map((c) => [c, teams.filter((t) => t.conference === c).slice().sort((a, b) => a.avgSeed - b.avgSeed)]));
-  return { asOf: inputs.asOf, season: inputs.season, sims, picked: Object.keys(forced).length, homeCourt: PO.homeCourt, teams, field, focus };
+  const trackedOut = track && idx.has(track.team) ? trackIdx.map((gi) => cond(track.team, idx.get(track.team), gi)) : [];
+  return { asOf: inputs.asOf, season: inputs.season, sims, picked: Object.keys(forced).length, homeCourt: PO.homeCourt, teams, field, focus, tracked: trackedOut };
 }
 // The higher seed of two (its place in the bracket's seed list).
 function hiLo(x, y, seeds) { return seeds.indexOf(x) <= seeds.indexOf(y) ? [x, y] : [y, x]; }
