@@ -1,14 +1,16 @@
 // The Box Score desktop app. Everything that touches your exports, your
-// archive or your API key runs here, in the main process. The window only
+// archive or your API keys runs here, in the main process. The window only
 // draws the paper. Ported from PressBox's electron/main.mjs, scoped down:
-// no DynastyOS portraits/logos, no TTS, no lore/Hall of Fame/playoff predictor
-// - none of that applies here (HANDOFF.md section 0).
+// no DynastyOS portraits/logos, no Hall of Fame/playoff predictor - none of
+// that applies here (HANDOFF.md section 0). Read aloud's OpenAI voices
+// (src/core/tts.js) are PressBox's, key and cache included.
 import { app, BrowserWindow, ipcMain, dialog, safeStorage, shell, Notification } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createService } from '../src/core/service.js';
 import { setApiKey } from '../src/gen/claude.js';
+import { createTts } from '../src/core/tts.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SETTINGS_FILE = () => path.join(app.getPath('userData'), 'settings.json');
@@ -20,7 +22,13 @@ const DEFAULTS = {
   watch: true,
   models: { main: 'claude-sonnet-5', fast: 'claude-haiku-5-5' },
   cache: { ttl: '1h', responses: true },
+  notify: true,
+  budget: {},          // Settings > Budget: weekly, copyDesk, desks, thinking (PressBox's)
+  voiceEngine: 'windows', // Settings > Read aloud: 'windows' (free) or 'openai'
+  voiceCast: {},
+  colors: null,        // Settings > Team colors: { primary, secondary }
   apiKeyEncrypted: null,
+  openaiKeyEncrypted: null,
 };
 
 let settings = { ...DEFAULTS };
@@ -44,9 +52,19 @@ function writeKey(key) {
   settings.apiKeyEncrypted = safeStorage.encryptString(key.trim()).toString('base64');
   setApiKey(key.trim());
 }
+// The OpenAI key (read aloud only) is kept the same way, apart from Anthropic's.
+function writeOpenaiKey(key) {
+  if (!key) { settings.openaiKeyEncrypted = null; return; }
+  if (!safeStorage.isEncryptionAvailable()) throw new Error("This computer can't encrypt the key securely, so it wasn't saved.");
+  settings.openaiKeyEncrypted = safeStorage.encryptString(key.trim()).toString('base64');
+}
+function readOpenaiKey() {
+  try { return settings.openaiKeyEncrypted ? safeStorage.decryptString(Buffer.from(settings.openaiKeyEncrypted, 'base64')) : null; } catch { return null; }
+}
+let tts = null;
 const publicSettings = () => {
-  const { apiKeyEncrypted, ...rest } = settings;
-  return { ...rest, hasApiKey: !!apiKeyEncrypted };
+  const { apiKeyEncrypted, openaiKeyEncrypted, ...rest } = settings;
+  return { ...rest, hasApiKey: !!apiKeyEncrypted, hasOpenaiKey: !!openaiKeyEncrypted };
 };
 const dataDir = () => settings.dataDir ?? path.join(app.getPath('userData'), 'league');
 
@@ -80,11 +98,16 @@ function register() {
   ipcMain.handle('lore:get', () => service.getLore());
   ipcMain.handle('lore:save', (_e, lore) => service.saveLore(lore));
   ipcMain.handle('settings:get', () => publicSettings());
+  ipcMain.handle('tts:speak', async (_e, req) => {
+    const r = await tts.speak({ text: req?.text, voice: req?.voice, instructions: req?.instructions, speed: Math.min(1.5, Math.max(0.7, Number(req?.speed) || 1)) });
+    return { audio: new Uint8Array(r.audio), cached: r.cached };
+  });
   ipcMain.handle('settings:set', (_e, patch) => {
-    const { apiKey, ...rest } = patch ?? {};
-    const allowed = ['team', 'focusPlayer', 'watch', 'models', 'cache', 'notify'];
+    const { apiKey, openaiKey, ...rest } = patch ?? {};
+    const allowed = ['team', 'focusPlayer', 'watch', 'models', 'cache', 'notify', 'budget', 'voiceEngine', 'voiceCast', 'colors'];
     for (const k of allowed) if (k in rest) settings[k] = rest[k];
     if (apiKey !== undefined) writeKey(apiKey);
+    if (openaiKey !== undefined) writeOpenaiKey(openaiKey);
     saveSettings();
     service.watch();
     return publicSettings();
@@ -124,6 +147,8 @@ if (process.env.COURTSIDE_USER_DATA) app.setPath('userData', process.env.COURTSI
 
 app.whenReady().then(async () => {
   loadSettings();
+  tts = createTts({ getKey: readOpenaiKey, cacheDir: path.join(app.getPath('userData'), 'voice-cache') });
+  tts.prune().catch(() => {});
   register();
   createWindow();
   service.watch();

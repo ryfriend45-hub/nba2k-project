@@ -565,6 +565,7 @@
   function renderRankings() {
     const pr = E.fairbanks30;
     const sec = el('section', 'panel pr');
+    if (!pr?.teams) { sec.innerHTML = `<h2>The Fairbanks 30</h2><p class="note">${E.errors?.fairbanks30 ? `This edition's rankings didn't come through: ${esc(E.errors.fairbanks30)}` : 'The power rankings are turned off in Settings > Budget.'}</p>`; return sec; }
     if (!pr?.teams?.length) { sec.innerHTML = '<h2>The Fairbanks 30</h2><p class="note">The power rankings run with every edition.</p>'; return sec; }
     const place = new Map();
     for (const [conf, rows] of Object.entries(E.standings ?? {})) rows.forEach((r, i) => place.set(r.abbr, { conf, n: i + 1, rec: `${r.w}-${r.l}` }));
@@ -595,82 +596,362 @@
     return box;
   }
 
-  function renderRebuttal() {
-    const panel = el('div', 'panel');
-    panel.appendChild(el('h2', null, E.shows.rebuttal.title + ' <span class="label">' + E.shows.rebuttal.cast + '</span>'));
-    panel.appendChild(el('p', 'dek', E.shows.rebuttal.subtitle));
-    panel.appendChild(renderLines(E.shows.rebuttal.lines));
-    return panel;
+  // ---------- Read aloud: PressBox's, ported (web/index.html "Read aloud") ----------
+  // Every writer, host and guest gets a steady voice of their own, from this
+  // computer's English voices (free, offline) or OpenAI's (paid, Settings >
+  // Read aloud, desktop app only: the key stays in the main process).
+  const byId = (id) => document.getElementById?.(id) ?? null;
+  const all = (sel) => [...(document.querySelectorAll?.(sel) ?? [])];
+  const pref = (k, d) => { try { const v = localStorage.getItem(`bs.${k}`); return v == null ? d : JSON.parse(v); } catch { return d; } };
+  const setPref = (k, v) => { try { localStorage.setItem(`bs.${k}`, JSON.stringify(v)); } catch { /* private window */ } };
+  const voice = { on: pref('voiceOn', true), rate: pref('voiceRate', 1), playing: null };
+  const synth = typeof window !== 'undefined' && window.speechSynthesis ? window.speechSynthesis : null;
+  document.body?.classList?.toggle?.('no-voice', !voice.on);
+  const hashStr = (x) => { let h = 7; for (const c of String(x)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+  function englishVoices() { return (synth?.getVoices?.() ?? []).filter((v) => /^en(-|_|$)/i.test(v.lang)); }
+  function voiceFor(who) {
+    const vs = englishVoices();
+    if (!vs.length) return { voice: null, pitch: 1 };
+    const h = hashStr(who || 'narrator');
+    return { voice: vs[h % vs.length], pitch: [0.92, 1, 1.08][Math.floor(h / 7) % 3] };
+  }
+  let appSettings = null;
+  const useOpenAI = () => !!window.boxscore?.ttsSpeak && appSettings?.voiceEngine === 'openai' && !!appSettings?.hasOpenaiKey;
+  // How each kind of voice delivers its lines (the newer OpenAI model follows
+  // these; craft.js describes the people).
+  const OPENAI_STYLE = {
+    moderator: 'A sharp morning debate-show moderator: brisk, in control and a little wry, keeping two loud voices on the clock.',
+    skeptic: 'A gruff, contrarian NBA debate analyst: blunt, unimpressed by hype, leaning hard on every word.',
+    believer: 'An energetic, all-in NBA debate analyst: fast, passionate and a little indignant.',
+    analytics: 'A dry, precise analytics writer: calm and measured, lightly sardonic, crisp with numbers.',
+    latehost: 'A smooth late-night studio host: relaxed, warm and amused, steering a table of old friends.',
+    explayer: 'A retired NBA player on a late-night studio show: loose, laughing, talking like an old teammate.',
+    streamer: 'A loud, joyful streaming-show host: big energy, fast, laughing, roasting his guests with affection.',
+    player: 'An NBA player on a show: relaxed and confident, a little guarded, smiling through the questions.',
+    caller: 'A fired-up fan calling in to a sports show: excited and a bit breathless.',
+    writer: 'A newspaper sportswriter reading their story aloud: warm, measured, a storytelling pace.',
+    room: 'A quiet narrator: soft and understated.',
+  };
+  const OPENAI_POOL = ['alloy', 'ash', 'coral', 'echo', 'fable', 'onyx', 'nova', 'sage', 'shimmer', 'ballad', 'verse', 'marin', 'cedar'];
+  // The paper's named people (desks.js, craft.js): who they are on air, and
+  // the OpenAI voice they start with (Settings can change any of them).
+  const CAST = {
+    'Dana Whitlock': ['moderator', 'coral'], 'Rodney Albrecht': ['skeptic', 'onyx'], 'Simone Batiste': ['believer', 'nova'], 'Nadia Brightwater': ['analytics', 'sage'],
+    'Gil Ferraro': ['latehost', 'ash'], 'Terrance "T-Mab" Mabry': ['explayer', 'ballad'], 'Benny Okonkwo': ['explayer', 'echo'], 'Lukas Sorensen': ['explayer', 'fable'],
+    'Jace Rudd': ['streamer', 'verse'], 'Priya Sandoval': ['writer', 'marin'], 'Theo Whitfield': ['writer', 'cedar'], 'Dorian Fairbanks': ['writer', 'alloy'],
+  };
+  const CAST_TOKENS = (() => {
+    const map = {};
+    for (const full of Object.keys(CAST)) {
+      const clean = full.replace(/["']/g, '');
+      map[clean.toLowerCase()] = full;
+      for (const tok of clean.split(/\s+/)) if (tok.length > 1) map[tok.toLowerCase()] ??= full;
+    }
+    return map;
+  })();
+  // "Dana", "T-Mab" or the full name: the cast member it means, or the name as given.
+  const fullName = (name) => CAST_TOKENS[String(name ?? '').trim().toLowerCase().replace(/["']/g, '')] ?? String(name ?? '').trim();
+  const roleFor = (name, fallback) => CAST[fullName(name)]?.[0] ?? fallback;
+  function openaiCast(parts) {
+    const cast = new Map(), used = new Set(), over = appSettings?.voiceCast ?? {};
+    for (const x of parts) {
+      if (cast.has(x.who)) continue;
+      const pick = [over[x.who], over[x.role]].find((o) => o && o !== 'mixed');
+      let v = pick ?? CAST[x.who]?.[1] ?? OPENAI_POOL[hashStr(x.who || x.role || 'narrator') % OPENAI_POOL.length];
+      if (used.has(v) && !pick) v = OPENAI_POOL.find((c) => !used.has(c)) ?? v;
+      used.add(v);
+      cast.set(x.who, v);
+    }
+    return cast;
+  }
+  const openai = { token: 0, audio: null };
+  function voiceCastRows() {
+    return [...Object.entries(CAST).map(([name, [, v]]) => [name, name, v]),
+      ['player', 'Guests (players)', 'mixed'], ['caller', 'Callers', 'mixed']];
+  }
+  function playClip(bytes, token) {
+    return new Promise((done) => {
+      if (token !== openai.token) return done();
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' }));
+      const a = new Audio(url);
+      openai.audio = a;
+      let timer = null, over = false;
+      const end = () => { if (over) return; over = true; clearTimeout(timer); URL.revokeObjectURL(url); done(); };
+      // A clip that stalls without ever ending would hold the reading forever.
+      const guard = (ms) => { clearTimeout(timer); timer = setTimeout(() => { try { a.pause(); } catch { /* gone */ } end(); }, ms); };
+      guard(120_000);
+      a.onloadedmetadata = () => { if (Number.isFinite(a.duration)) guard(a.duration * 1000 + 8000); };
+      a.onended = end; a.onerror = end;
+      a.play().catch(end);
+    });
+  }
+  const inTime = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('The OpenAI voice took too long to answer.')), ms))]);
+  const errText = (err) => String(err?.message ?? err).replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
+  // PressBox's rule: an OpenAI reading stays in the OpenAI voices. A line that
+  // fails is asked for again (twice); three failing in a row stop the reading.
+  async function speakOpenAI(parts, id) {
+    const token = ++openai.token;
+    voice.playing = id; listenButtons();
+    const cast = openaiCast(parts);
+    const once = (x) => inTime(window.boxscore.ttsSpeak({ text: x.text, voice: cast.get(x.who), instructions: OPENAI_STYLE[x.role] ?? OPENAI_STYLE.writer, speed: voice.rate }), 75_000);
+    const clip = async (x) => {
+      for (let n = 0; ; n++) {
+        try { return await once(x); } catch (err) {
+          if (n >= 2 || token !== openai.token) throw err;
+          await new Promise((r) => setTimeout(r, 1500 * (n + 1)));
+        }
+      }
+    };
+    let next = clip(parts[0]), failed = 0;
+    next.catch(() => {});
+    for (let i = 0; i < parts.length; i++) {
+      let c = null;
+      try { c = await next; failed = 0; } catch (err) {
+        if (token !== openai.token) return;
+        if (++failed >= 3) { toast(`${errText(err)} Stopped reading aloud.`); break; }
+        toast(`${errText(err)} Skipped a line.`);
+      }
+      if (token !== openai.token) return;
+      next = i + 1 < parts.length ? clip(parts[i + 1]) : null;
+      next?.catch(() => {});
+      if (!c) continue;
+      nowPart(parts[i]);
+      await playClip(c.audio, token);
+      if (token !== openai.token) return;
+    }
+    if (voice.playing === id) { voice.playing = null; listenButtons(); }
+  }
+  async function speak(segments, id) {
+    if (window.boxscore && !appSettings) { try { appSettings = await window.boxscore.getSettings(); } catch { /* this computer's voices then */ } }
+    const parts = segments.map((x) => ({ ...x, text: String(x.text ?? '').replace(/\s+/g, ' ').trim() })).filter((x) => x.text);
+    if (!parts.length) return;
+    if (!voice.on) { toast('Read aloud is off in Settings.'); return; }
+    stopSpeaking(false);
+    if (useOpenAI()) return speakOpenAI(parts, id);
+    return speakWindows(parts, id);
+  }
+  function speakWindows(parts, id) {
+    if (!synth) { toast("This computer doesn't have text-to-speech voices."); voice.playing = null; listenButtons(); return; }
+    synth.cancel();
+    voice.playing = id;
+    // Different speakers in one reading get different voices while there are enough to go round.
+    const vs = englishVoices(), cast = new Map(), used = new Set();
+    for (const x of parts) {
+      if (cast.has(x.who)) continue;
+      const v = voiceFor(x.who);
+      let k = vs.indexOf(v.voice);
+      for (let n = 0; k >= 0 && used.has(k) && n < vs.length; n++) k = (k + 1) % vs.length;
+      if (k >= 0) used.add(k);
+      cast.set(x.who, { voice: k >= 0 ? vs[k] : null, pitch: v.pitch });
+    }
+    // One sentence-sized piece at a time, with a watchdog (PressBox: Chromium's
+    // voices can go quiet partway through a long utterance and never say so).
+    const pieces = parts.flatMap((x) => speechChunks(x.text).map((text, k) => ({ x, text, first: k === 0 })));
+    const token = ++winSpeech.token;
+    let i = 0;
+    const finish = () => { clearInterval(winSpeech.timer); if (token === winSpeech.token && voice.playing === id) { voice.playing = null; listenButtons(); } };
+    const next = () => {
+      if (token !== winSpeech.token || voice.playing !== id) return finish();
+      if (i >= pieces.length) return finish();
+      const p = pieces[i++];
+      const u = new SpeechSynthesisUtterance(p.text);
+      const v = cast.get(p.x.who) ?? voiceFor(p.x.who);
+      if (v.voice) { try { u.voice = v.voice; } catch { /* the default voice then */ } }
+      u.pitch = v.pitch; u.rate = voice.rate;
+      let done = false, quiet = 0;
+      const started = Date.now();
+      const limit = 8000 + (p.text.length / (8 * Math.max(0.5, voice.rate))) * 1000;
+      const move = () => { if (done) return; done = true; clearInterval(winSpeech.timer); if (token === winSpeech.token) setTimeout(next, 0); };
+      u.onstart = () => { if (p.first) nowPart(p.x); };
+      u.onend = move;
+      u.onerror = move;
+      winSpeech.current = u; // held so it can't be let go of before it ends
+      clearInterval(winSpeech.timer);
+      winSpeech.timer = setInterval(() => {
+        if (done || token !== winSpeech.token) return clearInterval(winSpeech.timer);
+        quiet = synth.speaking || synth.pending ? 0 : quiet + 1;
+        if (synth.paused) synth.resume();
+        if (quiet >= 2 || Date.now() - started > limit) { synth.cancel(); move(); }
+      }, 1000);
+      synth.speak(u);
+    };
+    next();
+    listenButtons();
+  }
+  const winSpeech = { token: 0, timer: null, current: null };
+  function speechChunks(text, max = 180) {
+    const out = [];
+    for (const s of String(text).split(/(?<=[.!?]["')\]]*)\s+/)) {
+      let t = s.trim();
+      while (t.length > max) {
+        let cut = Math.max(t.lastIndexOf(', ', max), t.lastIndexOf('; ', max));
+        if (cut < max / 3) cut = t.lastIndexOf(' ', max);
+        if (cut < max / 3) cut = max - 1;
+        out.push(t.slice(0, cut + 1).trim());
+        t = t.slice(cut + 1).trim();
+      }
+      if (!t) continue;
+      if (out.length && out[out.length - 1].length + t.length < max) out[out.length - 1] += ` ${t}`;
+      else out.push(t);
+    }
+    return out.length ? out : [String(text)];
+  }
+  // What's playing now: the show and chapter in the bar, its segment and line lit up.
+  // Only touches the page when something changed (the page watches itself).
+  function nowPart(x) {
+    const lbl = byId('npText');
+    const text = x?.show ? `${x.show}${x.chapterTitle ? ` · ${x.chapterTitle}` : ''}` : 'Reading aloud';
+    if (lbl && lbl.textContent !== text) lbl.textContent = text;
+    const scope = x?.scope ? `[data-ep="${x.scope}"] ` : null;
+    const wantSeg = scope && x.chapter != null ? document.querySelector?.(`${scope}.seg[data-chapter="${x.chapter}"]`) : null;
+    const wantLine = scope && x.line != null ? document.querySelector?.(`${scope}.tline[data-line="${x.line}"]`) : null;
+    all('.seg.playing').forEach((n) => { if (n !== wantSeg) n.classList.remove('playing'); });
+    all('.tline.playing').forEach((n) => { if (n !== wantLine) n.classList.remove('playing'); });
+    if (wantSeg && !wantSeg.classList.contains('playing')) wantSeg.classList.add('playing');
+    if (wantLine && !wantLine.classList.contains('playing')) wantLine.classList.add('playing');
+  }
+  function stopSpeaking(update = true) { openai.token++; winSpeech.token++; clearInterval(winSpeech.timer); try { openai.audio?.pause(); } catch { /* gone */ } openai.audio = null; synth?.cancel(); voice.playing = null; if (update) listenButtons(); }
+  function listenButtons() {
+    all('[data-listen]').forEach((b) => {
+      const on = voice.playing === b.dataset.listen, label = on ? '■ Stop' : '▶ Listen';
+      if (b.textContent !== label) b.textContent = label;
+      if (b.getAttribute('aria-pressed') !== String(on)) b.setAttribute('aria-pressed', on);
+    });
+    const bar = byId('nowPlaying');
+    if (bar && bar.hidden !== !voice.playing) bar.hidden = !voice.playing;
+    if (!voice.playing) nowPart(null);
+    all('[data-ep-play][data-from="0"]').forEach((b) => { const label = voice.playing === `ep:${b.dataset.epPlay}` ? '■ Stop the episode' : '▶ Play the episode'; if (b.textContent !== label) b.textContent = label; });
+  }
+  const listenBtn = (id) => `<button class="btn quiet listen" type="button" data-listen="${esc(id)}">▶ Listen</button>`;
+  const canSpeak = () => !!synth || useOpenAI();
+
+  // ---------- The shows: PressBox's The Take (.onair) and the host's show (.stream) ----------
+  // The Rebuttal and The Night Shift are one run of lines each; PressBox's
+  // Take has titled segments. The craft (craft.js) gives every episode the
+  // same beats, opened by the host, so the host's line that opens a beat
+  // starts its chapter.
+  const SHOWS = {
+    rebuttal: { name: 'The Rebuttal', first: 'The question', marks: [[/number that matters|give us the number/i, 'The number'], [/\breceipts\b/i, 'Receipts'], [/lightning round/i, 'Lightning round'], [/final takes?\b/i, 'The final take']] },
+    nightShift: { name: 'The Night Shift', first: 'Best of the stretch', marks: [[/graveyard shift/i, 'The Graveyard Shift'], [/\bthe bet\b/i, 'The bet']] },
+  };
+  function showSegments(key) {
+    const sh = E.shows?.[key], spec = SHOWS[key];
+    const host = fullName(String(sh.cast ?? '').split(',')[0]);
+    const segs = [{ title: spec.first, lines: [] }];
+    let m = 0;
+    (sh.lines ?? []).forEach((l, i) => {
+      if (fullName(l.speaker) === host) {
+        for (let k = m; k < spec.marks.length; k++) if (spec.marks[k][0].test(l.text)) { segs.push({ title: spec.marks[k][1], lines: [] }); m = k + 1; break; }
+      }
+      segs[segs.length - 1].lines.push({ ...l, i });
+    });
+    return { host, segs: segs.filter((s) => s.lines.length) };
+  }
+  function talkShowParts(key, from = 0) {
+    const sh = E.shows[key], { name } = SHOWS[key], { host, segs } = showSegments(key);
+    const base = { show: name, scope: key };
+    const parts = [{ ...base, who: host, role: roleFor(host, 'room'), chapter: 1, chapterTitle: segs[0]?.title, text: `${name}.` }];
+    segs.forEach((sg, c) => sg.lines.forEach((l) => parts.push({ ...base, who: fullName(l.speaker), role: roleFor(l.speaker, 'room'), chapter: c + 1, chapterTitle: sg.title, line: l.i, text: l.text })));
+    return parts.filter((x) => x.chapter >= Math.max(1, from));
+  }
+  const speakerColor = (name) => avatarFor(fullName(name)).color ?? 'var(--ink)';
+  const tline = (l, i) => `<div class="tline"${i != null ? ` data-line="${i}"` : ''}><b style="color:${speakerColor(l.speaker)}">${esc(l.speaker)}</b><p>${esc(l.text)}</p></div>`;
+  function talkShowHtml(key) {
+    const sh = E.shows?.[key], { name } = SHOWS[key];
+    if (!sh) return `<div class="onair"><div class="onair-hd"><div><span class="live">On air</span><h2>${name}</h2></div></div><div class="seg"><p class="note">${E.errors?.[key] ? `This edition's episode didn't come through: ${esc(E.errors[key])}` : 'This show is turned off in Settings > Budget, or this edition was written before it.'}</p></div></div>`;
+    const { segs } = showSegments(key), audio = canSpeak();
+    return `<div class="onair" data-ep="${key}"><div class="onair-hd"><div><span class="live">On air</span><span class="show-name">${name}</span><h2>${esc(sh.subtitle ?? sh.title)}</h2>
+        <div class="muted" style="font-size:13px;margin-top:4px">${esc(sh.cast ?? '')}</div></div>
+        ${audio ? `<button class="btn episode-btn" type="button" data-ep-play="${key}" data-from="0">▶ Play the episode</button>` : ''}</div>
+      ${segs.map((sg, c) => `<div class="seg" data-chapter="${c + 1}"><h3>${esc(sg.title)}${audio ? ` <button class="chapter-btn" type="button" data-ep-play="${key}" data-from="${c + 1}" title="Play from here">▶</button>` : ''}</h3>
+        ${sg.lines.map((l) => tline(l, l.i)).join('')}</div>`).join('')}</div>`;
   }
 
-  function renderNightShift() {
-    const ns = E.shows.nightShift;
-    const panel = el('div', 'panel');
-    panel.appendChild(el('h2', null, ns.title + ' <span class="label">' + ns.cast + '</span>'));
-    panel.appendChild(el('p', 'dek', ns.subtitle));
-    panel.appendChild(renderLines(ns.lines));
-    return panel;
+  // The Ten-Day is PressBox's streaming show (showHtml): top clips, who's on,
+  // the host's locks, the phones, the full episode, live chat.
+  const abbrOf = (team) => Object.keys(NICK).find((a) => String(team ?? '').endsWith(NICK[a])) ?? null;
+  let showFull = false;
+  // "Thunder 118, Rockets 109 — why; ..." (the desk writes the locks as one note).
+  function parseLocks(note) {
+    const out = [];
+    const re = /([A-Z][\w.' ]*?) (\d{2,3}), ([A-Z][\w.' ]*?) (\d{2,3})\s*[—–-]+\s*([^;]+)/g;
+    for (const m of String(note ?? '').matchAll(re)) {
+      const team = (nick) => Object.keys(NICK).find((a) => NICK[a].toLowerCase() === nick.trim().toLowerCase().replace(/^the /, '')) ?? null;
+      out.push({ winner: m[1].trim(), ws: +m[2], loser: m[3].trim(), ls: +m[4], why: m[5].trim().replace(/\.$/, ''), wa: team(m[1]), la: team(m[3]) });
+    }
+    return out;
   }
-
-  function renderTenDay() {
-    const td = E.shows.tenDay;
-    const root = el('div');
-    const open = el('div', 'panel');
-    open.appendChild(el('h1', 'hed', td.title));
-    open.appendChild(el('div', 'byline', 'Host: ' + td.host));
-    open.appendChild(renderLines(td.open));
-    root.appendChild(open);
-
-    for (const g of td.guests) {
-      const panel = el('div', 'panel');
-      panel.appendChild(el('h2', null, g.name + ' &ldquo;' + g.nickname + '&rdquo; <span class="label">' + g.team + '</span>'));
-      panel.appendChild(renderLines(g.lines));
-      panel.appendChild(renderChat(g.chat));
-      root.appendChild(panel);
-    }
-
-    const prog = el('div', 'panel');
-    prog.appendChild(el('h2', null, 'Program segment: ' + td.programSegment.name));
-    prog.appendChild(renderLines(td.programSegment.lines));
-    prog.appendChild(renderChat(td.programSegment.chat));
-    root.appendChild(prog);
-
-    const clips = el('div', 'panel');
-    clips.appendChild(el('h2', null, 'Clips'));
-    for (const c of td.clips) {
-      const row = el('div', 'leader');
-      const who = el('div', 'who');
-      who.appendChild(el('b', null, c.title));
-      who.appendChild(el('span', null, c.desc));
-      row.appendChild(who);
-      row.appendChild(el('div', 'v', c.views + '<small>views</small>'));
-      clips.appendChild(row);
-    }
-    root.appendChild(clips);
-
-    const locks = el('div', 'panel');
-    locks.appendChild(el('h2', null, 'Locks'));
-    locks.appendChild(el('p', 'note', td.locks.note));
-    root.appendChild(locks);
-
-    const calls = el('div', 'panel');
-    calls.appendChild(el('h2', null, 'Calls'));
-    for (const c of td.calls) {
-      calls.appendChild(el('div', 'byline', c.caller));
-      calls.appendChild(renderLines(c.lines));
-      calls.appendChild(el('p', 'note', c.outcome === 'hungup' ? '[dial tone — crew laughing]' : c.outcome === 'happy' ? '[call ends happy]' : '[call ends politely]'));
-    }
-    root.appendChild(calls);
-
-    const signoff = el('div', 'panel');
-    signoff.appendChild(renderLines([td.signoff]));
-    root.appendChild(signoff);
-    return root;
+  function tenDaySegments() {
+    const sh = E.shows.tenDay, ps = sh.programSegment;
+    return [
+      { title: 'The open', lines: sh.open ?? [] },
+      ...(sh.guests ?? []).map((g) => ({ title: g.name, guest: g, lines: g.lines ?? [] })),
+      ...(ps ? [{ title: ps.name, program: true, lines: ps.lines ?? [] }] : []),
+      ...((sh.calls ?? []).length ? [{ title: 'The phones', calls: sh.calls }] : []),
+      ...(sh.signoff ? [{ title: 'Sign-off', lines: [sh.signoff] }] : []),
+    ];
   }
-
+  function tenDayParts() {
+    const sh = E.shows.tenDay, host = sh.host ?? 'Jace Rudd', base = { show: 'The Ten-Day', scope: 'tenDay' };
+    const parts = [{ ...base, who: host, role: 'streamer', chapter: 1, chapterTitle: 'The open', text: `The Ten-Day. ${sh.title ?? ''}.` }];
+    tenDaySegments().forEach((sg, c) => {
+      const at = { ...base, chapter: c + 1, chapterTitle: sg.title };
+      if (sg.calls) {
+        for (const call of sg.calls) for (const l of call.lines ?? []) {
+          const caller = l.speaker === call.caller || !CAST[fullName(l.speaker)];
+          parts.push({ ...at, who: caller ? call.caller : fullName(l.speaker), role: caller ? 'caller' : roleFor(l.speaker, 'room'), text: l.text });
+        }
+        return;
+      }
+      for (const l of sg.lines) parts.push({ ...at, who: fullName(l.speaker), role: roleFor(l.speaker, /crew/i.test(l.speaker) ? 'room' : 'player'), text: l.text });
+      if (sg.title === 'The open' && sh.locks?.note) parts.push({ ...at, who: host, role: 'streamer', chapterTitle: 'The locks', text: `My locks. ${sh.locks.note}` });
+    });
+    return parts;
+  }
+  function ryanParts() {
+    const rs = E.shows.ryanSegment, base = { show: "Ryan's Ten-Day segment", scope: 'ryan' };
+    const line = (l) => ({ ...base, who: fullName(l.speaker), role: roleFor(l.speaker, 'player'), text: l.text });
+    return [{ ...base, who: 'Jace Rudd', role: 'streamer', text: rs.title }, ...(rs.intro ? [line(rs.intro)] : []),
+      ...(rs.qas ?? []).flatMap((qa) => [{ ...base, who: 'Jace Rudd', role: 'streamer', text: qa.q }, { ...base, who: 'Ryan Friend', role: 'player', text: qa.a }]),
+      ...(rs.reaction ?? []).map(line), ...(rs.outro ? [line(rs.outro)] : [])];
+  }
+  function tenDayHtml() {
+    const sh = E.shows?.tenDay;
+    if (!sh) return `<div class="stream"><div class="stream-hd"><div><span class="live">Live</span><h2>The Ten-Day</h2></div></div><p class="note" style="padding:16px 22px">${E.errors?.tenDay ? `This edition's show didn't come through: ${esc(E.errors.tenDay)}` : 'The Ten-Day is turned off in Settings > Budget, or this edition was written before it.'}</p></div>`;
+    const host = sh.host ?? 'Jace Rudd';
+    const colorOf = (team) => { const a = abbrOf(team); return a ? readableColor(a) : 'var(--accent)'; };
+    const lower = (g, big = false) => `<div class="l3${big ? ' big' : ''}" style="--tc:${esc(colorOf(g.team))}">${abbrOf(g.team) ? teamChip(abbrOf(g.team)) : ''}<div><b>${esc(g.name)}</b><span>${g.nickname ? `“${esc(g.nickname)}” · ` : ''}${esc(g.team ?? '')}</span></div></div>`;
+    const ps = sh.programSegment;
+    const locks = parseLocks(sh.locks?.note);
+    const chat = [...(sh.guests ?? []).flatMap((g) => (g.chat ?? []).map((t) => ({ t, c: colorOf(g.team), who: g.name }))), ...(ps?.chat ?? []).map((t) => ({ t, c: readableColor(TEAM), who: ps.name }))];
+    const callLine = (c) => (c.lines ?? []).find((l) => l.speaker === c.caller || !CAST[fullName(l.speaker)])?.text;
+    const ending = { hungup: 'Hung up on', happy: 'Went away happy', polite: 'Polite goodbye' };
+    const segs = tenDaySegments();
+    return `<section class="stream" data-ep="tenDay">
+    <div class="stream-hd"><div><span class="live">Live</span><span class="stream-name">The Ten-Day with ${esc(host)}</span><h2>${esc(sh.title)}</h2>
+      <div class="muted" style="font-size:13px;margin-top:4px">Guests: ${(sh.guests ?? []).map((g) => esc(g.name)).join(', ')}</div></div>
+      <div class="row-actions">${canSpeak() ? listenBtn('tenDay') : ''}<button class="btn quiet" type="button" data-show-full>${showFull ? 'Hide the full episode' : 'Watch the full episode'}</button></div></div>
+    <div class="stream-body">
+      <div class="stream-main">
+        <div class="kicker" style="margin-bottom:8px">Top clips</div>
+        <div class="clips">${(sh.clips ?? []).map((c) => `<div class="clip"><div class="clip-top"><span class="clip-views">▶ ${esc(c.views)} views</span></div><h4>${esc(c.title)}</h4><p>${esc(c.desc)}</p></div>`).join('')}</div>
+        <div class="kicker" style="margin:18px 0 8px">On the show this week</div>
+        <div class="guests">${(sh.guests ?? []).map((g) => `<div class="guest${abbrOf(g.team) === TEAM ? ' ours' : ''}">${lower(g, true)}</div>`).join('')}${ps ? `<div class="guest ours"><div class="l3 big" style="--tc:${esc(readableColor(TEAM))}">${teamChip(TEAM)}<div><b>${esc(ps.name)}</b><span>The Hornets segment</span></div></div></div>` : ''}</div>
+        ${locks.length ? `<div class="kicker" style="margin:18px 0 8px">${esc(host)}'s locks</div>
+        <div class="locks">${locks.map((lk) => `<div class="lock">${lk.wa ? teamChip(lk.wa) : ''}<div><b>${esc(lk.winner)} ${lk.ws}-${lk.ls}</b><span>over ${esc(lk.loser)}</span><p>${esc(lk.why)}</p></div></div>`).join('')}</div>`
+          : sh.locks?.note ? `<div class="kicker" style="margin:18px 0 8px">${esc(host)}'s locks</div><p class="note">${esc(sh.locks.note)}</p>` : ''}
+        ${(sh.calls ?? []).length ? `<div class="kicker" style="margin:18px 0 8px">On the phones</div><div class="calls">${sh.calls.map((c) => `<div class="call"><div class="call-hd" style="margin:0"><span class="call-ico">☎</span><b>${esc(c.caller)}</b></div>${callLine(c) ? `<p>“${esc(callLine(c))}”</p>` : ''}${ending[c.outcome] ? `<p class="muted" style="font-size:12px">${ending[c.outcome]}</p>` : ''}</div>`).join('')}</div>` : ''}
+        ${showFull ? `<div class="episode">${segs.map((sg, c) => `<div class="seg" data-chapter="${c + 1}">${sg.guest ? lower(sg.guest, true) : `<h3>${esc(sg.title)}</h3>`}
+          ${sg.calls ? sg.calls.map((call) => `<div class="call-hd"><span class="call-ico">☎</span><b>${esc(call.caller)}</b></div>${(call.lines ?? []).map((l) => tline(l)).join('')}`).join('') : sg.lines.map((l) => tline(l)).join('')}</div>`).join('')}</div>` : ''}
+      </div>
+      ${chat.length ? `<aside class="chat"><div class="chat-hd">Live chat</div>${chat.map((m) => `<div class="msg" style="--tc:${esc(m.c)}"><b>●</b> ${esc(m.t)}</div>`).join('')}</aside>` : ''}
+    </div></section>`;
+  }
   function renderRyanSegment() {
     const rs = E.shows.ryanSegment;
     const root = el('div', 'panel');
+    root.setAttribute?.('data-ep', 'ryan');
+    root.appendChild(el('div', 'row-actions', canSpeak() ? listenBtn('ryan') : ''));
     root.appendChild(el('h1', 'hed', rs.title));
     root.appendChild(renderLines([rs.intro]));
     for (const qa of rs.qas) {
@@ -693,12 +974,13 @@
     const select = el('div', 'show-select');
     const body = el('div');
     const views = {
-      'The Rebuttal': renderRebuttal,
-      'The Night Shift': renderNightShift,
-      'The Ten-Day': renderTenDay,
+      'The Rebuttal': () => el('div', null, talkShowHtml('rebuttal')),
+      'The Night Shift': () => el('div', null, talkShowHtml('nightShift')),
+      'The Ten-Day': () => el('div', null, tenDayHtml()),
       ...(E.shows?.ryanSegment ? { "Ryan's Ten-Day segment": renderRyanSegment } : {}),
     };
-    let active = 'The Rebuttal';
+    let active = pref('show', 'The Rebuttal');
+    if (!views[active]) active = 'The Rebuttal';
     function draw() {
       select.innerHTML = '';
       for (const name of Object.keys(views)) {
@@ -708,16 +990,60 @@
         const cast = el('div', 'show-tile-cast');
         for (const person of SHOW_CAST[name] ?? []) cast.appendChild(avatarEl(person, 'mini-avatar'));
         tile.appendChild(cast);
-        tile.onclick = () => { active = name; draw(); };
+        tile.onclick = () => { active = name; setPref('show', name); draw(); };
         select.appendChild(tile);
       }
       body.innerHTML = '';
       body.appendChild(views[active]());
+      listenButtons();
     }
     root.appendChild(select);
     root.appendChild(body);
     draw();
+    redrawShows = draw;
     return root;
+  }
+  let redrawShows = null;
+
+  // What each Listen button reads.
+  function listenSegments(id, btn) {
+    if (id === 'tenDay' && E.shows?.tenDay) return tenDayParts();
+    if (id === 'ryan' && E.shows?.ryanSegment) return ryanParts();
+    // An article: what's on the page, headline to last paragraph, in its writer's voice.
+    const art = btn?.closest('[data-cpane], .hero-body, article, .panel');
+    if (!art) return [];
+    const by = fullName((art.querySelector('.byline')?.textContent ?? '').replace(/^By\s+/i, '').replace(/Add to lore|▶ Listen|■ Stop/g, '').trim());
+    const head = art.querySelector('h1');
+    const dek = art.querySelector('.dek');
+    const paras = [...art.querySelectorAll('.story p, .story blockquote')].map((p) => p.textContent);
+    return [{ who: by, role: 'writer', show: head?.textContent?.slice(0, 60), text: [head?.textContent, dek?.textContent].filter(Boolean).join('. ') }, ...paras.map((t) => ({ who: by, role: 'writer', show: head?.textContent?.slice(0, 60), text: t }))];
+  }
+  // A Listen button next to every story's byline (PressBox's decorateListen).
+  let listenCount = 0;
+  function decorateListen() {
+    if (!canSpeak()) return;
+    document.querySelectorAll('.byline').forEach((b) => {
+      if (b.querySelector('[data-listen]') || !/^By /.test(b.textContent)) return;
+      b.insertAdjacentHTML('beforeend', ' ' + listenBtn(`art:${listenCount++}`));
+    });
+    listenButtons();
+  }
+  if (typeof document.addEventListener === 'function') {
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest?.('[data-listen]');
+      if (b) { e.stopPropagation(); if (voice.playing === b.dataset.listen) stopSpeaking(); else speak(listenSegments(b.dataset.listen, b), b.dataset.listen); return; }
+      if (e.target.closest?.('#nowPlayingStop')) { stopSpeaking(); return; }
+      const ep = e.target.closest?.('[data-ep-play]');
+      if (ep) {
+        const key = ep.dataset.epPlay, from = Number(ep.dataset.from ?? 0);
+        if (voice.playing === `ep:${key}` && from === 0) { stopSpeaking(); return; }
+        speak(talkShowParts(key, from), `ep:${key}`);
+        return;
+      }
+      if (e.target.closest?.('[data-show-full]')) { showFull = !showFull; redrawShows?.(); }
+    });
+    synth?.addEventListener?.('voiceschanged', () => {});
+    if (typeof MutationObserver === 'function') new MutationObserver(() => decorateListen()).observe(document.documentElement, { childList: true, subtree: true });
   }
 
   // PressBox's real Storylines page (web/index.html RENDER.storylines and
@@ -1193,87 +1519,191 @@
   // A minimal Settings panel: in the desktop app (window.boxscore) it can
   // actually change things (export folder, team, API key) and trigger a sync
   // or a write; in dev-server/static-file mode it's read-only.
-  function renderSettingsPanel(reachable, settings) {
-    const panel = $('#settingsPanel');
-    const hasElectron = !!window.boxscore;
-    panel.innerHTML = '';
-    panel.appendChild(el('h2', null, 'Settings'));
+  // ---------- Settings: PressBox's dialog (web/index.html renderSettings) ----------
+  // Its sections, in its order, minus what's CFB-only (dynasty linking, polls,
+  // DynastyOS headshots, schema file, mid-game save tool, save inspector) or
+  // out of scope (HANDOFF.md section 0). In the browser preview the desktop
+  // app's settings can't be changed; read aloud's own choices still can.
+  const money = (n) => (n == null ? 'not tracked' : n < 0.01 ? '<$0.01' : `$${n.toFixed(2)}`);
+  const DESK_NAMES = {
+    gameStoryMarquee: 'Front page: the marquee game story', gameStoryRoutine: 'Front page: the routine game story', notebook: 'The Notebook', column: 'The Column',
+    fairbanks30: 'The Fairbanks 30 (power rankings)', rebuttal: 'The Rebuttal', nightShift: 'The Night Shift', tenDay: 'The Ten-Day', tenDayRyan: "Ryan's Ten-Day segment",
+    mvpLadder: 'MVP Ladder', rookieLadder: 'Rookie Ladder', ladders: 'The MVP and Rookie ladders',
+  };
+  const deskName = (k) => (k.startsWith('rewrite:') ? `Rewrite: ${deskName(k.slice(8))}` : k.startsWith('factGate:') ? `Copy desk (${DESK_NAMES[k.slice(9)] ?? k.slice(9)})` : DESK_NAMES[k] ?? k);
+  // The desks Settings can turn off (src/pipeline.js OPTIONAL_DESKS) and the
+  // edition usage labels each one's cost comes from.
+  const BUDGET_DESKS = { notebook: ['notebook'], column: ['column'], fairbanks30: ['fairbanks30'], rebuttal: ['rebuttal'], nightShift: ['nightShift'], tenDay: ['tenDay', 'tenDayRyan'], ladders: ['mvpLadder', 'rookieLadder'] };
+  const DESK_NOTES = {
+    notebook: "Theo Whitfield's notes from the stretch", column: "Dorian Fairbanks's big opinion piece", fairbanks30: 'all 30 teams ranked, with movement',
+    rebuttal: 'the morning debate show', nightShift: 'the late-night studio show', tenDay: "Jace Rudd's streaming show with guests, clips, locks and calls", ladders: 'from edition 3 on',
+  };
+  const canEdit = () => !!window.boxscore;
+  const settingsApi = async (patch) => { const next = await window.boxscore.setSettings(patch); appSettings = next; return next; };
 
-    const exportsField = el('div', 'field');
-    exportsField.appendChild(el('label', null, 'Sigil export folder'));
-    exportsField.appendChild(el('div', 'note', settings?.exportsDir || 'Not set'));
-    if (hasElectron) {
-      const chooseBtn = el('button', 'btn quiet', 'Choose folder…');
-      chooseBtn.style.marginTop = '6px';
-      chooseBtn.onclick = async () => { await window.boxscore.chooseExports(); await boot(); };
-      exportsField.appendChild(chooseBtn);
-    }
-    panel.appendChild(exportsField);
-
-    const teamField = el('div', 'field');
-    teamField.appendChild(el('label', null, 'Team'));
-    const teamInput = document.createElement('input');
-    teamInput.type = 'text'; teamInput.value = settings?.team ?? 'CHA'; teamInput.disabled = !hasElectron;
-    teamField.appendChild(teamInput);
-    panel.appendChild(teamField);
-
-    const keyField = el('div', 'field');
-    keyField.appendChild(el('label', null, 'Anthropic API key'));
-    const keyInput = document.createElement('input');
-    keyInput.type = 'password'; keyInput.disabled = !hasElectron;
-    keyInput.placeholder = settings?.hasApiKey ? 'Key is set — leave blank to keep it' : 'sk-ant-...';
-    keyField.appendChild(keyInput);
-    panel.appendChild(keyField);
-
-    const status = el('p', 'status-line', hasElectron ? '' : reachable
-      ? 'Settings are read from courtside.config.json in this preview.'
-      : 'No desktop app or dev server reachable - showing the bundled sample edition.');
-
-    const row = el('div', 'row');
-    if (hasElectron) {
-      const saveBtn = el('button', 'btn', 'Save');
-      saveBtn.onclick = async () => {
-        await window.boxscore.setSettings({ team: teamInput.value.trim() || 'CHA', apiKey: keyInput.value ? keyInput.value.trim() : undefined });
-        status.textContent = 'Saved.';
-        await boot();
-      };
-      row.appendChild(saveBtn);
-    }
-    const syncBtn = el('button', 'btn quiet', 'Sync now');
-    syncBtn.disabled = !reachable;
-    syncBtn.onclick = async () => {
-      status.textContent = 'Syncing…';
-      if (hasElectron) await window.boxscore.sync(); else await fetch('/api/sync', { method: 'POST' }).catch(() => {});
-      status.textContent = 'Synced.';
-      await boot();
+  async function renderBudget(cfg) {
+    const box = byId('budgetField');
+    if (!box) return;
+    const r = window.boxscore ? await window.boxscore.usageReport() : await fetch('/api/usage').then((x) => x.json()).catch(() => ({ editions: [] }));
+    const eds = (r.editions ?? []).filter((e) => e.cost != null);
+    const last = eds.at(-1);
+    const avg = eds.length ? eds.reduce((a, e) => a + e.cost, 0) / eds.length : null;
+    const saved = eds.reduce((a, e) => a + (e.saved ?? 0), 0);
+    const b = cfg?.budget ?? {};
+    const on = (k) => b.desks?.[k] ?? true;
+    // What each desk cost last time, its copy desk included.
+    const deskCost = (k) => { if (!last?.byDesk) return null; let c = 0, seen = false; for (const lbl of BUDGET_DESKS[k]) for (const key of [lbl, `factGate:${lbl}`]) if (last.byDesk[key]) { c += last.byDesk[key].cost; seen = true; } return seen ? c : null; };
+    const dis = canEdit() ? '' : ' disabled';
+    box.innerHTML = `<h3>Budget</h3>
+      <p class="hint">Estimated from the tokens each call used (src/gen/claude.js's price table). Caching is on: the stretch's facts are sent once and re-read at a tenth of the price, and repeated requests are answered from disk.</p>
+      <div class="budget-stats"><div><b>${money(last?.cost)}</b><span>last edition</span></div><div><b>${money(avg)}</b><span>average (${eds.length} edition${eds.length === 1 ? '' : 's'})</span></div><div><b>${money(saved)}</b><span>saved by caching</span></div></div>
+      ${last?.byDesk ? `<table class="budget-table"><tr><th>Desk</th><th>Calls</th><th>Cost</th></tr>${Object.entries(last.byDesk).sort((a, c) => c[1].cost - a[1].cost).map(([k, d]) => `<tr><td>${esc(deskName(k))}</td><td>${d.calls}${d.hits ? ` (${d.hits} cached)` : ''}</td><td>${money(d.cost)}</td></tr>`).join('')}</table>` : ''}
+      <div class="row"><label>Edition budget $ <input type="number" id="budgetWeekly" min="0" step="0.05" value="${b.weekly ?? ''}" placeholder="none" style="width:90px"${dis}></label>
+        <label>Copy desk <select id="budgetCopy"${dis}><option value="main" ${b.copyDesk !== 'fast' && b.copyDesk !== 'off' ? 'selected' : ''}>Main model (most accurate)</option><option value="fast" ${b.copyDesk === 'fast' ? 'selected' : ''}>Fast model (cheaper)</option><option value="off" ${b.copyDesk === 'off' ? 'selected' : ''}>Off (cheapest: flagged sentences are cut, not fixed)</option></select></label></div>
+      <div class="row">${Object.keys(BUDGET_DESKS).map((k) => { const c = deskCost(k); return `<label class="check"><input type="checkbox" data-desk="${k}" ${on(k) ? 'checked' : ''}${dis}> ${DESK_NAMES[k]} <span class="muted">(${DESK_NOTES[k]}${c != null ? `; ${money(c)} last edition` : ''})</span></label>`; }).join('')}</div>
+      <p class="note">The front page's game stories are always written.</p>
+      <div class="row"><label class="check"><input type="checkbox" id="budgetThinking" ${b.thinking ? 'checked' : ''}${dis}> Deeper thinking (the model reasons before it writes: can be more accurate, costs about 2-3x and takes longer)</label></div>`;
+    if (!canEdit()) return;
+    const save = async () => {
+      const weekly = parseFloat(document.getElementById('budgetWeekly').value);
+      const desks = Object.fromEntries([...box.querySelectorAll('[data-desk]')].map((x) => [x.dataset.desk, x.checked]));
+      await settingsApi({ budget: { weekly: Number.isFinite(weekly) && weekly > 0 ? weekly : null, copyDesk: document.getElementById('budgetCopy').value, desks, thinking: document.getElementById('budgetThinking').checked } });
+      toast('Budget saved.');
     };
-    row.appendChild(syncBtn);
-
-    const runBtn = el('button', 'btn quiet', 'Write edition');
-    runBtn.disabled = !reachable;
-    runBtn.onclick = async () => {
-      status.textContent = 'Checking…';
-      let result = { ready: true };
-      if (hasElectron) result = await window.boxscore.run();
-      else await fetch('/api/run', { method: 'POST' }).catch(() => {});
-      status.textContent = result?.ready ? `Edition ${result.number ?? ''} written.`.trim() : (result?.reason ?? 'Not ready yet.');
-      await boot();
-    };
-    row.appendChild(runBtn);
-    panel.appendChild(row);
-    panel.appendChild(status);
+    box.querySelectorAll('input, select').forEach((x) => x.addEventListener('change', save));
   }
 
-  function initSettingsToggle() {
-    const btn = $('#settingsToggle');
-    const panel = $('#settingsPanel');
-    if (btn.onclick) return;
-    btn.onclick = () => { panel.style.display = panel.style.display === 'none' ? 'block' : 'none'; };
-    document.addEventListener('click', (e) => {
-      if (panel.style.display === 'none') return;
-      if (panel.contains(e.target) || btn.contains(e.target)) return;
-      panel.style.display = 'none';
+  // Highlight and field colors over the Hornets' (Settings > Team colors).
+  function applyColors(c) {
+    const root = document.documentElement;
+    if (!root?.style?.setProperty) return;
+    if (c?.primary) root.style.setProperty('--accent', c.primary); else root.style.removeProperty('--accent');
+    if (c?.secondary) root.style.setProperty('--deep', c.secondary); else root.style.removeProperty('--deep');
+  }
+
+  function renderSettings(cfg, reachable) {
+    appSettings = cfg;
+    const body = byId('settingsBody');
+    if (!body) return;
+    const edit = canEdit(), dis = edit ? '' : ' disabled';
+    const nVoices = englishVoices().length;
+    const teams = Object.keys(NICK).sort();
+    body.innerHTML = `
+      ${edit ? '' : `<p class="note" style="margin:14px 0 0">${reachable ? 'This is the browser preview: its settings come from courtside.config.json. Change them in The Box Score desktop app. Read aloud works here.' : 'No desktop app or dev server reachable: showing the bundled sample edition.'}</p>`}
+      <div class="field"><h3>Sigil export folder</h3>
+        <p class="hint">Where Sigil saves the league's box scores (games and lines CSVs). The Box Score only ever reads it.</p>
+        <p class="path">${cfg?.exportsDir ? esc(cfg.exportsDir) : 'None chosen yet'}</p>
+        ${edit ? `<button class="btn quiet" id="pickExports">${cfg?.exportsDir ? 'Choose a different folder' : 'Choose folder'}</button>` : ''}
+        <label class="check"><input type="checkbox" id="watchExports" ${cfg?.watch !== false ? 'checked' : ''}${dis}> Update whenever Sigil exports new box scores</label>
+        <label class="check"><input type="checkbox" id="notifyOn" ${cfg?.notify !== false ? 'checked' : ''}${dis}> Notify me when the paper is out</label>
+        <div class="row" style="margin-top:10px"><button class="btn quiet" id="syncNow"${reachable ? '' : ' disabled'}>Sync now</button><button class="btn quiet" id="writeNow"${reachable ? '' : ' disabled'}>Write the next edition</button></div>
+        <p class="hint" id="syncStatus" style="margin-top:8px"></p></div>
+      <div class="field"><h3>Your team and player</h3>
+        <p class="hint">The paper covers this team, and its tracker and player card follow this player.</p>
+        <div class="row"><label>Team <select id="teamPick"${dis}>${teams.map((a) => `<option value="${a}" ${a === (cfg?.team ?? 'CHA') ? 'selected' : ''}>${a} · ${esc(NICK[a])}</option>`).join('')}</select></label>
+          <label>Player <input type="text" id="focusPlayer" value="${esc(cfg?.focusPlayer ?? 'Ryan Friend')}"${dis} style="width:180px"></label></div></div>
+      <div class="field" id="budgetField"></div>
+      <div class="field"><h3>Anthropic API key</h3>
+        <p class="hint">${cfg?.hasApiKey ? 'A key is saved, encrypted by Windows. Enter a new one to replace it.' : 'Needed to write coverage. It is encrypted on this computer and only ever sent to Anthropic.'}</p>
+        <div class="row"><input type="password" id="apiKey" placeholder="${cfg?.hasApiKey ? 'Key saved ••••••••' : 'Paste your key (sk-ant-...)'}" autocomplete="off"${dis}>${edit ? `<button class="btn quiet" id="saveKey">Save key</button>${cfg?.hasApiKey ? '<button class="btn quiet" id="removeKey">Remove key</button>' : ''}` : ''}</div>
+        <p class="hint" id="keyStatus">${cfg?.hasApiKey ? '✓ Key saved.' : 'It saves as soon as you paste it.'}</p></div>
+      <div class="field"><h3>Read aloud</h3>
+        <p class="hint">Listen buttons read every story and The Ten-Day; The Rebuttal and The Night Shift play as episodes, chapter by chapter. Each writer, host and guest keeps the same voice.</p>
+        <label class="check"><input type="checkbox" id="voiceOn" ${voice.on ? 'checked' : ''}> Show Listen buttons</label>
+        <div class="row" style="margin-top:8px;gap:18px">
+          <label class="check"><input type="radio" name="voiceEngine" value="windows" ${cfg?.voiceEngine !== 'openai' ? 'checked' : ''}${dis}> This computer's voices (free, offline)</label>
+          <label class="check"><input type="radio" name="voiceEngine" value="openai" ${cfg?.voiceEngine === 'openai' ? 'checked' : ''}${dis}> OpenAI voices (lifelike, paid)</label>
+        </div>
+        <label class="check" style="margin-top:6px">Speed <input type="range" id="voiceRate" min="0.7" max="1.5" step="0.05" value="${voice.rate}" style="vertical-align:middle"> <span id="voiceRateVal">${voice.rate.toFixed(2)}×</span></label>
+        ${cfg?.voiceEngine === 'openai' && edit ? `
+          <p class="hint" style="margin-top:10px">OpenAI key (voices only; it's encrypted on this computer and only sent to OpenAI). OpenAI bills by the minute of audio; anything you've heard before replays from this computer for free.</p>
+          <div class="row"><input type="password" id="openaiKey" placeholder="${cfg.hasOpenaiKey ? 'Key saved ••••••••' : 'Paste your OpenAI key (sk-...)'}" autocomplete="off"><button class="btn quiet" id="saveOpenaiKey">Save key</button>${cfg.hasOpenaiKey ? '<button class="btn quiet" id="removeOpenaiKey">Remove key</button><button class="btn quiet" id="testVoice">Test voice</button>' : ''}</div>
+          <p class="hint" id="openaiKeyStatus">${cfg.hasOpenaiKey ? '✓ Key saved.' : 'It saves as soon as you paste it.'}</p>
+          ${cfg.hasOpenaiKey ? `<div class="voice-cast"><span class="label">Voices</span>${voiceCastRows().map(([k, label, def]) => `<label>${esc(label)} <select data-cast="${esc(k)}">${(def === 'mixed' ? ['mixed', ...OPENAI_POOL] : OPENAI_POOL).map((v) => `<option value="${v}" ${((cfg.voiceCast ?? {})[k] ?? def) === v ? 'selected' : ''}>${v === 'mixed' ? 'A voice per person' : v}</option>`).join('')}</select></label>`).join('')}</div>` : ''}` : `
+          <p class="hint" style="margin-top:6px">${synth ? `${nVoices} English voice${nVoices === 1 ? '' : 's'} on this computer.${nVoices < 3 ? ' More voices: Windows Settings > Time & language > Speech > Add voices.' : ''}` : "This computer doesn't offer text-to-speech voices."} <button class="btn quiet small" id="testVoice">Test voice</button></p>`}
+      </div>
+      <div class="field"><h3>Team colors</h3>
+        <p class="hint">${cfg?.colors ? 'Using your colors.' : "Using the Hornets' colors."}</p>
+        <div class="row"><label>Highlight <input type="color" id="c1" value="${esc(cfg?.colors?.primary ?? '#00b2a9')}"${dis}></label><label>Field <input type="color" id="c2" value="${esc(cfg?.colors?.secondary ?? '#1d1160')}"${dis}></label>
+        ${cfg?.colors && edit ? '<button class="btn quiet" id="resetColors">Use the Hornets\' colors</button>' : ''}</div></div>`;
+    renderBudget(cfg).catch(() => {});
+    const on = (id, ev, fn) => document.getElementById(id)?.addEventListener(ev, async (e) => { try { await fn(e); } catch (err) { toast(errText(err)); } });
+    const rerender = (next) => renderSettings(next, reachable);
+    // Sync and write work in the preview too (the dev server's /api/sync and /api/run).
+    const status = document.getElementById('syncStatus');
+    on('syncNow', 'click', async () => {
+      status.textContent = 'Syncing…';
+      const r = window.boxscore ? await window.boxscore.sync() : await fetch('/api/sync', { method: 'POST' }).then((x) => x.json()).catch(() => null);
+      status.textContent = r?.status === 'synced' ? `Synced through ${r.asOf}.` : r?.status === 'no-exports-dir' ? 'Choose the export folder first.' : 'Nothing new to sync.';
+      await boot();
     });
+    on('writeNow', 'click', async () => {
+      status.textContent = 'Checking for an edition to write…';
+      let r = { ready: true };
+      if (window.boxscore) r = await window.boxscore.run(); else await fetch('/api/run', { method: 'POST' }).catch(() => {});
+      status.textContent = r?.ready ? `Edition ${r.number ?? ''} written.`.replace(' .', '.') : (r?.reason ?? 'Not ready yet.');
+      await boot();
+    });
+    on('voiceOn', 'change', (e) => { voice.on = e.target.checked; setPref('voiceOn', voice.on); if (!voice.on) stopSpeaking(); document.body.classList.toggle('no-voice', !voice.on); });
+    on('voiceRate', 'input', (e) => { voice.rate = Number(e.target.value); setPref('voiceRate', voice.rate); document.getElementById('voiceRateVal').textContent = `${voice.rate.toFixed(2)}×`; });
+    on('testVoice', 'click', () => speak([{ who: 'Jace Rudd', role: 'streamer', text: 'This is The Box Score. Charlotte is three and three, and the room wants answers.' }], 'test'));
+    if (!edit) return;
+    on('pickExports', 'click', async () => { rerender(await window.boxscore.chooseExports()); await boot(); });
+    on('watchExports', 'change', async (e) => { await settingsApi({ watch: e.target.checked }); });
+    on('notifyOn', 'change', async (e) => { await settingsApi({ notify: e.target.checked }); });
+    on('teamPick', 'change', async (e) => { await settingsApi({ team: e.target.value }); toast('Team saved. The next sync writes for this team.'); });
+    on('focusPlayer', 'change', async (e) => { await settingsApi({ focusPlayer: e.target.value.trim() || 'Ryan Friend' }); toast('Player saved.'); });
+    // The key saves as soon as it's pasted (or on Enter / Save key). An empty
+    // field never clears a saved key; only Remove key does.
+    const saveKey = async () => {
+      const key = document.getElementById('apiKey').value.trim();
+      if (!key) { toast(cfg?.hasApiKey ? 'A key is already saved. Paste a new one to replace it.' : 'Paste your Anthropic API key first.'); return; }
+      if (!/^sk-ant-[A-Za-z0-9_-]{20,}$/.test(key)) { document.getElementById('keyStatus').textContent = "That doesn't look like an Anthropic API key (they start with sk-ant-). Not saved."; return; }
+      rerender(await settingsApi({ apiKey: key }));
+      toast('Key saved.');
+    };
+    on('saveKey', 'click', saveKey);
+    on('apiKey', 'paste', () => setTimeout(() => saveKey().catch((err) => toast(errText(err))), 0));
+    on('apiKey', 'keydown', (e) => (e.key === 'Enter' ? saveKey() : null));
+    on('removeKey', 'click', async () => { if (!confirm('Remove the saved API key? The Box Score stops writing until you add one again.')) return; rerender(await settingsApi({ apiKey: '' })); toast('Key removed.'); });
+    document.querySelectorAll('input[name="voiceEngine"]').forEach((r) => r.addEventListener('change', async () => { try { rerender(await settingsApi({ voiceEngine: r.value })); await boot(); } catch (err) { toast(errText(err)); } }));
+    const saveOpenai = async () => {
+      const key = document.getElementById('openaiKey')?.value.trim();
+      if (!key) { toast(cfg.hasOpenaiKey ? 'An OpenAI key is already saved. Paste a new one to replace it.' : 'Paste your OpenAI key first.'); return; }
+      if (!/^sk-[A-Za-z0-9_-]{20,}$/.test(key)) { document.getElementById('openaiKeyStatus').textContent = "That doesn't look like an OpenAI key (they start with sk-). Not saved."; return; }
+      rerender(await settingsApi({ openaiKey: key })); toast('OpenAI key saved. Try Test voice.');
+    };
+    on('saveOpenaiKey', 'click', saveOpenai);
+    on('openaiKey', 'paste', () => setTimeout(() => saveOpenai().catch((err) => toast(errText(err))), 0));
+    on('openaiKey', 'keydown', (e) => (e.key === 'Enter' ? saveOpenai() : null));
+    on('removeOpenaiKey', 'click', async () => { if (!confirm("Remove the OpenAI key? Read aloud goes back to this computer's voices.")) return; rerender(await settingsApi({ openaiKey: '', voiceEngine: 'windows' })); });
+    document.querySelectorAll('[data-cast]').forEach((sel) => sel.addEventListener('change', async () => {
+      try { rerender(await settingsApi({ voiceCast: { ...(cfg.voiceCast ?? {}), [sel.dataset.cast]: sel.value } })); speak([{ who: sel.dataset.cast, role: roleFor(sel.dataset.cast, sel.dataset.cast), text: 'How does this sound?' }], 'test'); } catch (err) { toast(errText(err)); }
+    }));
+    on('resetColors', 'click', async () => { const next = await settingsApi({ colors: null }); applyColors(null); rerender(next); });
+    for (const id of ['c1', 'c2']) on(id, 'change', async () => {
+      const colors = { primary: document.getElementById('c1').value, secondary: document.getElementById('c2').value };
+      const next = await settingsApi({ colors });
+      applyColors(colors); rerender(next);
+    });
+  }
+
+  function initSettings() {
+    const btn = $('#settingsToggle'), dlg = byId('settings');
+    if (!btn || !dlg || btn.onclick) return;
+    btn.onclick = () => { if (!dlg.open) dlg.showModal?.(); };
+    const close = byId('settingsClose');
+    if (close) close.onclick = () => dlg.close();
+    // The top bar's Sync (PressBox's "Sync save").
+    const run = byId('runBtn');
+    if (run) run.onclick = async () => {
+      run.disabled = true; toast('Checking Sigil\'s export folder…');
+      try {
+        const r = window.boxscore ? await window.boxscore.sync() : await fetch('/api/sync', { method: 'POST' }).then((x) => x.json());
+        toast(r?.status === 'synced' ? `Synced through ${r.asOf}.` : r?.status === 'no-exports-dir' ? 'Choose the export folder in Settings first.' : 'Nothing new since the last sync.');
+        await boot();
+      } catch (err) { toast(errText(err)); } finally { run.disabled = false; }
+    };
   }
 
   async function boot(editionNumber) {
@@ -1286,13 +1716,16 @@
     renderTicker();
     renderWriterRail();
     initDarkToggle();
-    initSettingsToggle();
+    initSettings();
     renderTabs();
     renderPicker(state);
 
     const settings = hasElectron() ? await window.boxscore.getSettings()
       : reachable ? await fetch('/api/settings').then((r) => r.json()).catch(() => null) : null;
-    renderSettingsPanel(reachable, settings);
+    applyColors(settings?.colors);
+    const runBtn = byId('runBtn');
+    if (runBtn) runBtn.hidden = !reachable || isDemo;
+    renderSettings(settings, reachable);
   }
   const hasElectron = () => !!window.boxscore;
 

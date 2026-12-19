@@ -75,6 +75,11 @@ export async function fixFlagged(name, draft, flagged, { facts, model, ctx = nul
 }
 
 // The fact gate: check -> one copy-desk retry -> cut whatever's still wrong.
+// Settings > Budget's desk checkboxes (PressBox's deskOn): every desk but the
+// front page can be turned off; all start on.
+export const OPTIONAL_DESKS = ['notebook', 'column', 'fairbanks30', 'rebuttal', 'nightShift', 'tenDay', 'ladders'];
+export const deskOn = (config, name) => config?.budget?.desks?.[name] ?? true;
+
 // idx: buildIndex()'s result. model: omit to skip the retry and cut straight away
 // (used by tests, and when the copy desk itself is turned off). gameDate: the
 // one game a game story is about, so its records and streaks are that night's.
@@ -281,9 +286,13 @@ export function rivalRookieStoryline(r) {
 export async function publishEdition({ archive, season, games, asOf, config, number = null, ryanAnswers = [], players = [], previous = null, lore = null }) {
   const idx = buildIndex(archive, { season, asOf });
   const usage = [];
-  const ctx = { usage, cacheDir: config?.cacheDir, ttl: config?.cache?.ttl ?? '1h', responseCache: config?.cache?.responses !== false };
+  // PressBox's runContext: Settings > Budget's copy desk and deeper thinking.
+  const ctx = { usage, cacheDir: config?.cacheDir, ttl: config?.cache?.ttl ?? '1h', responseCache: config?.cache?.responses !== false, thinking: config?.budget?.thinking === true };
   const model = config?.models?.main;
+  const copyDesk = config?.budget?.copyDesk ?? 'main';
+  const copyModel = copyDesk === 'off' ? null : copyDesk === 'fast' ? (config?.models?.fast ?? model) : model;
   const reports = {};
+  const errors = {};
 
   const team = config?.team ?? 'CHA';
   const gameIds = games.map((g) => g.id);
@@ -321,9 +330,16 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   async function run(label, { facts: own, task, schema, maxTokens, gameDate = null }) {
     const facts = shared.length ? [...own, ...shared] : own;
     const draft = await generate({ facts, task, schema, model, maxTokens, label, ctx });
-    const { section, report } = await gateSection(label, draft, { idx, facts, model, ctx, gameDate });
+    const { section, report } = await gateSection(label, draft, { idx, facts, model: copyModel, ctx, gameDate });
     reports[label] = report;
     return section;
+  }
+  // A desk Settings > Budget can turn off (PressBox's deskOn). The front page
+  // never is. Like PressBox, each of these fails on its own: a flaky call
+  // costs that section, not the rest of the paper (edition.errors says why).
+  async function optional(desk, label, opts) {
+    if (!deskOn(config, desk)) return null;
+    try { return await run(label, opts); } catch (err) { errors[label] = err.message; return null; }
   }
 
   const edition = { frontPage: {}, shows: {} };
@@ -337,8 +353,8 @@ export async function publishEdition({ archive, season, games, asOf, config, num
     const routineFacts = routineRows.map((g) => gameFacts(g, linesFor(g.game_id), { depth: 3, seasonGames: seasonSoFar })).join('\n\n');
     edition.frontPage.routine = await run('gameStoryRoutine', { facts: [routineFacts], task: DESKS.gameStory.task('routine'), schema: DESKS.gameStory.schema(), maxTokens: DESKS.gameStory.maxTokens });
   }
-  edition.notebook = await run('notebook', { facts: [stretchFacts, upcomingFacts], task: DESKS.notebook.task, schema: DESKS.notebook.schema(), maxTokens: DESKS.notebook.maxTokens });
-  edition.column = await run('column', { facts: [stretchFacts, upcomingFacts], task: DESKS.column.task, schema: DESKS.column.schema(), maxTokens: DESKS.column.maxTokens });
+  edition.notebook = await optional('notebook', 'notebook', { facts: [stretchFacts, upcomingFacts], task: DESKS.notebook.task, schema: DESKS.notebook.schema(), maxTokens: DESKS.notebook.maxTokens });
+  edition.column = await optional('column', 'column', { facts: [stretchFacts, upcomingFacts], task: DESKS.column.task, schema: DESKS.column.schema(), maxTokens: DESKS.column.maxTokens });
   // The desk's task asks for each team's last-edition rank from LAST EDITION'S
   // RANKS; this is that block. The board's movement arrows (PressBox's
   // powerRankingsHtml move()) then come from the same data, never the model.
@@ -346,7 +362,7 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   const lastRanks = prevBoard
     ? `LAST EDITION'S RANKS (The Fairbanks 30)\n${prevBoard.map((t) => `${t.rank}. ${t.abbr} ${t.team}`).join('\n')}`
     : "LAST EDITION'S RANKS\nNone: this is the first Fairbanks 30, so every team's lastRank is its own rank.";
-  edition.fairbanks30 = await run('fairbanks30', { facts: [leagueFacts, lastRanks], task: DESKS.fairbanks30.task, schema: DESKS.fairbanks30.schema(), maxTokens: DESKS.fairbanks30.maxTokens });
+  edition.fairbanks30 = await optional('fairbanks30', 'fairbanks30', { facts: [leagueFacts, lastRanks], task: DESKS.fairbanks30.task, schema: DESKS.fairbanks30.schema(), maxTokens: DESKS.fairbanks30.maxTokens });
   if (edition.fairbanks30?.teams) {
     edition.fairbanks30.previous = !!prevBoard;
     for (const t of edition.fairbanks30.teams) {
@@ -354,19 +370,19 @@ export async function publishEdition({ archive, season, games, asOf, config, num
       t.lastRank = t.prev ?? t.rank; // the archive's own, over whatever the model wrote
     }
   }
-  edition.shows.rebuttal = await run('rebuttal', { facts: [stretchFacts, leagueFacts], task: DESKS.rebuttal.task, schema: DESKS.rebuttal.schema(), maxTokens: DESKS.rebuttal.maxTokens });
-  edition.shows.nightShift = await run('nightShift', { facts: [stretchFacts, leagueFacts], task: DESKS.nightShift.task, schema: DESKS.nightShift.schema(), maxTokens: DESKS.nightShift.maxTokens });
-  edition.shows.tenDay = await run('tenDay', { facts: [leagueFacts, stretchFacts, upcomingFacts], task: DESKS.tenDay.task, schema: DESKS.tenDay.schema(), maxTokens: DESKS.tenDay.maxTokens });
+  edition.shows.rebuttal = await optional('rebuttal', 'rebuttal', { facts: [stretchFacts, leagueFacts], task: DESKS.rebuttal.task, schema: DESKS.rebuttal.schema(), maxTokens: DESKS.rebuttal.maxTokens });
+  edition.shows.nightShift = await optional('nightShift', 'nightShift', { facts: [stretchFacts, leagueFacts], task: DESKS.nightShift.task, schema: DESKS.nightShift.schema(), maxTokens: DESKS.nightShift.maxTokens });
+  edition.shows.tenDay = await optional('tenDay', 'tenDay', { facts: [leagueFacts, stretchFacts, upcomingFacts], task: DESKS.tenDay.task, schema: DESKS.tenDay.schema(), maxTokens: DESKS.tenDay.maxTokens });
   if (ryanAnswers.length) {
     const interviewFacts = `RYAN'S INTERVIEW ANSWERS (his own words - never invented, shortening allowed)\n${ryanAnswers.map((a, i) => `${i + 1}. ${a}`).join('\n')}`;
-    edition.shows.ryanSegment = await run('tenDayRyan', { facts: [marqueeFacts, interviewFacts], task: DESKS.tenDayRyan.task, schema: DESKS.tenDayRyan.schema(), maxTokens: DESKS.tenDayRyan.maxTokens });
+    edition.shows.ryanSegment = await optional('tenDay', 'tenDayRyan', { facts: [marqueeFacts, interviewFacts], task: DESKS.tenDayRyan.task, schema: DESKS.tenDayRyan.schema(), maxTokens: DESKS.tenDayRyan.maxTokens });
   }
 
   if (Number(number) >= LADDER_START_EDITION) {
     edition.awards = {};
-    edition.awards.mvpLadder = await run('mvpLadder', { facts: [stretchFacts, leagueFacts], task: DESKS.ladder.task('mvp'), schema: DESKS.ladder.schema(), maxTokens: DESKS.ladder.maxTokens });
+    edition.awards.mvpLadder = await optional('ladders', 'mvpLadder', { facts: [stretchFacts, leagueFacts], task: DESKS.ladder.task('mvp'), schema: DESKS.ladder.schema(), maxTokens: DESKS.ladder.maxTokens });
     const rookies = rookiesLine(archive, season, asOf);
-    edition.awards.rookieLadder = await run('rookieLadder', { facts: [stretchFacts, leagueFacts, rookies], task: DESKS.ladder.task('rookie'), schema: DESKS.ladder.schema(), maxTokens: DESKS.ladder.maxTokens });
+    edition.awards.rookieLadder = await optional('ladders', 'rookieLadder', { facts: [stretchFacts, leagueFacts, rookies], task: DESKS.ladder.task('rookie'), schema: DESKS.ladder.schema(), maxTokens: DESKS.ladder.maxTokens });
   }
 
   // Ryan Friend's own tracker (HANDOFF.md section 1): pure arithmetic over the
@@ -429,5 +445,6 @@ export async function publishEdition({ archive, season, games, asOf, config, num
     ],
   });
 
+  if (Object.keys(errors).length) edition.errors = errors;
   return { edition, usage, reports };
 }

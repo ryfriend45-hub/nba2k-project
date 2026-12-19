@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld('boxscore', {
   getSettings: () => ipcRenderer.invoke('settings:get'),
   setSettings: (patch) => ipcRenderer.invoke('settings:set', patch),
   chooseExports: () => ipcRenderer.invoke('settings:chooseExports'),
+  ttsSpeak: (req) => ipcRenderer.invoke('tts:speak', req),
   onStatus: (fn) => {
     const handler = (_e, s) => fn(s);
     ipcRenderer.on('status', handler);

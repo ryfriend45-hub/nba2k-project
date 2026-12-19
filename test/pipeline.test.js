@@ -279,3 +279,31 @@ test('publishEdition: MVP/Rookie ladders start on the 3rd edition, and the focus
   assert.equal(edition.playerTracker.name, 'Ann Invented');
   assert.equal(edition.playerTracker.gamesPlayed, 4);
 });
+
+test('publishEdition: Settings > Budget turns a desk off, turns the copy desk off and thinking on, and one failing desk never sinks the paper', async () => {
+  const a = await archiveFourGames();
+  const { games, asOf, number } = prepareEdition({ archive: a, season: '2026-27', team: 'AAA' });
+  const base = fakeGenerator();
+  const sent = [];
+  setClientForTests({ messages: { create: async (req) => {
+    sent.push(req);
+    if (/The Night Shift/.test(req.messages[0].content)) throw new Error('overloaded');
+    return base.messages.create(req);
+  } } });
+  const { edition, usage } = await publishEdition({
+    archive: a, season: '2026-27', games, asOf, number,
+    config: { models: { main: 'claude-sonnet-5' }, budget: { desks: { column: false }, copyDesk: 'off', thinking: true } },
+  });
+  setClientForTests(null);
+  a.close();
+
+  assert.ok(edition.frontPage.lead);
+  assert.ok(edition.notebook);
+  assert.equal(edition.column, null); // turned off: never asked for
+  assert.ok(!sent.some((r) => /Write the Column/.test(r.messages[0].content)));
+  assert.equal(edition.shows.nightShift, null); // failed on its own...
+  assert.match(edition.errors.nightShift, /overloaded/);
+  assert.ok(edition.shows.rebuttal && edition.shows.tenDay); // ...and the rest of the paper still came out
+  assert.ok(!usage.some((u) => u.label.startsWith('factGate:'))); // copy desk off
+  assert.ok(sent.every((r) => !r.thinking)); // deeper thinking: never disabled
+});

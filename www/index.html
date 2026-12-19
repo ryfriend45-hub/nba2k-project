@@ -21,9 +21,9 @@
       <h1 class="brand">THE <span>BOX SCORE</span></h1>
       <div class="tools">
         <select class="picker" id="editionPicker" disabled><option>Edition 1 &middot; Oct 20&ndash;23, 2026</option></select>
-        <button class="btn quiet" id="settingsToggle">Settings</button>
+        <button class="btn quiet" id="runBtn" hidden title="Read Sigil's export folder now. The Box Score also syncs on its own whenever Sigil exports.">Sync now</button>
         <button class="btn quiet" id="darkToggle">Light</button>
-        <div class="panel settings-panel" id="settingsPanel" style="display:none"></div>
+        <button class="btn quiet" id="settingsToggle">Settings</button>
       </div>
       <nav class="tabs"></nav>
     </div>
@@ -32,6 +32,11 @@
   <aside class="writer-rail" id="writerRail" style="display:none"></aside>
   <main class="wrap"></main>
   <div class="toast" id="toast" role="status" hidden></div>
+  <div id="nowPlaying" class="now-playing" hidden><span class="dot"></span> <span id="npText">Reading aloud</span> <button class="btn quiet" id="nowPlayingStop" type="button">Stop</button></div>
+  <dialog id="settings" aria-labelledby="settingsTitle">
+    <div class="settings-head"><h2 id="settingsTitle">Settings</h2><button class="btn quiet" id="settingsClose" type="button">Done</button></div>
+    <div id="settingsBody"></div>
+  </dialog>
   <dialog id="card" aria-label="Details"><div class="card-top"><span class="label" id="cardKind"></span><button id="cardClose" aria-label="Close">×</button></div><div class="card-body" id="cardBody"></div></dialog>
 
   <script src="content/edition-001.js"></script>

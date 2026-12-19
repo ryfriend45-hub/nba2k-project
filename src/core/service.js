@@ -156,7 +156,7 @@ export function createService({ getConfig, storeRoot, demo = null, onStatus = ()
   async function usageReport(limit = 12) {
     if (demo) return { editions: [] };
     const numbers = listEditionNumbers().slice(-limit);
-    return { editions: numbers.map((n) => { const u = readEdition(n)?.usage; return { number: n, cost: u?.cost ?? null, calls: u?.calls ?? null }; }) };
+    return { editions: numbers.map((n) => { const u = readEdition(n)?.usage; return { number: n, cost: u?.cost ?? null, calls: u?.calls ?? null, saved: u?.saved ?? 0, byDesk: u?.byDesk ?? null }; }) };
   }
 
   // The paper's lore (PressBox's getLore/saveLore): data/lore.json, or the seed
