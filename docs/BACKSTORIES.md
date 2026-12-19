@@ -1,7 +1,8 @@
-# Backstories (proposed, December 2026)
+# Backstories (approved, December 2026)
 
-Canon once the owner approves or edits. Grounded in what the exports actually show
-(see citations under each). Nothing here is final.
+All three approved by the owner in December 2026 and in the lore seed (seeds/hornets.lore.json)
+as canon. Grounded in what the exports actually show (see citations under each).
+Edit them in the Lore tab from here on.
 
 ## Ryan Friend (PG/SG, #18, Charlotte Hornets) — APPROVED (December 2026)
 
@@ -31,7 +32,7 @@ more than he lets on; beating the teams that passed on him is the thing that get
 him talking. He wears the number on his back: **#18**, the exact slot that doubted
 him, so he doesn't forget it even when the game is going well.
 
-## Charles Lee (Head Coach, Charlotte Hornets)
+## Charles Lee (Head Coach, Charlotte Hornets) — APPROVED (December 2026)
 
 **Correction (December 2026):** Sigil's staff export mislabels Charles Lee's `role`
 as "General manager." The owner's own in-game Coach Profile screen confirms he's
@@ -49,7 +50,7 @@ Offense rating 90, Defense 87, Charisma 68, Analytics 60. Badges: **Former Playe
 (bronze), **Wing Whisperer** (bronze), **Mentor** (bronze), **Perimeter D Master**
 (silver).
 
-**Proposed backstory:**
+**Backstory:**
 
 Twelve years in the league, all of it spent making guards and wings better than
 they were the year before — the reputation the badges spell out plainly: Guard
@@ -70,13 +71,13 @@ isn't his call — that's a GM question, and he'll say so.
 and open to change. The coaching identity (system, badges, tendencies) is real
 export data.*
 
-## Kingston Flemings (PG/SG, Atlanta Hawks) — rival rookie
+## Kingston Flemings (PG/SG, Atlanta Hawks) — rival rookie — APPROVED (December 2026)
 
 **From the data:** 6'4", 190 lb, born 2007, drafted round 1 pick 8 in 2026 by
 Atlanta (ten picks ahead of Ryan), overall 75.1, potential 85. Oct 23 vs. Charlotte:
 7 points, 8 rebounds in 17 minutes off the bench, in a loss.
 
-**Proposed backstory — the deliberate opposite of Ryan's:**
+**Backstory — the deliberate opposite of Ryan's:**
 
 Where Ryan is the hometown kid nobody outside Charlotte had heard of until March,
 Kingston's been the name since he was fourteen: a pedigree pick, son of a longtime
@@ -98,3 +99,7 @@ thing his resume has never had to answer.
 
 *Edit freely — the "coach's kid" detail, program name, and the sophomore-year
 decision to stay in school are all invented and open to change.*
+
+**In the lore as written:** the canon versions drop the game-mechanic words the writers
+must never use (badges, "Rejuvenator badge") and the football leftover "QB1-washed-out";
+otherwise they are the text above.
