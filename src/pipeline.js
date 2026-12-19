@@ -16,6 +16,7 @@ import { playerCard, playerCards, leagueLeaders, teamLeaders } from './gen/playe
 import { franchiseHonors, seasonAwards } from './gen/honors.js';
 import { loreFacts } from './lore.js';
 import { computeRecords, recordsFacts } from './gen/records.js';
+import { scoreboard } from './gen/scores.js';
 import { standings, CONFERENCE } from './ingest/sigil.js';
 
 // MVP/Rookie ladders start once there's enough of the season to rank
@@ -386,6 +387,9 @@ export async function publishEdition({ archive, season, games, asOf, config, num
   edition.standings = standings(archive.seasonGames(season).filter((g) => g.date <= asOf), (abbr) => CONFERENCE[abbr] ?? 'League');
   edition.nextGame = nextGameContext(archive, season, team, asOf);
   edition.records = records;
+  // PressBox's Scores tab and game popup (gen/scores.js): every league game
+  // since the last edition's final date.
+  edition.scores = scoreboard(archive, season, { from: previous?.dateRange?.[1] ?? null, through: asOf, team });
   edition.leaders = leagueLeaders(archive, season, asOf, team, { positions });
   edition.teamLeaders = teamLeaders(archive, season, team, asOf, { positions });
 

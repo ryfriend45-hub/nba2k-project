@@ -379,6 +379,124 @@
     return root;
   }
 
+  // ---------- Scores - PressBox's RENDER.scores() and gameCard() ----------
+  // Every league game since the last edition (src/gen/scores.js): the Hornets'
+  // games as heroes, the rest as cards by date; any one opens the game popup
+  // with its team stats and full box score.
+  const gameById = (id) => (E.scores?.games ?? []).find((g) => g.id === id) ?? null;
+  const gameSides = (g) => (g.home.abbr === TEAM ? ['home', 'away'] : ['away', 'home']); // [ours, theirs] for a Hornets game
+  const sumOf = (g, abbr, k) => g.players.filter((p) => p.team === abbr).reduce((a, p) => a + (p[k] ?? 0), 0);
+  const pct = (m, a) => (a ? `${m}-${a} (${Math.round((100 * m) / a)}%)` : `${m}-${a}`);
+  const otLabel = (g) => (g.overtimes > 1 ? `${g.overtimes}OT` : g.overtimes === 1 ? 'OT' : '');
+
+  // PressBox's lineScore().
+  function lineScoreHtml(g) {
+    const n = Math.max(g.away.quarters.length, g.home.quarters.length);
+    const hdr = Array.from({ length: n }, (_, i) => `<th>${i < 4 ? i + 1 : 'OT'}</th>`).join('');
+    const row = (sd) => `<tr class="${g[sd].abbr === TEAM ? 'me' : ''}"><td><span class="tn">${teamChip(g[sd].abbr)}${esc(nick(g[sd].abbr))}</span></td>${g[sd].quarters.map((x) => `<td>${x}</td>`).join('')}<td class="b">${g[sd].pts}</td></tr>`;
+    return `<table class="t"><thead><tr><th></th>${hdr}<th>T</th></tr></thead><tbody>${row('away')}${row('home')}</tbody></table>`;
+  }
+
+  // PressBox's gameLeaders(): one side's leader in each part of the game.
+  function gameLeadersHtml(g, sd) {
+    const abbr = g[sd].abbr, ps = g.players.filter((p) => p.team === abbr && p.min > 0);
+    const best = (f) => ps.slice().sort((a, b) => f(b) - f(a))[0];
+    const L = (p, label, val, sub) => (p ? `<div class="leader"${pdata(p.name)}>${teamChip(abbr)}<div class="who"><b>${esc(p.name)}</b><span>${label}</span></div><div class="v num">${val}<small>${sub}</small></div></div>` : '');
+    const sc = best((p) => p.pts), rb = best((p) => p.reb), as = best((p) => p.ast), df = best((p) => p.stl + p.blk);
+    return [
+      L(sc, 'Scoring', sc?.pts, `pts · ${sc?.fgm}-${sc?.fga} FG`),
+      L(rb, 'Rebounding', rb?.reb, `reb · ${rb?.orb} off`),
+      L(as, 'Playmaking', as?.ast, `ast · ${as?.tov} TO`),
+      L(df, 'Defense', df ? df.stl + df.blk : '', `${df?.stl} stl · ${df?.blk} blk`),
+    ].join('');
+  }
+
+  // PressBox's fullTeamStats(): the box score's totals, then the save's own team stats.
+  function teamStatsHtml(g) {
+    const A = g.away.abbr, H = g.home.abbr;
+    const r = (k, f) => `<tr><td>${k}</td><td>${f(A, 'away')}</td><td>${f(H, 'home')}</td></tr>`;
+    const st = (key) => (abbr, sd) => esc(g[sd].stats?.[key] ?? '-');
+    const extra = ['Points in the paint', 'Fast break points', 'Second chance points', 'Points off turnovers', 'Bench points', 'Biggest lead', 'Possessions', 'Time of possession']
+      .filter((k) => g.away.stats?.[k] != null || g.home.stats?.[k] != null);
+    return `<table class="t"><thead><tr><th></th><th>${esc(A)}</th><th>${esc(H)}</th></tr></thead><tbody>
+      ${r('Field goals', (t) => pct(sumOf(g, t, 'fgm'), sumOf(g, t, 'fga')))}${r('3-pointers', (t) => pct(sumOf(g, t, 'tpm'), sumOf(g, t, 'tpa')))}${r('Free throws', (t) => pct(sumOf(g, t, 'ftm'), sumOf(g, t, 'fta')))}
+      ${r('Rebounds', (t) => `${sumOf(g, t, 'reb')} (${sumOf(g, t, 'orb')} off)`)}${r('Assists', (t) => sumOf(g, t, 'ast'))}${r('Turnovers', (t) => sumOf(g, t, 'tov'))}
+      ${r('Steals', (t) => sumOf(g, t, 'stl'))}${r('Blocks', (t) => sumOf(g, t, 'blk'))}${r('Fouls', (t) => sumOf(g, t, 'pf'))}
+      ${extra.map((k) => r(k, st(k))).join('')}</tbody></table>`;
+  }
+
+  // PressBox's boxTables(): basketball keeps one table a side, starters first.
+  function boxTableHtml(g, sd) {
+    const abbr = g[sd].abbr;
+    const ps = g.players.filter((p) => p.team === abbr).sort((a, b) => b.starter - a.starter || b.min - a.min);
+    if (!ps.length) return '<p class="note">No box score for this game yet.</p>';
+    const row = (p) => `<tr${p.starter ? '' : ' class="bench"'}><td class="l"><span class="tn"${pdata(p.name)}>${esc(p.name)}</span></td>${p.min ? `<td>${p.min}</td><td class="b">${p.pts}</td><td>${p.reb}</td><td>${p.ast}</td><td>${p.stl}</td><td>${p.blk}</td><td>${p.fgm}-${p.fga}</td><td>${p.tpm}-${p.tpa}</td><td>${p.ftm}-${p.fta}</td><td>${p.tov}</td><td>${p.pf}</td><td>${p.pm > 0 ? '+' : ''}${p.pm}</td>` : '<td colspan="12" class="muted l">Did not play</td>'}</tr>`;
+    const starters = ps.filter((p) => p.starter), bench = ps.filter((p) => !p.starter);
+    const head = (label) => `<tr><th class="l">${label}</th><th>Min</th><th>Pts</th><th>Reb</th><th>Ast</th><th>Stl</th><th>Blk</th><th>FG</th><th>3P</th><th>FT</th><th>TO</th><th>PF</th><th>+/-</th></tr>`;
+    return `<table class="t box-t"><thead>${head('Starters')}</thead><tbody>${starters.map(row).join('')}</tbody>${bench.length ? `<thead>${head('Bench')}</thead><tbody>${bench.map(row).join('')}</tbody>` : ''}</table>`;
+  }
+
+  // PressBox's ctabs(): tabs inside the popup.
+  const ctabs = (tabs) => `<div class="ctabs">${tabs.map(([id, label], i) => `<button data-ctab="${id}" aria-selected="${i === 0}">${label}</button>`).join('')}</div>`;
+
+  // PressBox's gameCard(): the band, the game's conditions row, then tabs.
+  function gameCardHtml(g) {
+    const hw = g.home.pts > g.away.pts;
+    const side = (sd, right) => `<div class="sl-team ${right ? 'right' : ''}">${teamChip(g[sd].abbr, 'lg')}<div><div class="sl-name">${rk(f30Rank(g[sd].abbr))}${esc(city(g[sd].abbr, g[sd].name))}</div><div class="sl-sub">${esc(nick(g[sd].abbr))}</div></div></div>`;
+    const lead = E.frontPage?.matchup, isLead = lead && lead.away.abbr === g.away.abbr && lead.home.abbr === g.home.abbr && lead.away.pts === g.away.pts && lead.home.pts === g.home.pts;
+    const story = isLead ? E.frontPage.lead : null;
+    const conds = [['Tip-off', g.tipoff ?? '-'], ['Attendance', g.attendance ? g.attendance.toLocaleString('en-US') : '-'], ['TV', g.nationalTv ? 'National' : 'Local'],
+      ['Biggest lead', g.away.stats?.['Biggest lead'] != null ? `${g.away.abbr} ${g.away.stats['Biggest lead']} · ${g.home.abbr} ${g.home.stats?.['Biggest lead'] ?? '-'}` : '-'], ['Stage', g.nbaCup ? `NBA Cup · ${g.nbaCup}` : g.stage ?? '-']];
+    const tabs = [...(story ? [['story', 'Game story']] : []), ['team', 'Team'], ['players', 'Box score']];
+    return `<div class="hero-band" style="border-radius:12px"><div class="kicker">${esc(shortDate(g.date))} · Final${otLabel(g) ? ` · ${otLabel(g)}` : ''}</div>
+        <div class="scoreline">${side('away')}<div class="sl-mid"><div class="label">Final</div><div class="sl-score num"><span class="${hw ? 'lose' : ''}">${g.away.pts}</span><span class="${hw ? '' : 'lose'}">${g.home.pts}</span></div></div>${side('home', true)}</div>
+        <p style="text-align:center;margin:14px 0 0;color:var(--ink-2);position:relative;z-index:1">${esc([g.date, g.tipoff].filter(Boolean).join(' · '))}<br>at ${esc(g.home.name)}</p></div>
+      <div class="conds">${conds.map(([l, v]) => `<div><span class="label">${l}</span><b>${esc(v)}</b></div>`).join('')}</div>
+      ${ctabs(tabs)}
+      ${story ? `<div data-cpane="story"><h1 class="hed">${esc(story.headline)}</h1>${story.dek ? `<p class="dek">${esc(story.dek)}</p>` : ''}<div class="byline">By ${esc(story.byline)}</div><div class="story">${story.body.map((p) => `<p>${esc(p)}</p>`).join('')}</div></div>` : ''}
+      <div data-cpane="team"${story ? ' hidden' : ''}><div class="grid row2"><div><div class="panel-hd">Quarter by quarter</div>${lineScoreHtml(g)}</div><div><div class="panel-hd">Team stats</div>${teamStatsHtml(g)}</div></div></div>
+      <div data-cpane="players" hidden><div class="panel-hd">${esc(g.away.name)}</div>${boxTableHtml(g, 'away')}<div class="panel-hd" style="margin-top:18px">${esc(g.home.name)}</div>${boxTableHtml(g, 'home')}</div>`;
+  }
+
+  function openGame(id) {
+    const g = gameById(id);
+    if (!g) return;
+    const d = openCard('Game', gameCardHtml(g));
+    d.querySelectorAll('.ctabs').forEach((bar) => { bar.onclick = (e) => {
+      const tab = e.target.closest?.('[data-ctab]')?.dataset.ctab; if (!tab) return;
+      bar.querySelectorAll('[data-ctab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.ctab === tab));
+      d.querySelectorAll('[data-cpane]').forEach((x) => (x.hidden = x.dataset.cpane !== tab));
+    }; });
+  }
+  document.addEventListener?.('click', (e) => {
+    if (e.target.closest?.('[data-player], #card')) return;
+    const gm = e.target.closest?.('[data-game]');
+    if (gm) openGame(gm.dataset.game);
+  });
+
+  function renderScores() {
+    const root = el('div');
+    const sb = E.scores;
+    if (!sb?.games?.length) { root.innerHTML = '<div class="panel"><p>No games played yet this season.</p></div>'; return root; }
+    const range = sb.from === sb.through ? shortDate(sb.from)
+      : sb.from.slice(5, 7) === sb.through.slice(5, 7) ? `${shortDate(sb.from)}–${Number(sb.through.slice(8))}` : `${shortDate(sb.from)}–${shortDate(sb.through)}`;
+    const card = (g) => {
+      const hw = g.home.pts > g.away.pts;
+      const row = (sd, w) => `<tr><td><span class="tn">${teamChip(g[sd].abbr)}${rk(f30Rank(g[sd].abbr))}${esc(nick(g[sd].abbr))}</span></td>${g[sd].quarters.map((x) => `<td class="muted">${x}</td>`).join('')}<td class="${w ? 'b' : 'muted'}">${g[sd].pts}</td></tr>`;
+      return `<div class="panel" data-game="${esc(g.id)}"><div class="panel-hd"><span>Final${otLabel(g) ? ` · ${otLabel(g)}` : ''}</span><span class="label">at ${esc(g.home.abbr)}</span></div>
+        <table class="t"><tbody>${row('away', !hw)}${row('home', hw)}</tbody></table></div>`;
+    };
+    const mineG = sb.games.filter((g) => g.mine), rest = sb.games.filter((g) => !g.mine);
+    const dates = [...new Set(rest.map((g) => g.date))];
+    root.innerHTML = `<h1 class="hed" style="margin:6px 0 16px">Scores · ${esc(range)}</h1>
+      ${mineG.map((g) => { const [us, them] = gameSides(g); const h = { m: { overtimes: g.overtimes }, us: g[us], them: g[them], date: g.date };
+        return `<div class="hero" style="margin-bottom:16px"><div data-game="${esc(g.id)}" title="Open the box score">${scorelineBand(h, '')}</div><div class="hero-body"><div class="grid row3"><div>${lineScoreHtml(g)}</div><div>${gameLeadersHtml(g, us)}</div><div>${gameLeadersHtml(g, them)}</div></div>
+          <details class="box"><summary>Team stats and full box score</summary><div style="max-width:560px">${teamStatsHtml(g)}</div>
+            <div class="panel-hd" style="margin-top:14px">${esc(g.away.name)}</div>${boxTableHtml(g, 'away')}<div class="panel-hd" style="margin-top:18px">${esc(g.home.name)}</div>${boxTableHtml(g, 'home')}</details></div></div>`; }).join('')}
+      ${dates.map((d, i) => `<div class="panel-hd" style="margin:${i ? 22 : 10}px 0 10px">Around the league · ${esc(shortDate(d))}</div><div class="grid row3">${rest.filter((g) => g.date === d).map(card).join('')}</div>`).join('')}`;
+    return root;
+  }
+
   // The Schedule tab: the team's whole scheduled season (real final where played,
   // "Next up"/"Upcoming" otherwise) plus the league's slate on the next game day -
   // not a PressBox tab (CFB has no such schedule), built on its existing .panel/
@@ -907,6 +1025,7 @@
   const TABS = [
     ['Home', renderHome],
     ['Schedule', renderSchedule],
+    ['Scores', renderScores],
     ['Rankings', renderRankings],
     ['Shows', renderShows],
     ['Storylines', renderStorylines],
@@ -929,6 +1048,9 @@
       card.appendChild(el('div', 't' + (!awayWin ? ' w' : ''), `${teamChip(g.home)}${g.home}`));
       card.appendChild(el('div', 's' + (!awayWin ? ' w' : ''), String(g.homePts)));
       card.appendChild(el('div', 'st', g.note ? 'FINAL/' + g.note : 'FINAL'));
+      // PressBox's score strip: a final opens its box score.
+      const full = (E.scores?.games ?? []).find((x) => x.away.abbr === g.away && x.home.abbr === g.home && x.away.pts === g.awayPts && x.home.pts === g.homePts);
+      if (full) { card.setAttribute?.('data-game', full.id); card.title = 'Open the box score'; }
       strip.appendChild(card);
     }
   }
@@ -1008,12 +1130,17 @@
         btn.classList.add('active');
         Object.values(panels).forEach((p) => { p.style.display = 'none'; });
         panel.style.display = 'block';
+        // PressBox keeps the section in the address (#scores), so a reload or a link lands on it.
+        if (typeof location !== 'undefined' && location.hash.slice(1) !== tabSlug(name)) history.replaceState?.(null, '', `#${tabSlug(name)}`);
       };
       nav.appendChild(btn);
     }
-    nav.querySelector('button').classList.add('active');
-    Object.values(panels)[0].style.display = 'block';
+    const want = typeof location !== 'undefined' ? location.hash.slice(1) : '';
+    const start = [...nav.querySelectorAll('button')].find((b) => tabSlug(b.textContent) === want) ?? nav.querySelector('button');
+    start.classList.add('active');
+    panels[start.textContent].style.display = 'block';
   }
+  const tabSlug = (n) => String(n).toLowerCase().replace(/\s+/g, '-');
 
   function renderPicker(state) {
     const picker = $('#editionPicker');

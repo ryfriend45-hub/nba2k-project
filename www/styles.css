@@ -210,6 +210,22 @@ b[data-player]:hover, span[data-player]:hover { text-decoration: underline; text
 .leader[data-player]:hover, .mvline[data-player]:hover, .wa-row[data-player]:hover { background: color-mix(in oklab, var(--accent) 6%, transparent); }
 .honor[data-player]:hover { border-color: var(--accent); }
 
+/* PressBox's game popup and Scores page (lines 955-961, 964-967, 974-980). */
+[data-game] { cursor: pointer; }
+tr[data-game]:hover td, .panel[data-game]:hover { background: color-mix(in oklab, var(--accent) 6%, transparent); }
+details.box { border-top: 1px solid var(--line); padding: 10px 0; }
+details.box summary { cursor: pointer; font: 700 16px var(--cond); display: flex; align-items: center; gap: 10px; }
+details.box summary::-webkit-details-marker { display: none; }
+details.box[open] summary { margin-bottom: 10px; }
+.conds { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 10px; margin: 16px 0; }
+.conds div { padding: 12px; text-align: center; border-right: 1px solid var(--line); }
+.conds div:last-child { border-right: 0; }
+.conds b { display: block; font: 800 20px var(--cond); margin-top: 4px; }
+.ctabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 6px 0 14px; }
+.ctabs button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 12px; font: 700 15px var(--cond); color: var(--ink-2); cursor: pointer; }
+.ctabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+table.box-t thead + tbody + thead th { padding-top: 14px; }
+
 /* PressBox's card dialog and toast (lines 969-973, 992), for Add to lore. */
 dialog#card { width: min(1040px, 94vw); max-height: 90vh; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 16px; padding: 0; overflow: auto; }
 dialog#card::backdrop { background: rgba(0,0,0,.72); backdrop-filter: blur(3px); }
